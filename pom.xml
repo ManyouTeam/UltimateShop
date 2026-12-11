@@ -23,8 +23,9 @@
 
     <properties>
         <java.version>16</java.version>
+        <paper-api.version>26.4.build.61-alpha</paper-api.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>5.4.0</revision>
+        <revision>5.4.1</revision>
         <name>UltimateShop</name>
     </properties>
 

@@ -5,7 +5,6 @@ import cn.superiormc.ultimateshop.utils.CommonUtil;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
@@ -13,7 +12,6 @@ import java.nio.file.Path;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
@@ -24,9 +22,6 @@ public class InitManager extends AbstractManager {
         "shop_menu_templates", "buy_more_menus", "favourite_menus", "search_menus", "item_sell_menus");
 
     public static InitManager initManager;
-
-    private final BiConsumer<String, Throwable> errorLogger = (message, exception) ->
-            ErrorManager.errorManager.sendErrorMessage("§cError: " + message + ": " + exception.getMessage());
 
     private boolean firstLoad = false;
 
@@ -124,7 +119,8 @@ public class InitManager extends AbstractManager {
                 return;
             }
         } catch (URISyntaxException | IOException exception) {
-            errorLogger.accept("Failed to extract resource folder: " + folderName, exception);
+            ErrorManager.errorManager.sendErrorMessage("§cError: Failed to extract resource folder: " + folderName
+                    + ": " + exception.getMessage());
             return;
         }
 
@@ -142,7 +138,8 @@ public class InitManager extends AbstractManager {
                 resourceOutput(entryName, regenerate);
             }
         } catch (IOException exception) {
-            errorLogger.accept("Failed to extract resource folder: " + folderName, exception);
+            ErrorManager.errorManager.sendErrorMessage("§cError: Failed to extract resource folder: " + folderName
+                    + ": " + exception.getMessage());
         }
     }
 

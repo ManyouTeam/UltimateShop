@@ -677,7 +677,7 @@ UltimateShop 通过 `HookManager` 统一管理经济挂钩与物品挂钩。
 
 内置实现会在启动时自动注册，例如：
 
-* 经济：Vault、PlayerPoints、CoinsEngine、UltraEconomy 等
+* 经济：Vault、PlayerPoints、ExcellentEconomy、UltraEconomy 等
 * 物品：ItemsAdder、Oraxen、MMOItems、EcoItems、Nexo、CraftEngine等
 
 `HookManager` 也对外公开了注册方法：
@@ -712,7 +712,7 @@ buy-prices:
     placeholder: '{amount} Gems'
 ```
 
-Vault 这类单货币挂钩通常会忽略 `currencyID`，而 CoinsEngine 这类多货币挂钩会用它确定具体货币。
+Vault 这类单货币挂钩通常会忽略 `currencyID`，而 ExcellentEconomy 这类多货币挂钩会用它确定具体货币。
 
 最小示例：
 
@@ -810,7 +810,7 @@ HookManager.hookManager.registerNewItemHook("MyItems", new MyItemHook());
 
 * 经济挂钩：
   * `EconomyVaultHook`：单货币，基于 services-manager
-  * `EconomyCoinsEngineHook`：多货币，显式使用 `currencyID`
+  * `EconomyExcellentEconomyHook`：多货币，显式使用 `currencyID`
 * 物品挂钩：
   * `ItemItemsAdderHook`：简单 ID -> ItemStack 和 ItemStack -> ID
   * `ItemMMOItemsHook`：使用 `TYPE;;ID` 的复合 ID 格式

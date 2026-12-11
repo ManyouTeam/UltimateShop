@@ -10,8 +10,8 @@ EconomyFormat 是本插件提供的一种配置格式，用来对接服务器的
 
 挂钩经济插件的写法如下：
 
-* economy-plugin：该价格要挂钩到哪个经济插件。目前 **UltimateShop** 支持 `Vault, GamePoints, PlayerPoints, CoinsEngine, UltraEconomy, EcoBits, PEconomy, RedisEconomy, RoyaleEconomy, VotingPlugin`。**必填。**
-* economy-type：若所用经济插件支持多货币，在这里填货币名称。**多货币插件必填，其余情况可省略。**
+* economy-plugin：该价格要挂钩到哪个经济插件。目前 **UltimateShop** 支持 `Vault, GamePoints, PlayerPoints, ExcellentEconomy, UltraEconomy, EcoBits, PEconomy, RedisEconomy, RoyaleEconomy, VotingPlugin`。**必填。**
+* economy-type：若所用经济插件支持多货币，在这里填货币 ID。**多货币插件必填，其余情况可省略。**
 * amount：价格数值。**必填。**
 * max-amount：价格上限，动态价格场景常用。**可选。**
 * min-amount：价格下限，动态价格场景常用。**可选。**
@@ -21,8 +21,8 @@ EconomyFormat 是本插件提供的一种配置格式，用来对接服务器的
 ```yaml
   1:
     economy-plugin: Vault
-    # If you set Economy plugin to CoinsEngine, then:
-    # economy-plugin: CoinsEngine
+    # If you set Economy plugin to ExcellentEconomy, then:
+    # economy-plugin: ExcellentEconomy
     # economy-type: Coin
     # Yeah, you need add economy-type option here because its a multi-currency plugin.
     # For this, players will always cost 5$.

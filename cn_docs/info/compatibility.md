@@ -25,7 +25,7 @@
 ### <mark style="color:red;">直接</mark>支持的经济插件
 
 * PlayerPoints
-* CoinsEngine
+* ExcellentEconomy
 * UltraEconomy
 * EcoBits
 * PEconomy

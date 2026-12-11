@@ -17,13 +17,17 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class ItemManager extends AbstractManager {
 
     private final Map<String, ItemStack> savedItemMap = new HashMap<>();
 
     private final Map<String, ConfigurationSection> savedItemFormatMap = new HashMap<>();
+
+    private final ThreadLocal<Set<String>> activeSavedItems = ThreadLocal.withInitial(HashSet::new);
 
     public static ItemManager itemManager;
 
@@ -34,27 +38,32 @@ public class ItemManager extends AbstractManager {
 
     public void initSavedItems() {
         savedItemMap.clear();
+        savedItemFormatMap.clear();
         File dir = new File(UltimateShop.instance.getDataFolder() + "/items");
-        if (!dir.exists()) {
-            dir.mkdir();
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            ErrorManager.errorManager.sendErrorMessage("§cError: Can not create saved item directory " + dir);
+            return;
         }
         for (File file : CommonUtil.getYamlFiles(dir)) {
-            if (file.getName().endsWith(".yml")) {
-                YamlConfiguration section = YamlConfiguration.loadConfiguration(file);
-                String key = file.getName();
-                key = key.substring(0, key.length() - 4);
+            String key = file.getName().substring(0, file.getName().length() - 4);
+            try {
+                YamlConfiguration section = new YamlConfiguration();
+                section.load(file);
                 Object object = section.get("item");
-                try {
-                    if (section.getKeys(false).size() == 1 && object != null) {
-                        savedItemMap.put(key, UltimateShop.methodUtil.getItemObject(object));
-                        TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §fLoaded Bukkit Saved Item: " + key + ".yml!");
-                    } else {
-                        savedItemFormatMap.put(key, section);
-                        TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §fLoaded ItemFormat Saved Item: " + key + ".yml!");
+                if (section.getKeys(false).size() == 1 && object != null) {
+                    ItemStack item = UltimateShop.methodUtil.getItemObject(object);
+                    if (item == null) {
+                        throw new IllegalArgumentException("Unsupported saved item object");
                     }
-                } catch (Throwable throwable) {
-                    ErrorManager.errorManager.sendErrorMessage("§cError: Failed to load Saved Item: " + key + ". If this error always happens, try delete this save item because this save item file maybe break or not support new server or plugin version.");
+                    savedItemMap.put(key, item);
+                    TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §fLoaded Bukkit Saved Item: " + key + ".yml!");
+                } else {
+                    savedItemFormatMap.put(key, section);
+                    TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §fLoaded ItemFormat Saved Item: " + key + ".yml!");
                 }
+            } catch (Throwable error) {
+                ErrorManager.errorManager.sendErrorMessage("§cError: Failed to load Saved Item: " + key + ". "
+                        + error.getMessage());
             }
         }
     }

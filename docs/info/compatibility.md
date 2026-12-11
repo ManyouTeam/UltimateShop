@@ -25,7 +25,7 @@ You can use ItemBridge as custom item provider which supports more custom item p
 ### <mark style="color:red;">Directly</mark> supported economy plugins list
 
 * PlayerPoints
-* CoinsEngine
+* ExcellentEconomy
 * UltraEconomy
 * EcoBits
 * PEconomy
