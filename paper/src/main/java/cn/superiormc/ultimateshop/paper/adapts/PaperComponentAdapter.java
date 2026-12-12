@@ -1,6 +1,10 @@
 package cn.superiormc.ultimateshop.paper.adapts;
 
 import cn.superiormc.ultimateshop.utils.CommonUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -43,6 +47,19 @@ public class PaperComponentAdapter {
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not load Paper component codecs: " + className, exception);
         }
+    }
+
+    public static void setBreakSound(ItemStack item, NamespacedKey key) {
+        item.setData(DataComponentTypes.BREAK_SOUND, Sound.create(key, null));
+    }
+
+    public static String getBreakSoundKey(ItemStack item) {
+        Sound sound = item.getData(DataComponentTypes.BREAK_SOUND);
+        if (sound == null) {
+            return null;
+        }
+        NamespacedKey key = Registry.SOUNDS.getKey(sound);
+        return key == null ? sound.location().asString() : key.asString();
     }
 
     public static ItemStack editItemStack(ItemStack item, Player player,
