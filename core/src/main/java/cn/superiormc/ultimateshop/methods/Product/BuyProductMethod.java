@@ -4,8 +4,10 @@ import cn.superiormc.ultimateshop.api.ItemFinishTransactionEvent;
 import cn.superiormc.ultimateshop.api.ItemPreTransactionEvent;
 
 import cn.superiormc.ultimateshop.objects.caches.ObjectCache;
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
 import cn.superiormc.ultimateshop.managers.CacheManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
+import cn.superiormc.ultimateshop.managers.ErrorManager;
 import cn.superiormc.ultimateshop.managers.LanguageManager;
 import cn.superiormc.ultimateshop.methods.ProductTradeStatus;
 import cn.superiormc.ultimateshop.objects.ObjectThingRun;
@@ -22,6 +24,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.UUID;
+import java.util.function.Consumer;
 
 public class BuyProductMethod {
 
@@ -61,7 +66,80 @@ public class BuyProductMethod {
                                                boolean forceDisplayMessage,
                                                boolean notCost,
                                                int multi) {
-        if (item == null) {
+        if (!notCost && item != null && player != null && BungeeCordManager.strictLimits()
+                && item.getServerBuyLimit(player) != -1) {
+            ErrorManager.errorManager.sendErrorMessage("§cError: Use the startBuy callback for cross-server limited trades: "
+                    + item.getShop() + ":" + item.getProduct());
+            return ProductTradeStatus.ERROR;
+        }
+        return executeBuy(storage, item, player, forceDisplayMessage, notCost, multi, false, null, false);
+    }
+
+    public static ProductTradeStatus checkBuy(ObjectItem item, Player player, int multi) {
+        if (player == null) {
+            return ProductTradeStatus.ERROR;
+        }
+        return executeBuy(ItemStorage.of(player.getInventory()), item, player, false, true, multi, false, null, false);
+    }
+
+    public static void startBuy(ObjectItem item,
+                                Player player,
+                                boolean forceDisplayMessage,
+                                boolean notCost,
+                                int multi,
+                                Consumer<ProductTradeStatus> callback) {
+        if (player == null) {
+            if (callback != null) {
+                callback.accept(ProductTradeStatus.ERROR);
+            }
+            return;
+        }
+        startBuy(ItemStorage.of(player.getInventory()), item, player, forceDisplayMessage, notCost, multi, callback);
+    }
+
+    public static void startBuy(ItemStorage storage,
+                                ObjectItem item,
+                                Player player,
+                                boolean forceDisplayMessage,
+                                boolean notCost,
+                                int multi,
+                                Consumer<ProductTradeStatus> callback) {
+        int limit = item != null && player != null && !notCost && BungeeCordManager.strictLimits()
+                ? item.getServerBuyLimit(player) : -1;
+        if (limit == -1) {
+            ProductTradeStatus status = executeBuy(storage, item, player, forceDisplayMessage, notCost, multi, false, null, false);
+            if (callback != null) {
+                callback.accept(status);
+            }
+            return;
+        }
+        int quantity = Math.min(9999, multi);
+        ProductTradeStatus preview = executeBuy(storage, item, player, forceDisplayMessage, true,
+                quantity, true, null, true);
+        if (preview.getStatus() != ProductTradeStatus.Status.DONE) {
+            if (callback != null) {
+                callback.accept(preview);
+            }
+            return;
+        }
+        boolean display = storage.isPlayerInventory() && (!item.getHideMessage()
+                || forceDisplayMessage && ConfigManager.configManager.getBoolean("force-display-fail-message"));
+        BungeeCordManager.bungeeCordManager.startLimitedTrade(player, item, true, quantity, limit, false, display,
+                (accepted, reservation) -> executeBuy(storage, item, player, forceDisplayMessage, false,
+                        accepted,
+                        true, reservation, false), callback);
+    }
+
+    private static ProductTradeStatus executeBuy(ItemStorage storage,
+                                                 ObjectItem item,
+                                                 Player player,
+                                                 boolean forceDisplayMessage,
+                                                 boolean notCost,
+                                                 int multi,
+                                                 boolean skipServerLimitCheck,
+                                                 UUID reservation,
+                                                 boolean sendPreviewMessages) {
+        if (item == null || player == null || multi <= 0) {
             return ProductTradeStatus.ERROR;
         }
         if (item.getShopObject().getProductNotHidden(player, item) == null) {
@@ -73,7 +151,7 @@ public class BuyProductMethod {
         if (!ConfigManager.configManager.getBoolean("force-display-fail-message")) {
             forceDisplayMessage = false;
         }
-        boolean shouldSendMessage = storage.isPlayerInventory() && !notCost && (forceDisplayMessage || !item.getHideMessage());
+        boolean shouldSendMessage = storage.isPlayerInventory() && (!notCost || sendPreviewMessages) && (forceDisplayMessage || !item.getHideMessage());
         if (!item.getBuyCondition(player, multi)) {
             if (shouldSendMessage) {
                 LanguageManager.languageManager.sendStringText(player,
@@ -133,7 +211,7 @@ public class BuyProductMethod {
         } else {
             return ProductTradeStatus.ERROR;
         }
-        if (item.getServerBuyLimit(player) != -1 &&
+        if (!skipServerLimitCheck && item.getServerBuyLimit(player) != -1 &&
                 serverUseTimes + useTimesIncrement > item.getServerBuyLimit(player)) {
             if (shouldSendMessage) {
                 LanguageManager.languageManager.sendStringText(player,
@@ -228,9 +306,7 @@ public class BuyProductMethod {
             long newValue = Math.min(Integer.MAX_VALUE, tempVal8.getBuyUseTimes() + useTimesIncrement);
             TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §aSet server limit value to " + newValue + "!");
         }
-        tempVal8.addBuyUseTimes(useTimesIncrement);
-        tempVal8.setLastBuyTime(CommonUtil.getNowTime());
-        tempVal8.setCooldownBuyTime();
+        tempVal8.recordServerTrade(true, useTimesIncrement, reservation);
         if (!item.getHideMessage() && !giveResult.empty && !takeResult.empty) {
             LanguageManager.languageManager.sendStringText(player,
                     "success-buy",

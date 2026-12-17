@@ -545,48 +545,48 @@ public class ObjectItem extends AbstractButton {
             return;
         }
         switch (actionId) {
-            case "buy" :
-            if (!buyPrice.empty) {
-                ProductTradeStatus.Status status = BuyProductMethod.startBuy(this, player, !b, false, buyAmount).getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type, status));
+            case "buy":
+                if (!buyPrice.empty) {
+                    BuyProductMethod.startBuy(this, player, !b, false, buyAmount, result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
                 }
-            }
-            return;
-            case "sell" :
-            if (!sellPrice.empty) {
-                ProductTradeStatus.Status status = SellProductMethod.startSell(this, player, !b, false, sellAmount).getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type, status));
+                return;
+            case "sell":
+                if (!sellPrice.empty) {
+                    SellProductMethod.startSell(this, player, !b, false, sellAmount, result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
                 }
-            }
-            return;
-            case "buy-or-sell" :
-            if (buyPrice.empty && !sellPrice.empty) {
-                ProductTradeStatus.Status status = SellProductMethod.startSell(this, player, !b, false, sellAmount).getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type, status));
+                return;
+            case "buy-or-sell":
+                if (buyPrice.empty && !sellPrice.empty) {
+                    SellProductMethod.startSell(this, player, !b, false, sellAmount, result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
+                } else if (!buyPrice.empty) {
+                    BuyProductMethod.startBuy(this, player, !b, false, buyAmount, result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
                 }
-            } else if (!buyPrice.empty) {
-                ProductTradeStatus.Status status = BuyProductMethod.startBuy(this, player, !b, false, buyAmount).getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type, status));
+                return;
+            case "sell-all":
+                if (!sellPrice.empty && isEnableSellAll()) {
+                    SellProductMethod.startSell(this, player, !b, false, true, 1, result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
                 }
-            }
-            return;
-            case "sell-all" :
-            if (!sellPrice.empty && isEnableSellAll()) {
-                ProductTradeStatus.Status status = SellProductMethod.startSell(this,
-                    player,
-                    !b,
-                    false,
-                    true,
-                    1).getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type, status));
-                }
-            }
-            return;
+                return;
             case "select-amount" :
             if (getBuyMore()) {
                 if (ArcMenuBridge.arcMenuBridge.openInfo(player, this)) {
@@ -600,13 +600,11 @@ public class ObjectItem extends AbstractButton {
             ObjectAction action = new ObjectAction(
                 ConfigManager.configManager.getSection("menu.click-event-actions." + actionId),
                 this);
-            action.runAllActions(new ObjectThingRun(player, type, buyAmount, sellAmount));
-            if (action.getLastTradeStatus() != null) {
-                ProductTradeStatus.Status status = action.getLastTradeStatus().getStatus();
-                if (status != ProductTradeStatus.Status.DONE) {
-                    failAction.runAllActions(new ObjectThingRun(player, type));
+            action.runAllActions(new ObjectThingRun(player, type, buyAmount, sellAmount), result -> {
+                if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                    failAction.runAllActions(new ObjectThingRun(player, type, result.getStatus()));
                 }
-            }
+            });
         }
         super.clickEvent(type, player);
     }

@@ -13,12 +13,15 @@ import cn.superiormc.ultimateshop.gui.PromptUtil;
 import cn.superiormc.ultimateshop.gui.inv.CommonGUI;
 import cn.superiormc.ultimateshop.gui.inv.ShopGUI;
 import cn.superiormc.ultimateshop.objects.ObjectShop;
+import cn.superiormc.ultimateshop.objects.items.ItemStorage;
+import cn.superiormc.ultimateshop.utils.CommonUtil;
 import cn.superiormc.ultimateshop.objects.menus.ObjectMenu;
 import cn.superiormc.ultimateshop.utils.CommandUtil;
 import cn.superiormc.ultimateshop.utils.SchedulerUtil;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -33,6 +36,8 @@ public class MenuStatusManager extends AbstractManager {
     public static MenuStatusManager menuStatusManager;
 
     private static final int MAX_GUI_HISTORY_SIZE = 32;
+
+    private final Map<UUID, Set<ItemStorage>> pendingSales = new ConcurrentHashMap<>();
 
     private final Map<UUID, Prompt> prompts = new ConcurrentHashMap<>();
 
@@ -189,6 +194,24 @@ public class MenuStatusManager extends AbstractManager {
         }
     }
 
+    public void holdSale(Player player, ItemStorage storage) {
+        pendingSales.computeIfAbsent(player.getUniqueId(), id -> ConcurrentHashMap.newKeySet()).add(storage);
+    }
+
+    public void returnSale(Player player, ItemStorage storage) {
+        Set<ItemStorage> pending = pendingSales.get(player.getUniqueId());
+        if (pending == null || !pending.remove(storage)) {
+            return;
+        }
+        ItemStack[] items = storage.getStorageContents();
+        storage.setStorageContents(new ItemStack[items.length]);
+        for (ItemStack item : items) {
+            if (item != null && !item.getType().isAir()) {
+                CommonUtil.giveOrDrop(player, item);
+            }
+        }
+    }
+
     public void clear(Player player) {
         if (player == null) {
             return;
@@ -196,6 +219,17 @@ public class MenuStatusManager extends AbstractManager {
         cancelPrompt(player);
         CommandUtil.cancelGUIUpdate(player);
         UUID uuid = player.getUniqueId();
+        if (BungeeCordManager.bungeeCordManager != null) {
+            BungeeCordManager.bungeeCordManager.cancelTrade(uuid);
+        }
+        if (SellChestManager.sellChestManager != null) {
+            SellChestManager.sellChestManager.cancelSales(uuid);
+        }
+        Set<ItemStorage> pending = pendingSales.get(uuid);
+        if (pending != null) {
+            pending.forEach(storage -> returnSale(player, storage));
+            pendingSales.remove(uuid);
+        }
         EditorManager.editorManager.clear(player);
         openGuis.remove(uuid);
         guiHistories.remove(uuid);

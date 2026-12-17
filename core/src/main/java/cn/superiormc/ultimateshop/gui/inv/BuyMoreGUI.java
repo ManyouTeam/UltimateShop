@@ -128,55 +128,52 @@ public class BuyMoreGUI extends InvGUI {
             if (((ObjectMoreBuyButton)button).getClickType() != null) {
                 clickType = ((ObjectMoreBuyButton)button).getClickType().toLowerCase();
             }
+            final String finalClickType = clickType;
+            Runnable afterTrade = () -> {
+                if (!UltimateShop.freeVersion) {
+                    ObjectAction action = new ObjectAction(
+                            ConfigManager.configManager.getSection("menu.click-event-actions." + finalClickType),
+                            item);
+                    action.runAllActions(new ObjectThingRun(player, type), result -> {
+                        if (result.getStatus() != ProductTradeStatus.Status.DONE) {
+                            item.getFailAction().runAllActions(new ObjectThingRun(player, type, result.getStatus()));
+                        }
+                    });
+                }
+            };
+            boolean startedTrade = false;
             switch (clickType) {
-                case "buy" :
-                if (!item.getBuyPrice().empty) {
-                    BuyProductMethod.startBuy(item,
-                        player,
-                        !b,
-                        false,
-                        nowingAmount);
-                }
-                break;
-                case "sell" :
-                if (!item.getSellPrice().empty) {
-                    SellProductMethod.startSell(item,
-                        player,
-                        !b,
-                        false,
-                        nowingAmount);
-                }
-                break;
-                case "buy-or-sell" :
-                if (item.getBuyPrice().empty && !item.getSellPrice().empty) {
-                    SellProductMethod.startSell(item, player, !b,
-                        false,
-                        nowingAmount);
-                } else {
-                    BuyProductMethod.startBuy(item, player, !b,
-                        false,
-                        nowingAmount);
-                }
-                break;
-                case "sell-all" :
-                if (!item.getSellPrice().empty && item.isEnableSellAll()) {
-                    SellProductMethod.startSell(item,
-                        player,
-                        !b,
-                        false,
-                        true,
-                        nowingAmount);
-                }
-                break;
+                case "buy":
+                    if (!item.getBuyPrice().empty) {
+                        startedTrade = true;
+                        BuyProductMethod.startBuy(item, player, !b, false, nowingAmount, result -> afterTrade.run());
+                    }
+                    break;
+                case "sell":
+                    if (!item.getSellPrice().empty) {
+                        startedTrade = true;
+                        SellProductMethod.startSell(item, player, !b, false, nowingAmount, result -> afterTrade.run());
+                    }
+                    break;
+                case "buy-or-sell":
+                    startedTrade = true;
+                    if (item.getBuyPrice().empty && !item.getSellPrice().empty) {
+                        SellProductMethod.startSell(item, player, !b, false, nowingAmount, result -> afterTrade.run());
+                    } else {
+                        BuyProductMethod.startBuy(item, player, !b, false, nowingAmount, result -> afterTrade.run());
+                    }
+                    break;
+                case "sell-all":
+                    if (!item.getSellPrice().empty && item.isEnableSellAll()) {
+                        startedTrade = true;
+                        SellProductMethod.startSell(item, player, !b, false, true, nowingAmount, result -> afterTrade.run());
+                    }
+                    break;
+                default:
+                    break;
             }
-            if (!UltimateShop.freeVersion) {
-                ObjectAction action = new ObjectAction(
-                    ConfigManager.configManager.getSection("menu.click-event-actions." + clickType),
-                    item);
-                action.runAllActions(new ObjectThingRun(player, type));
-                if (action.getLastTradeStatus() != null && action.getLastTradeStatus().getStatus() != ProductTradeStatus.Status.DONE) {
-                    item.getFailAction().runAllActions(new ObjectThingRun(player, type));
-                }
+            if (!startedTrade) {
+                afterTrade.run();
             }
             break;
             default:

@@ -2,16 +2,12 @@ package cn.superiormc.ultimateshop.database.sql;
 
 import cn.superiormc.ultimateshop.UltimateShop;
 import cn.superiormc.ultimateshop.database.DriverShim;
+import cn.superiormc.ultimateshop.managers.ErrorManager;
+import cn.superiormc.ultimateshop.utils.CommonUtil;
 import cn.superiormc.ultimateshop.utils.TextUtil;
 
-import java.io.InputStream;
-import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.util.ArrayList;
@@ -91,23 +87,7 @@ public abstract class DatabaseDialect {
 
     public void loadDriver(String driverName, String mavenUrl, String driverClassName) {
         try {
-            Path libPath = Paths.get(UltimateShop.instance.getDataFolder().getPath(), "libs");
-            if (!Files.exists(libPath)) Files.createDirectories(libPath);
-
-            String jarName = driverName + ".jar";
-            Path jarPath = libPath.resolve(jarName);
-
-            // 如果本地不存在，则下载
-            if (!Files.exists(jarPath)) {
-                TextUtil.sendMessage(
-                        null,
-                        TextUtil.pluginPrefix() + " §fDownloading " + jarName + " ...");
-                try (InputStream in = new URL(mavenUrl).openStream()) {
-                    Files.copy(in, jarPath, StandardCopyOption.REPLACE_EXISTING);
-                }
-            }
-
-            URL jarUrl = jarPath.toUri().toURL();
+            URL jarUrl = CommonUtil.resolveLibrary(driverName + ".jar", mavenUrl, true);
             URLClassLoader loader = new URLClassLoader(new URL[]{jarUrl}, UltimateShop.instance.getClass().getClassLoader());
 
             // 注册 Driver
@@ -121,11 +101,8 @@ public abstract class DatabaseDialect {
             TextUtil.sendMessage(
                     null,
                     TextUtil.pluginPrefix() + " §f" + driverName + " loaded!");
-        } catch (Throwable e) {
-            TextUtil.sendMessage(
-                    null,
-                    TextUtil.pluginPrefix() + " §fFailed to load " + driverName + "!");
-            e.printStackTrace();
+        } catch (Exception | LinkageError exception) {
+            ErrorManager.errorManager.sendErrorMessage("§cError: Failed to load " + driverName + ": " + exception.getMessage());
         }
     }
 

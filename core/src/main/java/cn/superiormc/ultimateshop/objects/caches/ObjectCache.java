@@ -1,10 +1,12 @@
 package cn.superiormc.ultimateshop.objects.caches;
 
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
 import cn.superiormc.ultimateshop.managers.CacheManager;
 import cn.superiormc.ultimateshop.managers.DatabaseManager;
 import cn.superiormc.ultimateshop.managers.ErrorManager;
 import cn.superiormc.ultimateshop.database.PlayerDataSnapshot;
+import cn.superiormc.ultimateshop.database.PlayerDataSnapshot.UseTimesSnapshot;
 import cn.superiormc.ultimateshop.objects.buttons.ObjectItem;
 import cn.superiormc.ultimateshop.objects.items.subobjects.AbstractCustomPlaceholder;
 import cn.superiormc.ultimateshop.objects.items.subobjects.ObjectCustomPlaceholder;
@@ -65,8 +67,10 @@ public class ObjectCache {
         if (canNotModify()) {
             return;
         }
-        PlayerDataSnapshot snapshot = PlayerDataSnapshot.from(this);
-        DatabaseManager.databaseManager.database.updateData(snapshot);
+        if (!server || BungeeCordManager.bungeeCordManager == null || ConfigManager.configManager.getBoolean("bungeecord-sync.save-server-cache")) {
+            PlayerDataSnapshot snapshot = PlayerDataSnapshot.from(this);
+            DatabaseManager.databaseManager.database.updateData(snapshot);
+        }
         if (quitServer) {
             CacheManager.cacheManager.removeObjectCache(this);
             cancelResetTasks();
@@ -77,8 +81,10 @@ public class ObjectCache {
         if (canNotModify()) {
             return;
         }
-        PlayerDataSnapshot snapshot = PlayerDataSnapshot.from(this);
-        DatabaseManager.databaseManager.database.updateDataOnDisable(snapshot, disable);
+        if (!server || BungeeCordManager.bungeeCordManager == null || ConfigManager.configManager.getBoolean("bungeecord-sync.save-server-cache")) {
+            PlayerDataSnapshot snapshot = PlayerDataSnapshot.from(this);
+            DatabaseManager.databaseManager.database.updateDataOnDisable(snapshot, disable);
+        }
         CacheManager.cacheManager.removeObjectCache(this);
         cancelResetTasks();
     }
@@ -180,6 +186,20 @@ public class ObjectCache {
             }
             previous.cancelResetTime();
         }
+    }
+
+    public synchronized boolean applyServerTimes(UseTimesStorageKey key, UseTimesSnapshot state) {
+        if (!server || canNotModify()) {
+            return false;
+        }
+        ObjectUseTimesCache existing = sharedUseTimesCache.get(key);
+        if (existing != null) {
+            return existing.applyServerSnapshot(state);
+        }
+        setUseTimesCache(key.shop(), key.product(), state.buyUseTimes(), state.totalBuyUseTimes(),
+                state.sellUseTimes(), state.totalSellUseTimes(), state.lastBuyTime(), state.lastSellTime(),
+                state.lastResetBuyTime(), state.lastResetSellTime(), state.cooldownBuyTime(), state.cooldownSellTime());
+        return true;
     }
 
     public Map<ObjectItem, ObjectUseTimesCache> getUseTimesCache() {
@@ -294,6 +314,12 @@ public class ObjectCache {
         ObjectPlaceholderCache<?> state = getPlaceholderState(placeholder);
         if (state != null) {
             placeholder.setCustomValue(state, nowValue, CommonUtil.getNowTime());
+            if (server && BungeeCordManager.bungeeCordManager != null) {
+                String stored = placeholder.snapshotCustomValue(state);
+                if (stored != null) {
+                    BungeeCordManager.bungeeCordManager.sendCustomPlaceholderSet(placeholder.getID(), stored);
+                }
+            }
         }
     }
 
@@ -309,11 +335,23 @@ public class ObjectCache {
     }
 
     public String addCustomPlaceholderValue(ObjectCustomPlaceholder placeholder, BigDecimal amount) {
+        return addCustomPlaceholderValue(placeholder, amount, false);
+    }
+
+    public String addCustomPlaceholderValue(ObjectCustomPlaceholder placeholder, BigDecimal amount, boolean notUseBungee) {
         if (canNotModify()) {
             return null;
         }
         ObjectPlaceholderCache<?> state = getPlaceholderState(placeholder);
-        return state == null ? null : placeholder.addCustomValue(state, amount, CommonUtil.getNowTime());
+        if (state == null) {
+            return null;
+        }
+        String result = placeholder.addCustomValue(state, amount, CommonUtil.getNowTime());
+        if (!notUseBungee && result != null && server && BungeeCordManager.bungeeCordManager != null
+                && amount != null && amount.signum() != 0) {
+            BungeeCordManager.bungeeCordManager.sendCustomPlaceholderDelta(placeholder.getID(), amount.toPlainString());
+        }
+        return result;
     }
 
     public Map<ObjectCustomPlaceholder, String> getCustomPlaceholderCache() {

@@ -61,7 +61,7 @@ public class SubAddBuyTimes extends AbstractCommand {
                         tempVal4.setBuyUseTimes(0);
                         break;
                     case 5:
-                        tempVal4.setBuyUseTimes(Integer.parseInt(args[4]) + tempVal4.getBuyUseTimes());
+                        tempVal4.addBuyUseTimes(Integer.parseInt(args[4]));
                 }
             }
             LanguageManager.languageManager.sendStringText(player,
@@ -82,7 +82,7 @@ public class SubAddBuyTimes extends AbstractCommand {
             return;
         }
         ObjectUseTimesCache tempVal4 = tempVal3.getUseTimesCache(tempVal2);
-        tempVal4.setBuyUseTimes(Integer.parseInt(args[4]) + tempVal4.getBuyUseTimes());
+        tempVal4.addBuyUseTimes(Integer.parseInt(args[4]));
         LanguageManager.languageManager.sendStringText(player,
                 "add-times",
                 "player",
@@ -129,7 +129,7 @@ public class SubAddBuyTimes extends AbstractCommand {
                         tempVal4.setBuyUseTimes(0);
                         break;
                     case 5:
-                        tempVal4.setBuyUseTimes(Integer.parseInt(args[4]) + tempVal4.getBuyUseTimes());
+                        tempVal4.addBuyUseTimes(Integer.parseInt(args[4]));
                 }
             }
             LanguageManager.languageManager.sendStringText(
@@ -150,7 +150,7 @@ public class SubAddBuyTimes extends AbstractCommand {
             return;
         }
         ObjectUseTimesCache tempVal4 = tempVal3.getUseTimesCache(tempVal2);
-        tempVal4.setBuyUseTimes(Integer.parseInt(args[4]) + tempVal4.getBuyUseTimes());
+        tempVal4.addBuyUseTimes(Integer.parseInt(args[4]));
         LanguageManager.languageManager.sendStringText("add-times",
                 "player",
                 args[3],

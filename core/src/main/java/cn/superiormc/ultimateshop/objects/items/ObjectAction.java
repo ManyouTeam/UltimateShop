@@ -11,6 +11,7 @@ import org.bukkit.configuration.MemoryConfiguration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public class ObjectAction {
@@ -28,6 +29,8 @@ public class ObjectAction {
     private boolean isEmpty = false;
 
     private ProductTradeStatus lastTradeStatus = null;
+
+    private Consumer<ProductTradeStatus> tradeResult;
 
     public ObjectAction() {
         this.isEmpty = true;
@@ -79,6 +82,11 @@ public class ObjectAction {
         this.isEmpty = onceActions.isEmpty() && everyActions.isEmpty();
     }
 
+    public void runAllActions(ObjectThingRun thingRun, Consumer<ProductTradeStatus> tradeResult) {
+        this.tradeResult = tradeResult;
+        runAllActions(thingRun);
+    }
+
     public void runAllActions(ObjectThingRun thingRun) {
         runAllOnceActions(thingRun);
         for (int i = 0 ; i < thingRun.getMulti() ; i ++) {
@@ -121,6 +129,9 @@ public class ObjectAction {
 
     public void setLastTradeStatus(ProductTradeStatus status) {
         this.lastTradeStatus = status;
+        if (tradeResult != null) {
+            tradeResult.accept(status);
+        }
     }
 
     public ProductTradeStatus getLastTradeStatus() {

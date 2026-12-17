@@ -41,14 +41,15 @@ public class SubQuickBuy extends AbstractCommand {
         }
         switch (args.length) {
             case 3:
-                BuyProductMethod.startBuy(tempVal2, player, true);
+                BuyProductMethod.startBuy(tempVal2, player, true, false, 1, null);
                 break;
             case 4:
                 BuyProductMethod.startBuy(tempVal2,
                         player,
                         true,
                         false,
-                        Integer.parseInt(args[3]));
+                        Integer.parseInt(args[3]),
+                        null);
                 break;
         }
     }
@@ -80,14 +81,15 @@ public class SubQuickBuy extends AbstractCommand {
         }
         switch (args.length) {
             case 4:
-                BuyProductMethod.startBuy(tempVal2, player, true);
+                BuyProductMethod.startBuy(tempVal2, player, true, false, 1, null);
                 break;
             case 5:
                 BuyProductMethod.startBuy(tempVal2,
                         player,
                         true,
                         false,
-                        Integer.parseInt(args[3]));
+                        Integer.parseInt(args[3]),
+                        null);
                 break;
         }
     }

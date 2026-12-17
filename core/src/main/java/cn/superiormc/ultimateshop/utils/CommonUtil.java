@@ -20,8 +20,14 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.net.URL;
+import java.net.URLConnection;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -61,6 +67,31 @@ public class CommonUtil {
         } else {
             return player.hasPermission(permission);
         }
+    }
+
+    public static URL resolveLibrary(String jarName, String mavenUrl, boolean autoDownload) throws IOException {
+        Path libDir = UltimateShop.instance.getDataFolder().toPath().resolve("libs");
+        Path jarPath = libDir.resolve(jarName);
+        if (!Files.exists(jarPath)) {
+            if (!autoDownload) {
+                throw new IOException("Missing " + jarName + " and automatic download is disabled.");
+            }
+            Files.createDirectories(libDir);
+            TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §fDownloading " + jarName + " ...");
+            URLConnection connection = new URL(mavenUrl).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(30000);
+            Path download = Files.createTempFile(libDir, jarName, ".part");
+            try {
+                try (InputStream in = connection.getInputStream()) {
+                    Files.copy(in, download, StandardCopyOption.REPLACE_EXISTING);
+                }
+                Files.move(download, jarPath, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(download);
+            }
+        }
+        return jarPath.toUri().toURL();
     }
 
     public static List<File> getYamlFiles(File dir) {
@@ -217,6 +248,7 @@ public class CommonUtil {
     }
 
     public static Pattern pattern8 = Pattern.compile("\\{lang:(.*?)}");
+
     public static Pattern pattern9 = Pattern.compile("\\{number:(.*?)}");
     public static String parseLang(Player player, String text) {
         Matcher matcher8 = pattern8.matcher(text);

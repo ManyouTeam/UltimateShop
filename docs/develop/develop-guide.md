@@ -311,6 +311,24 @@ Correct understanding:
 * `sellAll` already completes the transaction
 * the return value is only for display, logging, or statistics
 
+#### Callback overloads for strict cross-server limits
+
+When `bungeecord-sync.strict-server-limit` is enabled, synchronous `sellAll(...)` cannot wait for SQL reservations on server-limited products; those products return `ERROR` and are skipped. Use the callback overload instead:
+
+```java
+ShopHelper.sellAll(player, player.getInventory(), 1.0D, result -> {
+    // Runs after all candidate products are processed
+});
+```
+
+If you also need an ignore list (`shop;;product`) or per-product callbacks, use:
+
+```java
+ShopHelper.sellAll(player, storage, ignoredItems, 1.0D,
+        (product, status) -> { /* Called for each completed sale */ },
+        () -> { /* Called when finished */ });
+```
+
 ### 10. Manually Execute Give / Take
 
 If you already have a `TakeResult` or `GiveResult` and want to execute it yourself, you can use either the result object methods or the helper methods on `ShopHelper`.
@@ -424,6 +442,20 @@ These boolean parameters control:
 * whether to enable max-sell logic
 
 If you simply want your external plugin to perform one normal buy or sell, this is the most direct code path.
+
+> Note: When `bungeecord-sync.strict-server-limit` is enabled and the product has a server-wide limit, the synchronous `startBuy` / `startSell` calls return `ProductTradeStatus.ERROR`. Use the `Consumer<ProductTradeStatus>` callback overloads for cross-server safety:
+>
+> ```java
+> BuyProductMethod.startBuy(item, player, true, false, 3, status -> {
+>     // Runs when the trade finishes
+> });
+>
+> SellProductMethod.startSell(item, player, true, false, false, 3, status -> {
+>     // Runs when the trade finishes
+> });
+> ```
+>
+> For synchronous read-only status previews (such as rendering GUI icons), use `BuyProductMethod.checkBuy(item, player, multi)` or `SellProductMethod.checkSell(item, player, multi)`.
 
 Still, this is internal API usage, so it is less stable than using the `api` package.
 

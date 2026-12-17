@@ -19,10 +19,11 @@ public class ActionBuy extends AbstractRunAction {
         double amount = thingRun.getAmount();
         ObjectItem item = ShopHelper.getItemFromID(singleAction.getString("shop", player, amount),
                 singleAction.getString("item", player, amount));
-        singleAction.setLastTradeStatus(BuyProductMethod.startBuy(item,
+        BuyProductMethod.startBuy(item,
                 player,
                 true,
                 false,
-                singleAction.getTradeAmount(thingRun, true)));
+                singleAction.getTradeAmount(thingRun, true),
+                singleAction::setLastTradeStatus);
     }
 }

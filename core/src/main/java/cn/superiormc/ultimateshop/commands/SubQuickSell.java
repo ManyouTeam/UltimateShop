@@ -42,7 +42,7 @@ public class SubQuickSell extends AbstractCommand {
         }
         switch (args.length) {
             case 3:
-                SellProductMethod.startSell(tempVal2, player, true);
+                SellProductMethod.startSell(tempVal2, player, true, false, 1, null);
                 break;
             case 4:
                 boolean sellAll = args[args.length - 1].equals("*") && !UltimateShop.freeVersion;
@@ -51,7 +51,8 @@ public class SubQuickSell extends AbstractCommand {
                         true,
                         false,
                         sellAll,
-                        sellAll ? 1 : Integer.parseInt(args[3]));
+                        sellAll ? 1 : Integer.parseInt(args[3]),
+                        null);
                 break;
         }
     }
@@ -83,7 +84,7 @@ public class SubQuickSell extends AbstractCommand {
         }
         switch (args.length) {
             case 4:
-                SellProductMethod.startSell(tempVal2, player, true);
+                SellProductMethod.startSell(tempVal2, player, true, false, 1, null);
                 break;
             case 5:
                 boolean sellAll = args[args.length - 1].equals("*") && !UltimateShop.freeVersion;
@@ -92,7 +93,8 @@ public class SubQuickSell extends AbstractCommand {
                         true,
                         false,
                         sellAll,
-                        sellAll ? 1 : Integer.parseInt(args[3]));
+                        sellAll ? 1 : Integer.parseInt(args[3]),
+                        null);
                 break;
         }
     }

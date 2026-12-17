@@ -16,12 +16,13 @@ public class ActionSell extends AbstractRunAction {
     protected void onDoAction(ObjectSingleAction singleAction, ObjectThingRun thingRun) {
         Player player = thingRun.getPlayer();
         double amount = thingRun.getAmount();
-        singleAction.setLastTradeStatus(SellProductMethod.startSell(ShopHelper.getItemFromID(singleAction.getString("shop", player, amount),
+        SellProductMethod.startSell(ShopHelper.getItemFromID(singleAction.getString("shop", player, amount),
                         singleAction.getString("item", player, amount)),
                 player,
                 true,
                 false,
                 singleAction.getBoolean("sell-all", false),
-                singleAction.getTradeAmount(thingRun, false)));
+                singleAction.getTradeAmount(thingRun, false),
+                singleAction::setLastTradeStatus);
     }
 }

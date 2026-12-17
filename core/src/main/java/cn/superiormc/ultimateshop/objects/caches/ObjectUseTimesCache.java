@@ -13,8 +13,11 @@ import cn.superiormc.ultimateshop.utils.TextUtil;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
+import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.UUID;
 
 public class ObjectUseTimesCache {
 
@@ -138,11 +141,126 @@ public class ObjectUseTimesCache {
     }
 
     public synchronized void addBuyUseTimes(long increment) {
-        setUseTimes(Direction.BUY, addWithoutOverflow(buy.useTimes, increment), false, false);
+        addBuyUseTimes(increment, false);
+    }
+
+    public synchronized void addBuyUseTimes(long increment, boolean notUseBungee) {
+        addUseTimes(Direction.BUY, increment, notUseBungee);
     }
 
     public synchronized void addSellUseTimes(long increment) {
-        setUseTimes(Direction.SELL, addWithoutOverflow(sell.useTimes, increment), false, false);
+        addSellUseTimes(increment, false);
+    }
+
+    public synchronized void addSellUseTimes(long increment, boolean notUseBungee) {
+        addUseTimes(Direction.SELL, increment, notUseBungee);
+    }
+
+    public synchronized boolean applyServerSnapshot(UseTimesSnapshot value) {
+        if (!cache.isServer() || snapshot().equals(value)) {
+            return false;
+        }
+        loadState(buy, value.buyUseTimes(), value.totalBuyUseTimes(), value.lastBuyTime(),
+                value.lastResetBuyTime(), value.cooldownBuyTime());
+        loadState(sell, value.sellUseTimes(), value.totalSellUseTimes(), value.lastSellTime(),
+                value.lastResetSellTime(), value.cooldownSellTime());
+        if (product != null) {
+            initResetTask(Direction.BUY, null);
+            initResetTask(Direction.SELL, null);
+        }
+        return true;
+    }
+
+    public synchronized void recordServerTrade(boolean buying, long increment, UUID reservation) {
+        Direction direction = buying ? Direction.BUY : Direction.SELL;
+        boolean sql = cache.isServer() && BungeeCordManager.useSharedSQL();
+        UseTimesSnapshot before = sql ? snapshot() : null;
+        addUseTimes(direction, increment, sql);
+        setLastTime(direction, CommonUtil.getNowTime(), sql, true);
+        initResetTask(direction, ensureCooldownTime(direction, sql));
+        if (sql) {
+            saveServerChange(direction, before, increment, false, true, reservation);
+        }
+    }
+
+    private void saveServerChange(Direction direction, UseTimesSnapshot before, Long increment,
+                                  boolean reset, boolean trade, UUID reservation) {
+        boolean buying = direction == Direction.BUY;
+        UseTimesState state = state(direction);
+        int value = state.useTimes;
+        int maximum = getMaxTimes(direction);
+        boolean capTotal = ConfigManager.configManager.getBoolean("use-times.max-value-for-total-only");
+        String last = formatTime(state.lastTime);
+        String lastReset = formatTime(state.lastResetTime);
+        String cooldown = formatTime(state.cooldownTime);
+        BungeeCordManager.bungeeCordManager.updateServerTimes(product.getUseTimesStorageKey(), before,
+                reservation, buying, increment == null ? 0 : increment, current -> {
+                    int count = buying ? current.buyUseTimes() : current.sellUseTimes();
+                    int total = buying ? current.totalBuyUseTimes() : current.totalSellUseTimes();
+                    String previousReset = buying ? current.lastResetBuyTime() : current.lastResetSellTime();
+                    String previousLast = buying ? current.lastBuyTime() : current.lastSellTime();
+                    String previousCooldown = buying ? current.cooldownBuyTime() : current.cooldownSellTime();
+                    if (reset && (!Objects.equals(previousReset, buying ? before.lastResetBuyTime() : before.lastResetSellTime())
+                            || !Objects.equals(previousLast, buying ? before.lastBuyTime() : before.lastSellTime())
+                            || !Objects.equals(previousCooldown, buying ? before.cooldownBuyTime() : before.cooldownSellTime()))) {
+                        return current;
+                    }
+                    int updated = increment == null ? value : addWithoutOverflow(count, increment);
+                    if (!reset) {
+                        total = addWithoutOverflow(total, increment == null ? (long) value - count : increment);
+                        if (maximum >= 0 && capTotal) {
+                            total = Math.min(total, maximum);
+                        }
+                    }
+                    if (maximum >= 0 && reservation == null) {
+                        updated = Math.min(updated, maximum);
+                        if (increment != null && increment >= 0) {
+                            updated = Math.max(count, updated);
+                        }
+                    }
+                    String nextLast = reset || trade ? last : previousLast;
+                    String nextReset = reset ? lastReset : previousReset;
+                    String nextCooldown = reset ? null : previousCooldown == null ? cooldown : previousCooldown;
+                    if (buying) {
+                        return new UseTimesSnapshot(updated, total, current.sellUseTimes(), current.totalSellUseTimes(),
+                                nextLast, current.lastSellTime(), nextReset, current.lastResetSellTime(),
+                                nextCooldown, current.cooldownSellTime());
+                    }
+                    return new UseTimesSnapshot(current.buyUseTimes(), current.totalBuyUseTimes(), updated, total,
+                            current.lastBuyTime(), nextLast, current.lastResetBuyTime(), nextReset,
+                            current.cooldownBuyTime(), nextCooldown);
+                });
+    }
+
+    private void addUseTimes(Direction direction, long increment, boolean notUseBungee) {
+        UseTimesState state = state(direction);
+        boolean sql = !notUseBungee && cache.isServer() && BungeeCordManager.useSharedSQL();
+        UseTimesSnapshot before = sql ? snapshot() : null;
+        int requestedValue = addWithoutOverflow(state.useTimes, increment);
+        if (product == null) {
+            state.useTimes = requestedValue;
+            return;
+        }
+        int maxTimes = getMaxTimes(direction);
+        state.totalUseTimes = addWithoutOverflow(state.totalUseTimes, increment);
+        if (!UltimateShop.freeVersion
+                && ConfigManager.configManager.getBoolean("use-times.max-value-for-total-only")
+                && maxTimes >= 0) {
+            state.totalUseTimes = Math.min(state.totalUseTimes, maxTimes);
+        }
+        state.useTimes = !UltimateShop.freeVersion && maxTimes >= 0
+                ? Math.min(requestedValue, maxTimes)
+                : requestedValue;
+        if (sql) {
+            saveServerChange(direction, before, increment, false, false, null);
+        } else if (!notUseBungee && cache.isServer() && BungeeCordManager.bungeeCordManager != null) {
+            BungeeCordManager.bungeeCordManager.sendUseTimesDelta(
+                    product.getUseTimesStorageShop(),
+                    product.getUseTimesStorageProduct(),
+                    direction == Direction.BUY,
+                    increment,
+                    state.useTimes);
+        }
     }
 
     public void setBuyUseTimes(int value) {
@@ -168,6 +286,8 @@ public class ObjectUseTimesCache {
             return;
         }
 
+        boolean sql = !notUseBungee && cache.isServer() && BungeeCordManager.useSharedSQL();
+        UseTimesSnapshot before = sql ? snapshot() : null;
         int maxTimes = getMaxTimes(direction);
         if (!isReset) {
             state.totalUseTimes = addWithoutOverflow(
@@ -183,7 +303,17 @@ public class ObjectUseTimesCache {
         state.useTimes = !UltimateShop.freeVersion && maxTimes >= 0
                 ? Math.min(requestedValue, maxTimes)
                 : requestedValue;
-        sendBungee(direction.timesChannel, String.valueOf(requestedValue), notUseBungee);
+        if (sql) {
+            saveServerChange(direction, before, null, isReset, false, null);
+        } else if (!notUseBungee && cache.isServer() && BungeeCordManager.bungeeCordManager != null) {
+            boolean isBuy = direction == Direction.BUY;
+            BungeeCordManager.bungeeCordManager.sendUseTimesSet(
+                    product.getUseTimesStorageShop(),
+                    product.getUseTimesStorageProduct(),
+                    isBuy,
+                    state.useTimes,
+                    isReset);
+        }
     }
 
     private int addWithoutOverflow(int currentValue, long delta) {
@@ -222,10 +352,35 @@ public class ObjectUseTimesCache {
             state.lastResetTime = state.cooldownTime == null ? CommonUtil.getNowTime() : state.cooldownTime;
         }
         state.lastTime = time;
-        sendBungee(direction.lastTimeChannel, formatTime(time), notUseBungee);
+        if (!notUseBungee && product != null && cache.isServer() && BungeeCordManager.bungeeCordManager != null) {
+            BungeeCordManager.bungeeCordManager.sendUseTimesLastTime(
+                    product.getUseTimesStorageShop(),
+                    product.getUseTimesStorageProduct(),
+                    direction == Direction.BUY,
+                    formatTime(time),
+                    formatTime(state.lastResetTime));
+        }
         if (time != null && resetTimeDependsOnLastTime(direction)) {
             initResetTask(direction, null);
         }
+    }
+
+    public synchronized void setLastTime(boolean isBuy, LocalDateTime time, LocalDateTime lastResetTime) {
+        Direction direction = isBuy ? Direction.BUY : Direction.SELL;
+        UseTimesState state = state(direction);
+        state.lastTime = time;
+        if (lastResetTime != null || time == null) {
+            state.lastResetTime = lastResetTime;
+        }
+        if (time != null && resetTimeDependsOnLastTime(direction)) {
+            initResetTask(direction, null);
+        }
+    }
+
+    public synchronized void setCooldownTime(boolean isBuy, LocalDateTime cooldownTime) {
+        Direction direction = isBuy ? Direction.BUY : Direction.SELL;
+        state(direction).cooldownTime = cooldownTime;
+        initResetTask(direction, cooldownTime);
     }
 
     public synchronized void setCooldownBuyTime() {
@@ -264,11 +419,11 @@ public class ObjectUseTimesCache {
         switch (mode) {
             case "COOLDOWN_TIMED":
                 state.cooldownTime = createTimedRefreshTime(direction, time, true);
-                sendBungee(direction.cooldownChannel, null, notUseBungee);
+                sendCooldownSync(direction, state.cooldownTime, notUseBungee);
                 break;
             case "COOLDOWN_TIMER":
                 state.cooldownTime = createTimerRefreshTime(direction, time, true);
-                sendBungee(direction.cooldownChannel, null, notUseBungee);
+                sendCooldownSync(direction, state.cooldownTime, notUseBungee);
                 break;
             case "COOLDOWN_CUSTOM":
                 LocalDateTime customRefreshTime = createCustomRefreshTime(direction, time, UltimateShop.freeVersion);
@@ -277,6 +432,7 @@ public class ObjectUseTimesCache {
                     return customRefreshTime;
                 }
                 state.cooldownTime = customRefreshTime;
+                sendCooldownSync(direction, state.cooldownTime, notUseBungee);
                 break;
             default:
                 break;
@@ -392,7 +548,7 @@ public class ObjectUseTimesCache {
                 if (earliest == null || result.isBefore(earliest)) {
                     earliest = result;
                 }
-            } catch (NumberFormatException | java.time.DateTimeException exception) {
+            } catch (NumberFormatException | DateTimeException exception) {
                 reportInvalidResetTime(candidate);
                 return CommonUtil.getNowTime();
             }
@@ -445,7 +601,7 @@ public class ObjectUseTimesCache {
                     .plusHours(Integer.parseInt(parts[parts.length - 3]))
                     .plusMinutes(Integer.parseInt(parts[parts.length - 2]))
                     .plusSeconds(Integer.parseInt(parts[parts.length - 1]));
-        } catch (NumberFormatException | java.time.DateTimeException exception) {
+        } catch (NumberFormatException | DateTimeException exception) {
             reportInvalidResetTime(configuredTime);
             return CommonUtil.getNowTime();
         }
@@ -550,15 +706,24 @@ public class ObjectUseTimesCache {
         if (product == null || cache.canNotModify()) {
             return;
         }
+        if (cache.isServer() && BungeeCordManager.bungeeCordManager != null && !BungeeCordManager.useSharedSQL()
+                && !ConfigManager.configManager.getBoolean("bungeecord-sync.save-server-cache")) {
+            return;
+        }
 
         LocalDateTime refreshTime = getRefreshTime(direction, false);
         if (refreshTime == null || refreshTime.isAfter(CommonUtil.getNowTime())) {
             return;
         }
 
-        setUseTimes(direction, getResetValue(direction), false, true);
-        setLastTime(direction, null, false, true);
+        boolean sql = cache.isServer() && BungeeCordManager.useSharedSQL();
+        UseTimesSnapshot before = sql ? snapshot() : null;
+        setUseTimes(direction, getResetValue(direction), sql, true);
+        setLastTime(direction, null, sql, true);
         state(direction).cooldownTime = null;
+        if (sql) {
+            saveServerChange(direction, before, null, true, false, null);
+        }
         if (resetTimeDependsOnLastTime(direction)) {
             unregisterResetTask(direction);
         } else {
@@ -620,15 +785,19 @@ public class ObjectUseTimesCache {
         return TextUtil.withPAPI(configuredFormat, cache.getPlayer());
     }
 
-    private void sendBungee(String channel, String value, boolean disabled) {
+    private void sendCooldownSync(Direction direction, LocalDateTime cooldownTime, boolean disabled) {
         if (disabled || product == null || !cache.isServer() || BungeeCordManager.bungeeCordManager == null) {
             return;
         }
-        BungeeCordManager.bungeeCordManager.sendToOtherServer(
+        if (BungeeCordManager.useSharedSQL()) {
+            saveServerChange(direction, snapshot(), 0L, false, false, null);
+            return;
+        }
+        BungeeCordManager.bungeeCordManager.sendUseTimesCooldown(
                 product.getUseTimesStorageShop(),
                 product.getUseTimesStorageProduct(),
-                channel,
-                value);
+                direction == Direction.BUY,
+                formatTime(cooldownTime));
     }
 
     private LocalDateTime neverRefresh() {
@@ -645,26 +814,20 @@ public class ObjectUseTimesCache {
     }
 
     private enum Direction {
-        BUY("buy-times", "last-buy-time", "cooldown-buy-time"),
-        SELL("sell-times", "last-sell-time", "cooldown-sell-time");
-
-        private final String timesChannel;
-        private final String lastTimeChannel;
-        private final String cooldownChannel;
-
-        Direction(String timesChannel, String lastTimeChannel, String cooldownChannel) {
-            this.timesChannel = timesChannel;
-            this.lastTimeChannel = lastTimeChannel;
-            this.cooldownChannel = cooldownChannel;
-        }
+        BUY,
+        SELL
     }
 
     private static final class UseTimesState {
 
         private int useTimes;
+
         private int totalUseTimes;
+
         private LocalDateTime lastTime;
+
         private LocalDateTime lastResetTime;
+
         private LocalDateTime cooldownTime;
 
         private boolean isEmpty() {

@@ -4,12 +4,14 @@ import cn.superiormc.ultimateshop.UltimateShop;
 import cn.superiormc.ultimateshop.database.DatabaseExecutor;
 import cn.superiormc.ultimateshop.listeners.SellStickListener;
 import cn.superiormc.ultimateshop.managers.AbstractManager;
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
 import cn.superiormc.ultimateshop.managers.CacheManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
 import cn.superiormc.ultimateshop.managers.DialogPackManager;
 import cn.superiormc.ultimateshop.managers.ItemManager;
 import cn.superiormc.ultimateshop.managers.LanguageManager;
 import cn.superiormc.ultimateshop.managers.PriceModifierManager;
+import cn.superiormc.ultimateshop.managers.RedisSyncManager;
 import cn.superiormc.ultimateshop.managers.SellChestManager;
 import cn.superiormc.ultimateshop.managers.TaskManager;
 import cn.superiormc.ultimateshop.managers.TransactionLoggerManager;
@@ -49,6 +51,18 @@ public class ReloadPlugin {
         }
         new CacheManager();
         new TaskManager();
+        if (RedisSyncManager.redisSyncManager != null) {
+            RedisSyncManager.redisSyncManager.disable();
+        }
+        if (BungeeCordManager.bungeeCordManager != null) {
+            BungeeCordManager.bungeeCordManager.disable();
+        }
+        if (BungeeCordManager.enableThis()) {
+            new BungeeCordManager();
+        }
+        if (RedisSyncManager.enableThis()) {
+            new RedisSyncManager();
+        }
         if (SellChestManager.sellChestManager != null) {
             SellChestManager.sellChestManager.restoreHologramsAfterReload();
         }

@@ -7,7 +7,7 @@
 | **Bedrock 菜单**：自动将 Java 菜单转换为 Bedrock 表单 UI，支持自动生成原版物品图标和手动设置自定义图标，详见[Bedrock 菜单](../menus/bedrock-menus-premium.md)。 | ❌ | ✅ | ❌ |
 | **对话框菜单**：在 Paper 1.21.9+ 上为 Java 客户端提供 Minecraft 原生对话框 UI。现有菜单文件可使用动作按钮或 `item-action-list` 布局，包括物品图标和可点击标签，无需资源包。详见[对话框菜单](../menus/dialog-menus-premium.md)。 | ❌ | ✅ | |
 | **Ore 资源包菜单**：图形化对话框布局支持自定义背景、按钮和商品卡片。卡片在商品名称与描述旁显示物品图标，并提供用于购买和出售的详情按钮。可自定义纹理和布局模板，沿用现有菜单条件与动作。需要 Paper 1.21.9+、Java 客户端及生成的资源包。详见[Ore 资源包布局](../menus/dialog-menus-premium.md#ore-layout)。 | ❌ | ✅ | |
-| **多服务器同步**：在同一代理下的多台服务器间同步全服数据，详见[多服务器同步](../features/multi-server-sync-premium.md)。 | ❌ | ✅ | ❓部分插件支持 MySQL 数据库（本插件免费版也支持），我们还支持通过 BungeeCord 插件消息通道同步数据。 |
+| **多服务器同步**：在多台服务器间同步全服数据、刷新动态价格，并支持共享 SQL 预留防止跨服超卖，详见[多服务器同步](../features/multi-server-sync-premium.md)。 | ❌ | ✅ | ❓部分插件支持 MySQL 数据库（本插件免费版也支持），我们还支持共享 SQL 限额预留，以及 BungeeCord 插件消息或 Redis Pub/Sub 通知。 |
 | **物品名称本地化**：为未设置自定义名称的物品显示本地化名称，详见[物品名称本地化](../features/localized-item-name-premium.md)。 | ❌ | ✅ | ❌ |
 | **随机占位符**：支持内置随机占位符，详见[随机占位符](../placeholders/random-placeholder-premium.md)。 | ❌ | ✅ | ❌ |
 | **条件占位符**：支持内置条件占位符，详见[条件占位符](../placeholders/conditional-placeholder-premium.md)。 | ❌ | ✅ | ❌ |

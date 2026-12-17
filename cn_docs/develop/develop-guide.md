@@ -311,6 +311,24 @@ ShopHelper.giveThing(0, 0, player, 1.0D, result); // duplicates rewards
 * `sellAll` 已完成交易
 * 返回值仅用于显示、记录或统计
 
+#### 跨服严格限额下的回调重载
+
+启用 `bungeecord-sync.strict-server-limit` 后，同步 `sellAll(...)` 无法等待全服限额商品的 SQL 预留，这类商品会返回 `ERROR` 并被跳过。跨服环境下请使用带回调的重载：
+
+```java
+ShopHelper.sellAll(player, player.getInventory(), 1.0D, result -> {
+    // 全部商品处理完成后在玩家线程回调
+});
+```
+
+如需自定义忽略列表（`shop;;product`）或逐个处理成交回调，可使用：
+
+```java
+ShopHelper.sellAll(player, storage, ignoredItems, 1.0D,
+        (product, status) -> { /* 每笔成交回调 */ },
+        () -> { /* 全部完成回调 */ });
+```
+
 ### 10. 手动执行发放 / 扣除
 
 如果手上已有 `TakeResult` 或 `GiveResult` 并想自己执行，可以用结果对象自身的方法，也可以用 `ShopHelper` 上的辅助方法。
@@ -424,6 +442,20 @@ ProductTradeStatus status = SellProductMethod.startSell(item, player, true, fals
 * 是否启用“最大出售”逻辑
 
 如果只是想让外部插件完成一次普通的买或卖，这是最直接的代码路径。
+
+> 注意：当开启 `bungeecord-sync.strict-server-limit` 且目标商品设置了全服限额时，上述同步 `startBuy` / `startSell` 会直接返回 `ProductTradeStatus.ERROR`。跨服兼容请改用带 `Consumer<ProductTradeStatus>` 回调的重载：
+>
+> ```java
+> BuyProductMethod.startBuy(item, player, true, false, 3, status -> {
+>     // 交易完成后回调
+> });
+>
+> SellProductMethod.startSell(item, player, true, false, false, 3, status -> {
+>     // 交易完成后回调
+> });
+> ```
+>
+> 如果只需要同步只读预览（例如渲染 GUI 图标状态），请使用 `BuyProductMethod.checkBuy(item, player, multi)` 或 `SellProductMethod.checkSell(item, player, multi)`。
 
 不过这属于内部 API，稳定性不如使用 `api` 包。
 

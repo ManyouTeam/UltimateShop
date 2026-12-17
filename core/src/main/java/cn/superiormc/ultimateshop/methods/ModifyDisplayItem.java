@@ -486,29 +486,28 @@ public class ModifyDisplayItem {
             }
         }
         String s = "";
-        switch (BuyProductMethod.startBuy(item, player, false, true, multi).getStatus()) {
+        switch (BuyProductMethod.checkBuy(item, player, multi).getStatus()) {
             case ERROR:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.error", "",  "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.error", "",  "amount", String.valueOf(multi));
             break;
-            case PERMISSION:
-            case REQUIRE_CONDITION_NOT_MEET:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-condition-not-meet", "",  "amount", String.valueOf(multi));
+            case PERMISSION, REQUIRE_CONDITION_NOT_MEET:
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-condition-not-meet", "",  "amount", String.valueOf(multi));
             break;
             case PLAYER_MAX:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-max-limit-player", "", "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-max-limit-player", "", "amount", String.valueOf(multi));
             break;
             case SERVER_MAX:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-max-limit-server", "", "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-max-limit-server", "", "amount", String.valueOf(multi));
             break;
             case NOT_ENOUGH :
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-price-not-enough", "", "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-price-not-enough", "", "amount", String.valueOf(multi));
             break;
             case DONE :
-            if (item.getDisplaySellPrice().empty || clickType.equals("buy")) {
-                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-with-no-sell", "", "amount", String.valueOf(multi));
-            } else {
-                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy", "", "amount", String.valueOf(multi));
-            }
+                if (item.getDisplaySellPrice().empty || clickType.equals("buy")) {
+                    s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy-with-no-sell", "", "amount", String.valueOf(multi));
+                } else {
+                    s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.buy", "", "amount", String.valueOf(multi));
+                }
             break;
         }
         return s;
@@ -523,22 +522,21 @@ public class ModifyDisplayItem {
             }
         }
         String s;
-        switch (SellProductMethod.startSell(item, player, false, true, multi).getStatus()) {
+        switch (SellProductMethod.checkSell(item, player, multi).getStatus()) {
             case ERROR :
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.error", "",  "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.error", "",  "amount", String.valueOf(multi));
             break;
-            case PERMISSION:
-            case REQUIRE_CONDITION_NOT_MEET:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-condition-not-meet", "",  "amount", String.valueOf(multi));
+            case PERMISSION, REQUIRE_CONDITION_NOT_MEET:
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-condition-not-meet", "",  "amount", String.valueOf(multi));
             break;
             case PLAYER_MAX:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-max-limit-player", "",  "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-max-limit-player", "",  "amount", String.valueOf(multi));
             break;
             case SERVER_MAX:
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-max-limit-server", "",  "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-max-limit-server", "",  "amount", String.valueOf(multi));
             break;
             case NOT_ENOUGH :
-            s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-price-not-enough", "",  "amount", String.valueOf(multi));
+                s = ConfigManager.configManager.getStringWithLang(player, "placeholder.click.sell-price-not-enough", "",  "amount", String.valueOf(multi));
             break;
             case DONE :
             if (item.getBuyPrice().empty || clickType.equals("sell")) {
@@ -560,28 +558,28 @@ public class ModifyDisplayItem {
         }
         switch (clickType) {
             case "buy" :
-            return buyOrSell;
-            case "sell" :
-            return !buyOrSell;
-            case "sell-all" :
-            return !buyOrSell && item.isEnableSellAll();
-            case "buy-or-sell" :
-            if (item.getBuyPrice().empty && !item.getDisplaySellPrice().empty) {
-                return !buyOrSell;
-            } else {
                 return buyOrSell;
-            }
+            case "sell" :
+                return !buyOrSell;
+            case "sell-all" :
+                return !buyOrSell && item.isEnableSellAll();
+            case "buy-or-sell" :
+                if (item.getBuyPrice().empty && !item.getDisplaySellPrice().empty) {
+                    return !buyOrSell;
+                } else {
+                    return buyOrSell;
+                }
             default:
-            return false;
+                return false;
         }
     }
 
     private static boolean parseEnableNewLineForPrice(ThingMode mode) {
         return switch (mode) {
             case ALL, CLASSIC_ALL ->
-            ConfigManager.configManager.getString("placeholder.price.split-symbol-all").equals(";;");
+                    ConfigManager.configManager.getString("placeholder.price.split-symbol-all").equals(";;");
             case ANY, CLASSIC_ANY ->
-            ConfigManager.configManager.getString("placeholder.price.split-symbol-any").equals(";;");
+                    ConfigManager.configManager.getString("placeholder.price.split-symbol-any").equals(";;");
             default -> false;
         };
     }

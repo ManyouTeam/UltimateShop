@@ -88,7 +88,7 @@ public class ObjectLimit {
                     return tempVal2;
                 }
                 ObjectUseTimesCache tempVal3 = cache.getUseTimesCache().get(item);
-                ObjectUseTimesCache tempVal4 = CacheManager.cacheManager.serverCache.getUseTimesCache().get(item);
+                ObjectUseTimesCache tempVal4 = CacheManager.cacheManager.serverCache.getUseTimesCache(item);
                 if (tempVal3 != null) {
                     playerBuyTimes = tempVal3.getBuyUseTimes();
                     playerSellTimes = tempVal3.getSellUseTimes();

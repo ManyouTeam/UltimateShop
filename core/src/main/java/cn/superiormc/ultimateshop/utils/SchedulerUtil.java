@@ -52,8 +52,14 @@ public class SchedulerUtil {
     }
 
     public static void runSync(Entity entity, Runnable task) {
+        runSync(entity, task, null);
+    }
+
+    public static void runSync(Entity entity, Runnable task, Runnable retired) {
         if (UltimateShop.isFolia) {
-            entity.getScheduler().run(UltimateShop.instance, scheduledTask -> task.run(), null);
+            if (entity.getScheduler().run(UltimateShop.instance, scheduledTask -> task.run(), retired) == null && retired != null) {
+                retired.run();
+            }
         } else {
             Bukkit.getScheduler().runTask(UltimateShop.instance, task);
         }

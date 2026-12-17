@@ -47,6 +47,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class ShopHelper {
 
@@ -569,20 +571,8 @@ public class ShopHelper {
                     ConfigManager.configManager
                             .getShop(shop)
                             .getProductListNotHidden(player)) {
-
-                ProductTradeStatus status =
-                        SellProductMethod.startSell(
-                                storage,
-                                products,
-                                player,
-                                false,
-                                false,
-                                true,
-                                hasActionExecuted,
-                                false,
-                                1,
-                                multiplier
-                        );
+                ProductTradeStatus status = SellProductMethod.startSell(storage, products, player, false,
+                        false, true, hasActionExecuted, false, 1, multiplier);
 
                 if (status.getStatus() == ProductTradeStatus.Status.DONE
                         && status.getGiveResult() != null) {
@@ -597,6 +587,97 @@ public class ShopHelper {
         return result;
     }
 
+    public static void sellAll(Player player,
+                               Inventory inventory,
+                               double multiplier,
+                               Consumer<Map<AbstractSingleThing, BigDecimal>> callback) {
+        Map<AbstractSingleThing, BigDecimal> result = new HashMap<>();
+        sellAll(player, ItemStorage.of(inventory), null, multiplier,
+                (product, status) -> result.putAll(status.getGiveResult().getResultMap()),
+                () -> {
+                    if (callback != null) {
+                        callback.accept(result);
+                    }
+                });
+    }
+
+    public static void sellAll(Player player,
+                               ItemStorage storage,
+                               @Nullable List<String> ignoredItems,
+                               double multiplier,
+                               @Nullable BiConsumer<ObjectItem, ProductTradeStatus> onSold,
+                               @Nullable Runnable onFinish) {
+        if (storage.isEmpty() || player == null) {
+            if (onFinish != null) {
+                onFinish.run();
+            }
+            return;
+        }
+        List<ObjectItem> candidates = new ArrayList<>();
+        for (String shop : ConfigManager.configManager.shopConfigs.keySet()) {
+            for (ObjectItem product : ConfigManager.configManager.getShop(shop).getProductListNotHidden(player)) {
+                if (ignoredItems == null || !ignoredItems.contains(shop + ";;" + product.getProduct())) {
+                    candidates.add(product);
+                }
+            }
+        }
+        stepSellAll(player, storage, multiplier, candidates, 0, new boolean[]{false}, onSold, onFinish);
+    }
+
+    private static void stepSellAll(Player player,
+                                    ItemStorage storage,
+                                    double multiplier,
+                                    List<ObjectItem> candidates,
+                                    int startIndex,
+                                    boolean[] hasActionExecuted,
+                                    @Nullable BiConsumer<ObjectItem, ProductTradeStatus> onSold,
+                                    @Nullable Runnable onFinish) {
+        int index = startIndex;
+        while (index < candidates.size()) {
+            if (storage.isEmpty() || !player.isOnline()) {
+                break;
+            }
+            ObjectItem product = candidates.get(index);
+            int nextIndex = index + 1;
+            boolean[] completedSync = new boolean[]{false};
+            boolean[] asyncResumed = new boolean[]{false};
+            SellProductMethod.startSell(
+                    storage,
+                    product,
+                    player,
+                    false,
+                    false,
+                    true,
+                    hasActionExecuted[0],
+                    false,
+                    1,
+                    multiplier,
+                    status -> {
+                        if (status.getStatus() == ProductTradeStatus.Status.DONE
+                                && status.getGiveResult() != null
+                                && onSold != null) {
+                            onSold.accept(product, status);
+                        }
+                        if (!product.getSellAction().isEmpty()) {
+                            hasActionExecuted[0] = true;
+                        }
+                        if (asyncResumed[0]) {
+                            stepSellAll(player, storage, multiplier, candidates, nextIndex, hasActionExecuted, onSold, onFinish);
+                        } else {
+                            completedSync[0] = true;
+                        }
+                    });
+            if (!completedSync[0]) {
+                asyncResumed[0] = true;
+                return;
+            }
+            index = nextIndex;
+        }
+        if (onFinish != null) {
+            onFinish.run();
+        }
+    }
+
     public static void sellMainHandStack(Player player) {
         ItemStorage handStorage = createMainHandStorage(player);
         ObjectItem item = ShopHelper.getTargetItem(handStorage, player);
@@ -604,7 +685,7 @@ public class ShopHelper {
             LanguageManager.languageManager.sendStringText(player, "error.result-empty");
             return;
         }
-        SellProductMethod.startSell(handStorage, item, player, false, false, true, false, 1, 1);
+        SellProductMethod.startSell(handStorage, item, player, false, false, true, false, false, 1, 1, null);
     }
 
     public static ItemStorage createMainHandStorage(Player player) {

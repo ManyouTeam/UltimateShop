@@ -1,4 +1,5 @@
 error:
+  stock-unavailable: '&#98FB98[UltimateShop] &cGlobal stock is unavailable. Please try again.'
   product-not-found: "&#98FB98[UltimateShop] &cCan not found product {product}!"
   shop-not-found: "&#98FB98[UltimateShop] &cCan not found shop {shop}!"
   player-not-found: "&#98FB98[UltimateShop] &cWe can't find player {player}!"

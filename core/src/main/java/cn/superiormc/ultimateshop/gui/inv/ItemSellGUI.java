@@ -3,6 +3,7 @@ package cn.superiormc.ultimateshop.gui.inv;
 import cn.superiormc.ultimateshop.UltimateShop;
 import cn.superiormc.ultimateshop.gui.InvGUI;
 import cn.superiormc.ultimateshop.managers.LanguageManager;
+import cn.superiormc.ultimateshop.managers.MenuStatusManager;
 import cn.superiormc.ultimateshop.methods.Product.SellProductMethod;
 import cn.superiormc.ultimateshop.methods.ProductTradeStatus;
 import cn.superiormc.ultimateshop.objects.buttons.AbstractButton;
@@ -24,6 +25,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -81,7 +83,7 @@ public class ItemSellGUI extends InvGUI {
         String multiplier = summary.originalTotal.compareTo(BigDecimal.ZERO) <= 0
                 ? "1"
                 : MathUtil.toDisplayString(summary.finalTotal.divide(
-                        summary.originalTotal, 12, java.math.RoundingMode.HALF_UP));
+                        summary.originalTotal, 12, RoundingMode.HALF_UP));
         ItemStack displayItem = menu.getConfirmButton().buildDisplayItem(player,
                 price, originalPrice, multiplier, summary.sellableAmount, summary.unsellableAmount);
         for (int slot : menu.getConfirmSlots()) {
@@ -112,6 +114,9 @@ public class ItemSellGUI extends InvGUI {
 
     @Override
     public boolean clickEventHandle(Inventory inventory, ClickType type, int slot) {
+        if (selling) {
+            return true;
+        }
         if (menu.getInputSlots().contains(slot)) {
             queueRefresh();
             return false;
@@ -128,57 +133,113 @@ public class ItemSellGUI extends InvGUI {
     }
 
     private void sellInputItems() {
-        if (selling) {
+        if (selling || inv == null) {
             return;
         }
         selling = true;
-        int soldAmount = 0;
-        boolean limited = menu.getMaxSellAmount() >= 0;
-        int remainingAmount = limited ? menu.getMaxSellAmount() : -1;
-        Map<AbstractSingleThing, BigDecimal> rewards = new LinkedHashMap<>();
-        try {
-            for (int slot : menu.getInputSlots()) {
-                if (limited && remainingAmount <= 0) {
-                    break;
-                }
-                ItemStack itemStack = inv.getItem(slot);
-                ItemSellQuote quote = ItemSellQuote.create(menu, player, itemStack, remainingAmount);
-                if (quote == null) {
-                    continue;
-                }
-                ProductTradeStatus status = SellProductMethod.startPriceModifierSell(
-                        new SingleSlotItemStorage(inv, slot),
-                        quote.getItem(),
-                        player,
-                        false,
-                        false,
-                        true,
-                        quote.getTradeAmount(),
-                        1);
-                if (status.getStatus() != ProductTradeStatus.Status.DONE || status.getGiveResult() == null) {
-                    continue;
-                }
-                if (limited) {
-                    remainingAmount = Math.max(0, remainingAmount - status.getAmount());
-                }
-                soldAmount += status.getAmount() * quote.getItem().getDisplayItemObject().getAmountPlaceholder(player);
-                mergePrices(rewards, status.getGiveResult().getResultMap());
+        List<Integer> slots = new ArrayList<>(menu.getInputSlots());
+        Map<Integer, ItemStorage> slotSnapshots = new LinkedHashMap<>();
+        for (int slot : slots) {
+            ItemStack itemStack = inv.getItem(slot);
+            if (itemStack != null && !itemStack.getType().isAir()) {
+                ItemStorage storage = ItemStorage.of(new ItemStack[]{itemStack});
+                slotSnapshots.put(slot, storage);
+                MenuStatusManager.menuStatusManager.holdSale(player, storage);
+                inv.setItem(slot, null);
             }
-        } finally {
-            selling = false;
         }
-        if (soldAmount > 0) {
-            LanguageManager.languageManager.sendStringText(player, "start-sell-all",
-                    "amount", String.valueOf(soldAmount),
-                    "reward", ObjectPrices.getDisplayNameInLine(player, 1, rewards, ThingMode.ALL, true));
-        } else {
-            LanguageManager.languageManager.sendStringText(player, "plugin.item-sell-nothing");
+        boolean limited = menu.getMaxSellAmount() >= 0;
+        int[] remainingAmount = new int[]{limited ? menu.getMaxSellAmount() : -1};
+        int[] soldAmount = new int[]{0};
+        Map<AbstractSingleThing, BigDecimal> rewards = new LinkedHashMap<>();
+        stepSellInputSlots(slots, 0, slotSnapshots, limited, remainingAmount, soldAmount, rewards);
+    }
+
+    private void stepSellInputSlots(List<Integer> slots,
+                                    int startIndex,
+                                    Map<Integer, ItemStorage> slotSnapshots,
+                                    boolean limited,
+                                    int[] remainingAmount,
+                                    int[] soldAmount,
+                                    Map<AbstractSingleThing, BigDecimal> rewards) {
+        int index = startIndex;
+        while (index < slots.size()) {
+            if (!player.isOnline() || (limited && remainingAmount[0] <= 0)) {
+                break;
+            }
+            int slot = slots.get(index);
+            int nextIndex = index + 1;
+            ItemStorage storage = slotSnapshots.get(slot);
+            ItemStack[] singleSlot = storage == null ? null : storage.getStorageContents();
+            if (singleSlot == null || singleSlot[0] == null || singleSlot[0].getType().isAir()) {
+                index = nextIndex;
+                continue;
+            }
+            ItemSellQuote quote = ItemSellQuote.create(menu, player, singleSlot[0], remainingAmount[0]);
+            if (quote == null) {
+                index = nextIndex;
+                continue;
+            }
+            boolean[] completedSync = new boolean[]{false};
+            boolean[] asyncResumed = new boolean[]{false};
+            SellProductMethod.startPriceModifierSell(
+                    storage,
+                    quote.getItem(),
+                    player,
+                    false,
+                    false,
+                    true,
+                    quote.getTradeAmount(),
+                    1,
+                    status -> {
+                        if (status.getStatus() == ProductTradeStatus.Status.DONE && status.getGiveResult() != null) {
+                            if (limited) {
+                                remainingAmount[0] = Math.max(0, remainingAmount[0] - status.getAmount());
+                            }
+                            soldAmount[0] += status.getAmount() * quote.getItem().getDisplayItemObject().getAmountPlaceholder(player);
+                            mergePrices(rewards, status.getGiveResult().getResultMap());
+                        }
+                        if (asyncResumed[0]) {
+                            stepSellInputSlots(slots, nextIndex, slotSnapshots, limited, remainingAmount, soldAmount, rewards);
+                        } else {
+                            completedSync[0] = true;
+                        }
+                    });
+            if (!completedSync[0]) {
+                asyncResumed[0] = true;
+                return;
+            }
+            index = nextIndex;
         }
-        constructGUI();
+        selling = false;
+        boolean stillOpen = inv != null && player.isOnline() && player.getOpenInventory().getTopInventory().equals(inv);
+        for (Map.Entry<Integer, ItemStorage> entry : slotSnapshots.entrySet()) {
+            ItemStorage storage = entry.getValue();
+            if (stillOpen) {
+                inv.setItem(entry.getKey(), storage.getStorageContents()[0]);
+                storage.setStorageContents(new ItemStack[1]);
+            }
+            MenuStatusManager.menuStatusManager.returnSale(player, storage);
+        }
+        if (player.isOnline()) {
+            if (soldAmount[0] > 0) {
+                LanguageManager.languageManager.sendStringText(player, "start-sell-all",
+                        "amount", String.valueOf(soldAmount[0]),
+                        "reward", ObjectPrices.getDisplayNameInLine(player, 1, rewards, ThingMode.ALL, true));
+            } else {
+                LanguageManager.languageManager.sendStringText(player, "plugin.item-sell-nothing");
+            }
+            if (stillOpen) {
+                constructGUI();
+            }
+        }
     }
 
     @Override
     public boolean dragEventHandle(Map<Integer, ItemStack> newItems) {
+        if (selling) {
+            return true;
+        }
         for (int slot : newItems.keySet()) {
             if (!menu.getInputSlots().contains(slot)) {
                 return true;
@@ -190,7 +251,9 @@ public class ItemSellGUI extends InvGUI {
 
     @Override
     public boolean closeEventHandle(Inventory inventory) {
-        returnInputItems();
+        if (!selling) {
+            returnInputItems();
+        }
         return super.closeEventHandle(inventory);
     }
 
@@ -252,31 +315,15 @@ public class ItemSellGUI extends InvGUI {
 
     private static class QuoteSummary {
         private final Map<AbstractSingleThing, BigDecimal> originalPrices = new LinkedHashMap<>();
+
         private final Map<AbstractSingleThing, BigDecimal> finalPrices = new LinkedHashMap<>();
+
         private BigDecimal originalTotal = BigDecimal.ZERO;
+
         private BigDecimal finalTotal = BigDecimal.ZERO;
+
         private int sellableAmount;
+
         private int unsellableAmount;
-    }
-
-    private static class SingleSlotItemStorage implements ItemStorage {
-        private final Inventory inventory;
-        private final int slot;
-
-        private SingleSlotItemStorage(Inventory inventory, int slot) {
-            this.inventory = inventory;
-            this.slot = slot;
-        }
-
-        @Override
-        public ItemStack[] getStorageContents() {
-            ItemStack itemStack = inventory.getItem(slot);
-            return new ItemStack[]{itemStack == null ? null : itemStack.clone()};
-        }
-
-        @Override
-        public void setStorageContents(ItemStack[] contents) {
-            inventory.setItem(slot, contents == null || contents.length == 0 ? null : contents[0]);
-        }
     }
 }

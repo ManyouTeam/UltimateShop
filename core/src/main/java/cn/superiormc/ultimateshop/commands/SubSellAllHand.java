@@ -24,6 +24,6 @@ public class SubSellAllHand extends AbstractCommand {
             LanguageManager.languageManager.sendStringText(player, "error.result-empty");
             return;
         }
-        SellProductMethod.startSell(item, player, false, false, true, 1);
+        SellProductMethod.startSell(item, player, false, false, true, 1, null);
     }
 }

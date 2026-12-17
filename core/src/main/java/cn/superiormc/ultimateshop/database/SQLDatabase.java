@@ -6,6 +6,8 @@ import cn.superiormc.ultimateshop.database.sql.H2Dialect;
 import cn.superiormc.ultimateshop.database.sql.MySQLDialect;
 import cn.superiormc.ultimateshop.database.sql.PostgreSQLDialect;
 import cn.superiormc.ultimateshop.database.sql.SQLiteDialect;
+import cn.superiormc.ultimateshop.database.PlayerDataSnapshot.UseTimesSnapshot;
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
 import cn.superiormc.ultimateshop.managers.ErrorManager;
 import cn.superiormc.ultimateshop.objects.caches.ObjectCache;
@@ -30,6 +32,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
 
 public class SQLDatabase extends AbstractDatabase {
 
@@ -103,6 +107,19 @@ public class SQLDatabase extends AbstractDatabase {
             stmt.execute(dialect.createUseTimesTable());
             stmt.execute(dialect.createFavouriteTable());
             stmt.execute(dialect.createCustomPlaceholderTable());
+            if (supportsServerSync() && !UltimateShop.freeVersion) {
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS ultimateshop_reservations (
+                            reservationID VARCHAR(36) PRIMARY KEY,
+                            shop VARCHAR(48) NOT NULL,
+                            product VARCHAR(48) NOT NULL,
+                            buying BOOLEAN NOT NULL,
+                            amount BIGINT NOT NULL,
+                            createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            UNIQUE (shop, product, buying, reservationID)
+                        )
+                        """);
+            }
 
             if (!UltimateShop.freeVersion) {
                 stmt.execute(dialect.createRandomPlaceholderTable());
@@ -201,20 +218,32 @@ public class SQLDatabase extends AbstractDatabase {
         }
     }
 
-    private Map<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> loadUseTimes(
+    private Map<UseTimesStorageKey, UseTimesSnapshot> loadUseTimes(
             Connection conn, ObjectCache cache, String playerUUID)
             throws SQLException {
 
-        String sql = "SELECT * FROM ultimateshop_useTimes WHERE playerUUID = ?";
-        Map<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> states = new HashMap<>();
+        return loadUseTimes(conn, cache, playerUUID, null, false);
+    }
+
+    private Map<UseTimesStorageKey, UseTimesSnapshot> loadUseTimes(
+            Connection conn, ObjectCache cache, String playerUUID, UseTimesStorageKey target, boolean lock)
+            throws SQLException {
+        String sql = "SELECT * FROM ultimateshop_useTimes WHERE playerUUID = ?"
+                + (target == null ? "" : " AND shop = ? AND product = ?")
+                + (lock ? " FOR UPDATE" : "");
+        Map<UseTimesStorageKey, UseTimesSnapshot> states = new HashMap<>();
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, playerUUID);
+            if (target != null) {
+                ps.setString(2, target.shop());
+                ps.setString(3, target.product());
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     UseTimesStorageKey key = new UseTimesStorageKey(rs.getString("shop"), rs.getString("product"));
-                    PlayerDataSnapshot.UseTimesSnapshot state = new PlayerDataSnapshot.UseTimesSnapshot(
+                    UseTimesSnapshot state = new UseTimesSnapshot(
                             rs.getInt("buyUseTimes"),
                             rs.getInt("totalBuyUseTimes"),
                             rs.getInt("sellUseTimes"),
@@ -318,7 +347,9 @@ public class SQLDatabase extends AbstractDatabase {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                saveUseTimes(connection, snapshot);
+                if (!snapshot.server() || !BungeeCordManager.useSharedSQL()) {
+                    saveUseTimes(connection, snapshot);
+                }
                 saveFavourites(connection, snapshot);
                 saveCustomPlaceholders(connection, snapshot);
                 if (!UltimateShop.freeVersion) {
@@ -418,10 +449,10 @@ public class SQLDatabase extends AbstractDatabase {
 
     private void saveUseTimes(Connection conn, PlayerDataSnapshot snapshot) throws SQLException {
         String playerUUID = snapshot.storageId();
-        Map<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> stored = loadUseTimes(conn, null, playerUUID);
-        Map<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> current = new HashMap<>(snapshot.useTimes());
-        current.values().removeIf(PlayerDataSnapshot.UseTimesSnapshot::isEmpty);
-        Map<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> changes = changedEntries(stored, current);
+        Map<UseTimesStorageKey, UseTimesSnapshot> stored = loadUseTimes(conn, null, playerUUID);
+        Map<UseTimesStorageKey, UseTimesSnapshot> current = new HashMap<>(snapshot.useTimes());
+        current.values().removeIf(UseTimesSnapshot::isEmpty);
+        Map<UseTimesStorageKey, UseTimesSnapshot> changes = changedEntries(stored, current);
         Set<UseTimesStorageKey> removed = removedKeys(stored, current);
         if (changes.isEmpty() && removed.isEmpty()) {
             return;
@@ -435,7 +466,7 @@ public class SQLDatabase extends AbstractDatabase {
                 deletePs.setString(3, key.product());
                 queueUpdate(deletePs);
             }
-            for (Map.Entry<UseTimesStorageKey, PlayerDataSnapshot.UseTimesSnapshot> entry
+            for (Map.Entry<UseTimesStorageKey, UseTimesSnapshot> entry
                     : changes.entrySet()) {
                 writeUseTimesCache(ps, playerUUID, entry.getKey(), entry.getValue());
             }
@@ -447,8 +478,8 @@ public class SQLDatabase extends AbstractDatabase {
     private void writeUseTimesCache(PreparedStatement ps,
                                     String playerUUID,
                                     UseTimesStorageKey key,
-                                    PlayerDataSnapshot.UseTimesSnapshot state) throws SQLException {
-        if (state == null || state.isEmpty()) {
+                                    UseTimesSnapshot state) throws SQLException {
+        if (state == null) {
             return;
         }
         fillUseTimes(
@@ -488,12 +519,14 @@ public class SQLDatabase extends AbstractDatabase {
         ps.setInt(5, totalBuyUseTimes);
         ps.setInt(6, sellUseTimes);
         ps.setInt(7, totalSellUseTimes);
-        ps.setString(8, lastBuyTime);
-        ps.setString(9, lastSellTime);
-        ps.setString(10, lastResetBuyTime);
-        ps.setString(11, lastResetSellTime);
-        ps.setString(12, cooldownBuyTime);
-        ps.setString(13, cooldownSellTime);
+        String[] times = {lastBuyTime, lastSellTime, lastResetBuyTime, lastResetSellTime, cooldownBuyTime, cooldownSellTime};
+        for (int i = 0; i < times.length; i++) {
+            if ("TEXT".equals(dialect.dateTimeType())) {
+                ps.setString(i + 8, times[i]);
+            } else {
+                ps.setTimestamp(i + 8, times[i] == null ? null : Timestamp.valueOf(times[i]));
+            }
+        }
 
         queueUpdate(ps);
     }
@@ -598,6 +631,155 @@ public class SQLDatabase extends AbstractDatabase {
     @Override
     public void updateDataOnDisable(PlayerDataSnapshot snapshot, boolean disable) {
         saveData(snapshot);
+    }
+
+    public boolean supportsServerSync() {
+        return dialect instanceof MySQLDialect || dialect instanceof PostgreSQLDialect
+                || dialect instanceof H2Dialect && dataSource.getJdbcUrl().startsWith("jdbc:h2:tcp:");
+    }
+
+    public Map<UseTimesStorageKey, UseTimesSnapshot> readServerTimes(UseTimesStorageKey key) {
+        try (Connection conn = dataSource.getConnection()) {
+            return loadUseTimes(conn, null, "Global-Server", key, false);
+        } catch (SQLException exception) {
+            reportDatabaseError("refresh Global-Server counts; retaining cached values", exception);
+            return Map.of();
+        }
+    }
+
+    private UseTimesSnapshot lockServerTimes(Connection conn, UseTimesStorageKey key,
+                                              UseTimesSnapshot initial) throws SQLException {
+        conn.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        conn.setAutoCommit(false);
+        UseTimesSnapshot current = loadUseTimes(conn, null, "Global-Server", key, true).get(key);
+        if (current != null) {
+            return current;
+        }
+        String insert = """
+                INSERT INTO ultimateshop_useTimes
+                (playerUUID, shop, product, buyUseTimes, totalBuyUseTimes, sellUseTimes, totalSellUseTimes,
+                 lastBuyTime, lastSellTime, lastResetBuyTime, lastResetSellTime, cooldownBuyTime, cooldownSellTime)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(insert)) {
+            writeUseTimesCache(ps, "Global-Server", key, initial);
+            executeBatch(ps, 1);
+            return initial;
+        } catch (SQLException exception) {
+            if (!"23505".equals(exception.getSQLState()) && exception.getErrorCode() != 1062) {
+                throw exception;
+            }
+            // Another server created this key while we waited. PostgreSQL requires a rollback first.
+            conn.rollback();
+            current = loadUseTimes(conn, null, "Global-Server", key, true).get(key);
+            if (current == null) {
+                throw exception;
+            }
+            return current;
+        }
+    }
+
+    public Map.Entry<Integer, UseTimesSnapshot> reserveServerTrade(
+            UUID id, UseTimesStorageKey key, UseTimesSnapshot initial, boolean buy,
+            int requested, int increment, int limit, boolean allowPartial) {
+        if (requested <= 0 || increment <= 0 || limit < 0) {
+            return null;
+        }
+        try (Connection conn = dataSource.getConnection()) {
+            try {
+                UseTimesSnapshot current = lockServerTimes(conn, key, initial);
+                long available = (long) limit - (buy ? current.buyUseTimes() : current.sellUseTimes());
+                try (PreparedStatement ps = conn.prepareStatement("""
+                        SELECT COALESCE(SUM(amount), 0) FROM ultimateshop_reservations
+                        WHERE shop = ? AND product = ? AND buying = ?
+                        """)) {
+                    ps.setString(1, key.shop());
+                    ps.setString(2, key.product());
+                    ps.setBoolean(3, buy);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        available -= rs.getLong(1);
+                    }
+                }
+                int accepted = (int) Math.min(requested, Math.max(0L, available) / increment);
+                if (accepted == 0 || !allowPartial && accepted < requested) {
+                    conn.commit();
+                    return Map.entry(0, current);
+                }
+                try (PreparedStatement ps = conn.prepareStatement("""
+                        INSERT INTO ultimateshop_reservations (reservationID, shop, product, buying, amount)
+                        VALUES (?, ?, ?, ?, ?)
+                        """)) {
+                    ps.setString(1, id.toString());
+                    ps.setString(2, key.shop());
+                    ps.setString(3, key.product());
+                    ps.setBoolean(4, buy);
+                    ps.setLong(5, (long) accepted * increment);
+                    ps.executeUpdate();
+                }
+                conn.commit();
+                return Map.entry(accepted, current);
+            } catch (SQLException exception) {
+                conn.rollback();
+                throw exception;
+            }
+        } catch (SQLException exception) {
+            reportDatabaseError("reserve " + key + " (" + id + "); trade cancelled", exception);
+            return null;
+        }
+    }
+
+    public void cancelServerTrade(UUID id) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "DELETE FROM ultimateshop_reservations WHERE reservationID = ?")) {
+            ps.setString(1, id.toString());
+            ps.executeUpdate();
+        } catch (SQLException exception) {
+            reportDatabaseError("release reservation " + id + "; check ultimateshop_reservations", exception);
+        }
+    }
+
+    public UseTimesSnapshot updateServerTimes(UseTimesStorageKey key, UseTimesSnapshot initial,
+                                              UUID reservation, boolean buy, long increment,
+                                              UnaryOperator<UseTimesSnapshot> change) {
+        try (Connection conn = dataSource.getConnection()) {
+            try {
+                UseTimesSnapshot current = lockServerTimes(conn, key, initial);
+                if (reservation != null) {
+                    try (PreparedStatement ps = conn.prepareStatement("""
+                            DELETE FROM ultimateshop_reservations
+                            WHERE reservationID = ? AND shop = ? AND product = ? AND buying = ? AND amount = ?
+                            """)) {
+                        ps.setString(1, reservation.toString());
+                        ps.setString(2, key.shop());
+                        ps.setString(3, key.product());
+                        ps.setBoolean(4, buy);
+                        ps.setLong(5, increment);
+                        if (ps.executeUpdate() != 1) {
+                            conn.rollback();
+                            return current;
+                        }
+                    }
+                }
+                UseTimesSnapshot result = change.apply(current);
+                if (!result.equals(current)) {
+                    try (PreparedStatement ps = conn.prepareStatement(dialect.upsertUseTimes())) {
+                        writeUseTimesCache(ps, "Global-Server", key, result);
+                        executeBatch(ps, 1);
+                    }
+                }
+                conn.commit();
+                return result;
+            } catch (SQLException exception) {
+                conn.rollback();
+                throw exception;
+            }
+        } catch (SQLException exception) {
+            reportDatabaseError("update " + key + " (reservation " + reservation
+                    + "); check the committed counts and pending reservations", exception);
+            return null;
+        }
     }
 
     public void logTransaction(LocalDateTime createdAt,

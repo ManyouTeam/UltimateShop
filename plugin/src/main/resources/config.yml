@@ -536,6 +536,26 @@ database:
 # Premium version only.
 bungeecord-sync:
   enabled: false
+  # Only one primary server should save global placeholders. Shared SQL counts are written per trade.
+  save-server-cache: true
+  # Reserve global buy/sell limits in shared SQL before charging or delivering items.
+  # If shared SQL is unavailable, limited trades are rejected. Redis only carries notifications.
+  strict-server-limit: true
+  # Optional Pub/Sub notifications. Auto-downloads Jedis jars into plugins/UltimateShop/libs/.
+  redis:
+    enabled: false
+    uri: ""
+    host: "localhost"
+    port: 6379
+    username: ""
+    password: ""
+    database: 0
+    ssl: false
+    timeout-ms: 3000
+    channel: "ultimateshop:sync"
+    # Auto-generated UUID when blank.
+    server-id: ""
+    auto-download: true
 
 conditions:
   products-key: 'products-conditions'

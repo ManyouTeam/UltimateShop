@@ -3,7 +3,6 @@ package cn.superiormc.ultimateshop.managers;
 import cn.superiormc.ultimateshop.UltimateShop;
 import cn.superiormc.ultimateshop.api.ShopHelper;
 import cn.superiormc.ultimateshop.objects.ObjectThingRun;
-import cn.superiormc.ultimateshop.objects.items.AbstractSingleThing;
 import cn.superiormc.ultimateshop.objects.items.ThingMode;
 import cn.superiormc.ultimateshop.objects.items.prices.ObjectPrices;
 import cn.superiormc.ultimateshop.objects.sellchests.ObjectSellChest;
@@ -13,7 +12,11 @@ import cn.superiormc.ultimateshop.objects.sellchests.holograms.impl.DecentHologr
 import cn.superiormc.ultimateshop.objects.sellchests.holograms.impl.FancyHologramsHook;
 import cn.superiormc.ultimateshop.utils.CommonUtil;
 import cn.superiormc.ultimateshop.utils.TextUtil;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
@@ -24,8 +27,15 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SellChestManager extends AbstractManager {
@@ -47,6 +57,8 @@ public class SellChestManager extends AbstractManager {
     public static SellChestManager sellChestManager;
 
     private final Map<Chunk, Set<Location>> chestLocations = new ConcurrentHashMap<>();
+
+    private final Map<Location, UUID> sellingChests = new ConcurrentHashMap<>();
 
     private int currentBatchIndex = 0;
 
@@ -211,43 +223,60 @@ public class SellChestManager extends AbstractManager {
             return;
         }
 
-        Map<AbstractSingleThing, BigDecimal> result = ShopHelper.sellAll(player, inventory, sellChest.getMultiplier());
-
-        if (result.isEmpty()) {
+        Location chestKey = loc.clone();
+        if (sellingChests.putIfAbsent(chestKey, player.getUniqueId()) != null) {
             return;
         }
-
-        // Refresh
-        chest = (Chest) loc.getBlock().getState();
-        pdc = chest.getPersistentDataContainer();
-
-        if (!sellChest.isInfinite()) {
-            usage--;
-            pdc.set(SELL_CHEST_TIMES, PersistentDataType.INTEGER, usage);
-            if (usage <= 0) {
-                unregisterSellChest(loc);
-                pdc.remove(KEY_IS_SELL_CHEST);
-                pdc.remove(SELL_CHEST_ID);
-                pdc.remove(SELL_CHEST_TIMES);
-                pdc.remove(SELL_CHEST_PRICE);
-                pdc.remove(KEY_OWNER_NAME);
+        final int initialUsage = usage;
+        ShopHelper.sellAll(player, inventory, sellChest.getMultiplier(), result -> {
+            try {
+                if (result.isEmpty()) {
+                    return;
+                }
+                BlockState state = loc.getBlock().getState();
+                if (!(state instanceof Chest updatedChest)) {
+                    return;
+                }
+                PersistentDataContainer updatedPdc = updatedChest.getPersistentDataContainer();
+                if (!ownerStr.equals(updatedPdc.get(KEY_OWNER, PersistentDataType.STRING))
+                        || !sellChestID.equals(updatedPdc.get(SELL_CHEST_ID, PersistentDataType.STRING))) {
+                    return;
+                }
+                int updatedUsage = initialUsage;
+                if (!sellChest.isInfinite()) {
+                    updatedUsage--;
+                    updatedPdc.set(SELL_CHEST_TIMES, PersistentDataType.INTEGER, updatedUsage);
+                    if (updatedUsage <= 0) {
+                        unregisterSellChest(loc);
+                        updatedPdc.remove(KEY_IS_SELL_CHEST);
+                        updatedPdc.remove(SELL_CHEST_ID);
+                        updatedPdc.remove(SELL_CHEST_TIMES);
+                        updatedPdc.remove(SELL_CHEST_PRICE);
+                        updatedPdc.remove(KEY_OWNER_NAME);
+                    }
+                }
+                updatedPdc.set(
+                        SELL_CHEST_PRICE,
+                        PersistentDataType.STRING,
+                        ObjectPrices.getDisplayNameInLine(
+                                player, 1, result, ThingMode.ALL, true
+                        )
+                );
+                if (player.isOnline()) {
+                    sellChest.getAction().runAllActions(new ObjectThingRun(player));
+                }
+                updatedChest.update();
+                if (hologram != null) {
+                    hologram.update(updatedChest);
+                }
+            } finally {
+                sellingChests.remove(chestKey);
             }
-        }
+        });
+    }
 
-        pdc.set(
-                SELL_CHEST_PRICE,
-                PersistentDataType.STRING,
-                ObjectPrices.getDisplayNameInLine(
-                        player, 1, result, ThingMode.ALL, true
-                )
-        );
-
-        sellChest.getAction().runAllActions(new ObjectThingRun(player));
-
-        chest.update();
-        if (hologram != null) {
-            hologram.update(chest);
-        }
+    public void cancelSales(UUID playerId) {
+        sellingChests.values().removeIf(playerId::equals);
     }
 
     public void handleChunkLoad(Chunk chunk) {
@@ -472,6 +501,7 @@ public class SellChestManager extends AbstractManager {
         for (Set<Location> locations : chestLocations.values()) {
             removeRuntimeHolograms(locations);
         }
+        sellingChests.clear();
         chestLocations.clear();
         resetCycle();
     }

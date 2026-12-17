@@ -2,7 +2,30 @@ package cn.superiormc.ultimateshop;
 
 import cn.superiormc.ultimateshop.database.DatabaseExecutor;
 import cn.superiormc.ultimateshop.gui.arc.ArcMenuBridge;
-import cn.superiormc.ultimateshop.managers.*;
+import cn.superiormc.ultimateshop.managers.AbstractManager;
+import cn.superiormc.ultimateshop.managers.ActionManager;
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
+import cn.superiormc.ultimateshop.managers.CacheManager;
+import cn.superiormc.ultimateshop.managers.CommandManager;
+import cn.superiormc.ultimateshop.managers.ConditionManager;
+import cn.superiormc.ultimateshop.managers.ConfigManager;
+import cn.superiormc.ultimateshop.managers.DatabaseManager;
+import cn.superiormc.ultimateshop.managers.DialogPackManager;
+import cn.superiormc.ultimateshop.managers.DynamicCommandManager;
+import cn.superiormc.ultimateshop.managers.ErrorManager;
+import cn.superiormc.ultimateshop.managers.HookManager;
+import cn.superiormc.ultimateshop.managers.InitManager;
+import cn.superiormc.ultimateshop.managers.ItemManager;
+import cn.superiormc.ultimateshop.managers.LanguageManager;
+import cn.superiormc.ultimateshop.managers.LicenseManager;
+import cn.superiormc.ultimateshop.managers.ListenerManager;
+import cn.superiormc.ultimateshop.managers.MenuStatusManager;
+import cn.superiormc.ultimateshop.managers.MinecraftResourceManager;
+import cn.superiormc.ultimateshop.managers.PriceModifierManager;
+import cn.superiormc.ultimateshop.managers.RedisSyncManager;
+import cn.superiormc.ultimateshop.managers.SellChestManager;
+import cn.superiormc.ultimateshop.managers.TaskManager;
+import cn.superiormc.ultimateshop.managers.TransactionLoggerManager;
 import cn.superiormc.ultimateshop.objects.caches.RandomPlaceholderResetTaskPool;
 import cn.superiormc.ultimateshop.objects.caches.ResetTaskPool;
 import cn.superiormc.ultimateshop.utils.CommonUtil;
@@ -99,6 +122,9 @@ public final class UltimateShop extends JavaPlugin {
         if (BungeeCordManager.enableThis()) {
             new BungeeCordManager();
         }
+        if (RedisSyncManager.enableThis()) {
+            new RedisSyncManager();
+        }
         if (ConfigManager.configManager.getBoolean("menu.title-update.enabled") && UltimateShop.methodUtil.methodID().equals("paper") &&
                 CommonUtil.checkPluginLoad("packetevents") && !UltimateShop.freeVersion) {
             usePacketEvents = true;
@@ -134,7 +160,10 @@ public final class UltimateShop extends JavaPlugin {
             HookManager.hookManager.papi.unregister();
             HookManager.hookManager.papi = null;
         }
-        if (BungeeCordManager.enableThis()) {
+        if (RedisSyncManager.redisSyncManager != null) {
+            RedisSyncManager.redisSyncManager.disable();
+        }
+        if (BungeeCordManager.bungeeCordManager != null) {
             BungeeCordManager.bungeeCordManager.disable();
         }
         if (metrics != null) {

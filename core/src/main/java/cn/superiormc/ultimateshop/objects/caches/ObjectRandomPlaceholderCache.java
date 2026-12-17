@@ -19,6 +19,8 @@ public class ObjectRandomPlaceholderCache extends ObjectPlaceholderCache<ObjectR
 
     private boolean initialized;
 
+    private long nextRequest;
+
     public ObjectRandomPlaceholderCache(ObjectCache cache, ObjectRandomPlaceholder placeholder) {
         super(cache, placeholder);
     }
@@ -89,6 +91,9 @@ public class ObjectRandomPlaceholderCache extends ObjectPlaceholderCache<ObjectR
         if (needRefresh) {
             setRefreshTime(disable);
         }
+        if (!hasValue() && cache.isServer() && BungeeCordManager.bungeeCordManager != null) {
+            return List.of("");
+        }
         return hasValue() ? new ArrayList<>(getStoredValues()) : null;
     }
 
@@ -102,6 +107,19 @@ public class ObjectRandomPlaceholderCache extends ObjectPlaceholderCache<ObjectR
             return;
         }
         String mode = placeholder.getMode();
+        if (cache.isServer() && BungeeCordManager.bungeeCordManager != null && !"ONCE".equals(mode)
+                && !ConfigManager.configManager.getBoolean("bungeecord-sync.save-server-cache")) {
+            if ((!hasValue() || isExpired(CommonUtil.getNowTime()))
+                    && System.currentTimeMillis() >= nextRequest) {
+                if (!hasValue() && nextRequest != 0) {
+                    ErrorManager.errorManager.sendErrorMessage("§cError: Waiting for random placeholder " + placeholder.getID()
+                            + ". Check bungeecord-sync.save-server-cache on the primary server. Retrying in 5s.");
+                }
+                nextRequest = System.currentTimeMillis() + 5000L;
+                BungeeCordManager.bungeeCordManager.requestRandomPlaceholder(placeholder.getID());
+            }
+            return;
+        }
         String time = placeholder.resolveConfiguredResetTime();
         if (time.isEmpty()) {
             if (!hasValue()) {
@@ -245,7 +263,8 @@ public class ObjectRandomPlaceholderCache extends ObjectPlaceholderCache<ObjectR
             return;
         }
         storeValues(element);
-        if (!notUseBungee && BungeeCordManager.bungeeCordManager != null) {
+        if (!notUseBungee && cache.isServer() && !"ONCE".equals(placeholder.getMode())
+                && BungeeCordManager.bungeeCordManager != null) {
             BungeeCordManager.bungeeCordManager.sendRandomPlaceholderToOtherServer(
                     placeholder.getID(),
                     CommonUtil.translateStringList(getStoredValues()),

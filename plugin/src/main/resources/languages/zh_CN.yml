@@ -1,4 +1,5 @@
 error:
+  stock-unavailable: '&#98FB98[UltimateShop] &c暂时无法确认全服库存，请稍后再试。'
   product-not-found: '&#98FB98[UltimateShop] &c找不到商品 {product}!'
   shop-not-found: '&#98FB98[UltimateShop] &c找不到商店 {shop}!'
   player-not-found: '&#98FB98[UltimateShop] &c找不到玩家 {player}!'

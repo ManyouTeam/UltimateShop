@@ -1,13 +1,11 @@
 package cn.superiormc.ultimateshop.listeners;
 
+import cn.superiormc.ultimateshop.api.ShopHelper;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
 import cn.superiormc.ultimateshop.managers.HookManager;
 import cn.superiormc.ultimateshop.managers.LanguageManager;
-import cn.superiormc.ultimateshop.methods.Product.SellProductMethod;
-import cn.superiormc.ultimateshop.methods.ProductTradeStatus;
 import cn.superiormc.ultimateshop.objects.ObjectSellStick;
 import cn.superiormc.ultimateshop.objects.ObjectThingRun;
-import cn.superiormc.ultimateshop.objects.buttons.ObjectItem;
 import cn.superiormc.ultimateshop.objects.items.AbstractSingleThing;
 import cn.superiormc.ultimateshop.objects.items.ItemStorage;
 import cn.superiormc.ultimateshop.objects.items.ThingMode;
@@ -83,57 +81,40 @@ public class SellStickListener implements Listener {
                 if (inventory.isEmpty()) {
                     return;
                 }
-                Map<AbstractSingleThing, BigDecimal> result = new HashMap<>();
-                BigDecimal originalTotal = BigDecimal.ZERO;
-                BigDecimal finalTotal = BigDecimal.ZERO;
-                boolean hasActionExecuted = false;
+                Player player = event.getPlayer();
                 int cooldown = ConfigManager.configManager.getInt("sell.sell-stick.cooldown", -1);
                 if (cooldown < 5) {
                     cooldown = 5;
                 }
-                if (playerList.contains(event.getPlayer())) {
+                if (playerList.contains(player)) {
                     return;
                 }
-                playerList.add(event.getPlayer());
-                for (String shop : ConfigManager.configManager.shopConfigs.keySet()) {
-                    for (ObjectItem products : ConfigManager.configManager.getShop(shop).getProductListNotHidden(event.getPlayer())) {
-                        if (ConfigManager.configManager.getStringList(event.getPlayer(), "sell.sell-all.ignore-items").contains(shop + ";;" + products.getProduct())) {
-                            continue;
-                        }
-                        ProductTradeStatus status = SellProductMethod.startSell(ItemStorage.of(inventory),
-                                products,
-                                event.getPlayer(),
-                                false,
-                                false,
-                                true,
-                                hasActionExecuted,
-                                false,
-                                1,
-                                sellStick.getMultiplier());
-                        if (status.getStatus() == ProductTradeStatus.Status.DONE && status.getGiveResult() != null) {
-                            result.putAll(status.getGiveResult().getResultMap());
-                            BigDecimal transactionTotal = status.getGiveResult().getResultMap().values().stream()
-                                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                            finalTotal = finalTotal.add(transactionTotal);
-                            originalTotal = originalTotal.add(status.getGiveResult().getOriginalTotal());
-                        }
-                        if (!products.getSellAction().isEmpty()) {
-                            hasActionExecuted = true;
-                        }
+                playerList.add(player);
+                List<String> ignored = ConfigManager.configManager.getStringList(player, "sell.sell-all.ignore-items");
+                Map<AbstractSingleThing, BigDecimal> result = new HashMap<>();
+                BigDecimal[] totals = new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO};
+                int finalCooldown = cooldown;
+                ItemStack stickItem = event.getItem();
+                ShopHelper.sellAll(player, ItemStorage.of(inventory), ignored, sellStick.getMultiplier(), (product, status) -> {
+                    result.putAll(status.getGiveResult().getResultMap());
+                    BigDecimal transactionTotal = status.getGiveResult().getResultMap().values().stream()
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    totals[1] = totals[1].add(transactionTotal);
+                    totals[0] = totals[0].add(status.getGiveResult().getOriginalTotal());
+                }, () -> {
+                    if (!result.isEmpty() && player.isOnline()) {
+                        BigDecimal finalMultiplier = totals[0].compareTo(BigDecimal.ZERO) <= 0
+                                ? BigDecimal.ONE
+                                : totals[1].divide(totals[0], 12, RoundingMode.HALF_UP);
+                        LanguageManager.languageManager.sendStringText(player, "start-sell-stick",
+                                "reward", ObjectPrices.getDisplayNameInLine(player, 1,
+                                        result, ThingMode.ALL, true),
+                                "multiplier", MathUtil.toDisplayString(finalMultiplier));
+                        sellStick.takeUsageTimes(player, stickItem);
+                        sellStick.getAction().runAllActions(new ObjectThingRun(player));
                     }
-                }
-                if (!result.isEmpty()) {
-                    BigDecimal finalMultiplier = originalTotal.compareTo(BigDecimal.ZERO) <= 0
-                            ? BigDecimal.ONE
-                            : finalTotal.divide(originalTotal, 12, RoundingMode.HALF_UP);
-                    LanguageManager.languageManager.sendStringText(event.getPlayer(), "start-sell-stick",
-                            "reward", ObjectPrices.getDisplayNameInLine(event.getPlayer(), 1,
-                                    result, ThingMode.ALL, true),
-                            "multiplier", MathUtil.toDisplayString(finalMultiplier));
-                    sellStick.takeUsageTimes(event.getPlayer(), event.getItem());
-                    sellStick.getAction().runAllActions(new ObjectThingRun(event.getPlayer()));
-                }
-                SchedulerUtil.runTaskLater(() -> playerList.remove(event.getPlayer()), cooldown);
+                    SchedulerUtil.runTaskLater(() -> playerList.remove(player), finalCooldown);
+                });
             }
         }, 2L);
     }

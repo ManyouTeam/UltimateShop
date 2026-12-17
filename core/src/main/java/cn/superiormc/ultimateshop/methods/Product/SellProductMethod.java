@@ -5,8 +5,10 @@ import cn.superiormc.ultimateshop.api.ItemPreTransactionEvent;
 import cn.superiormc.ultimateshop.api.ShopHelper;
 
 import cn.superiormc.ultimateshop.objects.caches.ObjectCache;
+import cn.superiormc.ultimateshop.managers.BungeeCordManager;
 import cn.superiormc.ultimateshop.managers.CacheManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
+import cn.superiormc.ultimateshop.managers.ErrorManager;
 import cn.superiormc.ultimateshop.managers.LanguageManager;
 import cn.superiormc.ultimateshop.methods.ProductTradeStatus;
 import cn.superiormc.ultimateshop.objects.ObjectThingRun;
@@ -28,6 +30,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 public class SellProductMethod {
 
@@ -125,7 +129,133 @@ public class SellProductMethod {
                                                 boolean allowPriceModifier,
                                                 int multi,
                                                 double multiplier) {
-        if (item == null) {
+        if (!notCost && item != null && player != null && BungeeCordManager.strictLimits()
+                && item.getServerSellLimit(player) != -1) {
+            ErrorManager.errorManager.sendErrorMessage("§cError: Use the startSell callback for cross-server limited trades: "
+                    + item.getShop() + ":" + item.getProduct());
+            return ProductTradeStatus.ERROR;
+        }
+        return executeSell(storage, item, player, forceDisplayMessage, notCost,
+                ableMaxSell, sellAll, ignoreSellMultiplier, allowPriceModifier, multi, multiplier, false, null, false);
+    }
+
+    public static ProductTradeStatus checkSell(ObjectItem item, Player player, int multi) {
+        if (player == null) {
+            return ProductTradeStatus.ERROR;
+        }
+        return executeSell(ItemStorage.of(player.getInventory()), item, player, false, true, false, false, false, false,
+                multi, 1, false, null, false);
+    }
+
+    public static void startSell(ObjectItem item,
+                                 Player player,
+                                 boolean forceDisplayMessage,
+                                 boolean notCost,
+                                 int multi,
+                                 Consumer<ProductTradeStatus> callback) {
+        startSell(item, player, forceDisplayMessage, notCost, false, multi, callback);
+    }
+
+    public static void startSell(ObjectItem item,
+                                 Player player,
+                                 boolean forceDisplayMessage,
+                                 boolean notCost,
+                                 boolean ableMaxSell,
+                                 int multi,
+                                 Consumer<ProductTradeStatus> callback) {
+        if (player == null) {
+            if (callback != null) {
+                callback.accept(ProductTradeStatus.ERROR);
+            }
+            return;
+        }
+        startSell(ItemStorage.of(player.getInventory()), item, player, forceDisplayMessage, notCost,
+                ableMaxSell, false, false, false, multi, 1, callback);
+    }
+
+    public static void startSell(ItemStorage storage,
+                                 ObjectItem item,
+                                 Player player,
+                                 boolean forceDisplayMessage,
+                                 boolean notCost,
+                                 boolean ableMaxSell,
+                                 boolean sellAll,
+                                 boolean ignoreSellMultiplier,
+                                 int multi,
+                                 double multiplier,
+                                 Consumer<ProductTradeStatus> callback) {
+        startSell(storage, item, player, forceDisplayMessage, notCost, ableMaxSell, sellAll,
+                ignoreSellMultiplier, false, multi, multiplier, callback);
+    }
+
+    public static void startPriceModifierSell(ItemStorage storage,
+                                              ObjectItem item,
+                                              Player player,
+                                              boolean forceDisplayMessage,
+                                              boolean ableMaxSell,
+                                              boolean sellAll,
+                                              int multi,
+                                              double multiplier,
+                                              Consumer<ProductTradeStatus> callback) {
+        startSell(storage, item, player, forceDisplayMessage, false, ableMaxSell, sellAll,
+                false, true, multi, multiplier, callback);
+    }
+
+    public static void startSell(ItemStorage storage,
+                                 ObjectItem item,
+                                 Player player,
+                                 boolean forceDisplayMessage,
+                                 boolean notCost,
+                                 boolean ableMaxSell,
+                                 boolean sellAll,
+                                 boolean ignoreSellMultiplier,
+                                 boolean allowPriceModifier,
+                                 int multi,
+                                 double multiplier,
+                                 Consumer<ProductTradeStatus> callback) {
+        int limit = item != null && player != null && !notCost && BungeeCordManager.strictLimits()
+                ? item.getServerSellLimit(player) : -1;
+        if (limit == -1) {
+            ProductTradeStatus status = executeSell(storage, item, player, forceDisplayMessage, notCost,
+                ableMaxSell, sellAll, ignoreSellMultiplier, allowPriceModifier, multi, multiplier, false, null, false);
+            if (callback != null) {
+                callback.accept(status);
+            }
+            return;
+        }
+        int quantity = Math.min(9999, multi);
+        ProductTradeStatus preview = executeSell(storage, item, player, forceDisplayMessage, true,
+                ableMaxSell, sellAll, ignoreSellMultiplier, allowPriceModifier, quantity, multiplier, true, null, true);
+        if (preview.getStatus() != ProductTradeStatus.Status.DONE) {
+            if (callback != null) {
+                callback.accept(preview);
+            }
+            return;
+        }
+        boolean display = storage.isPlayerInventory() && (!item.getHideMessage()
+                || forceDisplayMessage && ConfigManager.configManager.getBoolean("force-display-fail-message"));
+        BungeeCordManager.bungeeCordManager.startLimitedTrade(player, item, false,
+                ableMaxSell ? Math.min(9999, preview.getAmount()) : quantity, limit, ableMaxSell, display,
+                (accepted, reservation) -> executeSell(storage, item, player, forceDisplayMessage, false,
+                        false, sellAll, ignoreSellMultiplier, allowPriceModifier, accepted, multiplier,
+                        true, reservation, false), callback);
+    }
+
+    private static ProductTradeStatus executeSell(ItemStorage storage,
+                                                  ObjectItem item,
+                                                  Player player,
+                                                  boolean forceDisplayMessage,
+                                                  boolean notCost,
+                                                  boolean ableMaxSell,
+                                                  boolean sellAll,
+                                                  boolean ignoreSellMultiplier,
+                                                  boolean allowPriceModifier,
+                                                  int multi,
+                                                  double multiplier,
+                                                  boolean skipServerLimitCheck,
+                                                  UUID reservation,
+                                                  boolean sendPreviewMessages) {
+        if (item == null || player == null || multi <= 0) {
             return ProductTradeStatus.ERROR;
         }
         if (item.getShopObject().getProductNotHidden(player, item) == null) {
@@ -137,7 +267,7 @@ public class SellProductMethod {
         if (!ConfigManager.configManager.getBoolean("force-display-fail-message")) {
             forceDisplayMessage = false;
         }
-        boolean shouldSendMessage = storage.isPlayerInventory() && !notCost && (forceDisplayMessage || !item.getHideMessage());
+        boolean shouldSendMessage = storage.isPlayerInventory() && (!notCost || sendPreviewMessages) && (forceDisplayMessage || !item.getHideMessage());
         if (!ableMaxSell && !item.getSellCondition(player, multi)) {
             if (shouldSendMessage) {
                 LanguageManager.languageManager.sendStringText(player,
@@ -183,11 +313,12 @@ public class SellProductMethod {
         MaxSellResult sellResult = null;
         boolean noValidMaxSellAmount = false;
         if (ableMaxSell) {
-            sellResult = tempVal5.getMaxSellAmount(storage, player, playerUseTimes, serverUseTimes,
+            int maxSellServerTimes = skipServerLimitCheck ? 0 : serverUseTimes;
+            sellResult = tempVal5.getMaxSellAmount(storage, player, playerUseTimes, maxSellServerTimes,
                     item, notCost ? null : sellPrice, ignoreSellMultiplier, multiplier);
             if (sellResult.getMaxAmount() > 0) {
                 multi = sellResult.getMaxAmount();
-            } else if (!notCost) {
+            } else if (!notCost || sendPreviewMessages) {
                 // Validate one trade to report why the maximum sale is unavailable.
                 noValidMaxSellAmount = true;
                 multi = 1;
@@ -222,7 +353,7 @@ public class SellProductMethod {
             }
             return ProductTradeStatus.PLAYER_MAX;
         }
-        if (item.getServerSellLimit(player) != -1 &&
+        if (!skipServerLimitCheck && item.getServerSellLimit(player) != -1 &&
                 serverUseTimes + useTimesIncrement > item.getServerSellLimit(player)) {
             if (shouldSendMessage) {
                 LanguageManager.languageManager.sendStringText(player,
@@ -280,7 +411,7 @@ public class SellProductMethod {
             return ProductTradeStatus.REQUIRE_CONDITION_NOT_MEET;
         }
         if (notCost) {
-            return new ProductTradeStatus(ProductTradeStatus.Status.DONE, takeResult);
+            return new ProductTradeStatus(ProductTradeStatus.Status.DONE, takeResult, giveResult, multi);
         }
         // 尝试给物品
         BigDecimal finalMultiplier = ShopHelper.getFinalSellMultiplier(player, item, storage, playerUseTimes, multi,
@@ -319,9 +450,7 @@ public class SellProductMethod {
             long newValue = Math.min(Integer.MAX_VALUE, tempVal8.getSellUseTimes() + useTimesIncrement);
             TextUtil.sendMessage(null, TextUtil.pluginPrefix() + " §aSet server limit value to " + newValue + "!");
         }
-        tempVal8.addSellUseTimes(useTimesIncrement);
-        tempVal8.setLastSellTime(CommonUtil.getNowTime());
-        tempVal8.setCooldownSellTime();
+        tempVal8.recordServerTrade(false, useTimesIncrement, reservation);
         if ((!sellAll || !ConfigManager.configManager.getBoolean("sell.auto-hide-sell-all-message")) && !item.getHideMessage() && !giveResult.empty && !takeResult.empty) {
             LanguageManager.languageManager.sendStringText(player,
                     "success-sell",
