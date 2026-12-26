@@ -1,0 +1,737 @@
+/* The chest is sized in inventory units: nine cells per row and a 1px
+   inset on each side at the game's nominal 18px cell size. */
+.board {
+  container-type: inline-size;
+}
+.board-head .game-tabs {
+  margin-left: auto;
+}
+.board-head .board-actions {
+  flex: none;
+}
+.board-head .title-block {
+  flex: 1;
+  min-width: 0;
+}
+.board-head .shop-title {
+  max-width: 100%;
+}
+.game-surface {
+  --game-font: 'Monocraft', 'Fusion Pixel 12px Proportional SC', var(--sans);
+  font-variant-ligatures: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1.48;
+  min-height: 220px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #17172b;
+  background-image: radial-gradient(#5552765e 1px, transparent 1.2px);
+  background-position: center;
+  background-size: 15px 15px;
+  box-shadow: inset 0 0 0 1px #3c3b58;
+}
+.game-surface.game-preview {
+  min-height: 0;
+}
+.chest-menu {
+  /* generic_54 has a 176px-wide frame on a 256px sheet. The upper slice
+     ends after the last slot; the lower slice contains the bag or just the rim. */
+  --base: 24;
+  --tail: 7;
+  --px: calc(100cqw / 176);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 86.5%;
+  aspect-ratio: 176 / calc(var(--base) + 18 * var(--rows));
+  font-family: var(--game-font);
+  color: #404040;
+}
+.with-player .chest-menu {
+  --base: 114;
+  --tail: 97;
+}
+.chest-menu::before,
+.chest-menu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  image-rendering: pixelated;
+  background: url('../.cache/gui/generic_54.png') top left / calc(25600% / 176) auto no-repeat;
+}
+.chest-menu::before {
+  bottom: calc((var(--tail) - 1) * var(--px));
+}
+.chest-menu::after {
+  top: auto;
+  height: calc(var(--tail) * var(--px));
+  background-position-y: calc((var(--tail) - 222) * var(--px));
+}
+.chest-title,
+.bag-caption {
+  position: absolute;
+  left: calc(8 * var(--px));
+  right: calc(8 * var(--px));
+  font-size: max(13px, calc(9 * var(--px)));
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chest-title {
+  top: calc(5 * var(--px));
+}
+.bag-caption {
+  bottom: calc(85 * var(--px));
+}
+.chest-menu .slot-grid,
+.preview-slots {
+  position: absolute;
+  left: calc(7 * var(--px));
+  right: calc(7 * var(--px));
+  top: calc(17 * var(--px));
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-auto-rows: calc(18 * var(--px));
+}
+.chest-menu .slot,
+.preview-slots button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.chest-menu .slot.occupied {
+  cursor: grab;
+}
+.chest-menu .slot .item-art,
+.preview-slots .item-art {
+  width: calc(1600% / 18);
+  filter: none;
+}
+.chest-menu .slot .ghost {
+  opacity: 0;
+  color: #494949;
+}
+.chest-menu .slot:hover .ghost,
+.chest-menu .slot.over .ghost {
+  opacity: 1;
+}
+.chest-menu .slot .marker {
+  color: #ebebeb;
+  max-width: 90%;
+  font: clamp(11px, 2.8cqw, 17px) var(--mono);
+  overflow: hidden;
+  text-shadow: 1px 1px #353535;
+}
+.chest-menu .slot:hover::before,
+.preview-slots button.focused::before,
+.chest-menu .slot.current::before {
+  content: '';
+  position: absolute;
+  inset: var(--px);
+  background: #ffffff70;
+  pointer-events: none;
+}
+.chest-menu .slot.current::before {
+  background: #ffcf5c9e;
+}
+.chest-menu .slot.current::after,
+.chest-menu .slot.over::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 var(--px) #ffdb68,
+    0 0 0 max(1px, calc(var(--px) * 0.5)) #6c461a;
+}
+.chest-menu .slot.current .stack-count {
+  z-index: 2;
+}
+.chest-menu .slot.is-hidden .item-art {
+  opacity: 0.38;
+}
+.chest-menu .slot-no {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px 3px;
+  background: #171523c9;
+  color: white;
+  font: clamp(9px, 2cqw, 13px) var(--mono);
+  pointer-events: none;
+}
+.chest-menu .slot.dragging {
+  opacity: 0.5;
+}
+.chest-menu .slot:active {
+  cursor: grabbing;
+}
+.with-player:not(.game-preview) .chest-menu {
+  width: min(93%, calc(620% / (var(--rows) + 6.5)));
+}
+.game-preview .chest-menu {
+  width: min(58%, calc(576% / (var(--rows) + 5.5)));
+}
+.game-preview .chest-tip {
+  min-width: 0;
+  height: auto;
+  max-height: 96%;
+  padding: 7px 10px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(min(0px, calc(var(--remaining) - 100%)));
+  font: clamp(14px, 2.4cqw, 20px)/1.18 var(--game-font);
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.game-preview.inventory {
+  image-rendering: pixelated;
+}
+.bag-toggle {
+  color: var(--muted);
+  margin-left: auto;
+}
+.bag-toggle[aria-pressed='true'] {
+  color: var(--gold);
+  background: #46395b;
+}
+.board-footer .bag-toggle + .toggle-label {
+  margin-left: 0;
+}
+.board-footer .link {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-surface:not(.inventory) {
+  background: #13202b;
+  font-family: var(--game-font);
+  color: #fff;
+  text-shadow: 2px 2px #111b;
+  image-rendering: pixelated;
+}
+.game-surface:not(.inventory)::before,
+.game-preview.inventory::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  background: url('./assets/meadow.webp') center / cover;
+  filter: brightness(0.65) blur(2.2px);
+}
+.game-preview.inventory::before {
+  filter: brightness(0.46);
+}
+.game-surface.form::before {
+  filter: brightness(0.68);
+}
+.game-window {
+  --unit: clamp(1.15px, 0.223cqw, 2px);
+  --stroke: round(nearest, var(--unit), 1px);
+  --action-width: calc(var(--button-width) * var(--unit));
+  --space: calc(2 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  font-size: calc(var(--unit) * 11.4);
+  line-height: 1.15;
+}
+.game-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(10 * var(--unit));
+  position: relative;
+  text-align: center;
+  padding: calc(var(--unit) * 7);
+  flex: none;
+}
+.game-heading > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-scroll {
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+.game-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.game-page {
+  padding: 4px 10px 10px;
+}
+.mc-rail {
+  position: relative;
+  width: calc(6 * var(--unit));
+  background: #0009;
+  touch-action: none;
+  cursor: pointer;
+}
+.mc-rail > div {
+  position: absolute;
+  background: #b7b7b7;
+  width: 100%;
+  min-height: 8px;
+  box-shadow:
+    inset calc(-1 * var(--stroke)) calc(-1 * var(--stroke)) #6a6a6a,
+    inset var(--stroke) var(--stroke) #e4e4e4;
+}
+.game-tooltip.mc-tip {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  min-width: 0;
+  padding: 5px 8px;
+  max-width: 51%;
+  max-height: 48%;
+  font: inherit;
+  z-index: 1;
+}
+.game-content p {
+  margin: 0 auto calc(10 * var(--unit));
+  white-space: pre-line;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.game-items {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space);
+  margin-inline: auto;
+  width: min(100%, calc((var(--action-width) + var(--space)) * var(--columns) - var(--space)));
+}
+.game-row,
+.game-items > .game-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  min-width: 0;
+  width: calc((100% + var(--space)) / var(--columns) - var(--space) - 0.02px);
+}
+.game-button {
+  --s: var(--stroke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--unit));
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  text-shadow: inherit;
+  height: calc(20 * var(--unit));
+  width: 100%;
+  padding-inline: calc(3 * var(--unit));
+}
+/* Nine-slice widths match the GUI sprites' .mcmeta definitions. */
+.java-dialog,
+.java-dialog [style*='color'] {
+  text-shadow: var(--unit) var(--unit) color-mix(in srgb, currentColor 25%, black);
+}
+.java-dialog .game-button:not(.mc-alert) {
+  border-image: url('../.cache/gui/button.png') 3 fill / calc(3 * var(--unit));
+}
+.java-dialog .game-button:not(.mc-alert):is(:hover, :focus-visible, [aria-pressed='true']) {
+  border-image-source: url('../.cache/gui/button_highlighted.png');
+  outline: none;
+}
+.java-dialog .mc-rail,
+.java-dialog .mc-rail > div {
+  background: none;
+  box-shadow: none;
+  border-image: url('../.cache/gui/scroller_background.png') 1 fill / var(--unit);
+}
+.java-dialog .mc-rail > div {
+  border-image-source: url('../.cache/gui/scroller.png');
+}
+.game-button .item-art {
+  width: calc(10 * var(--unit));
+  flex: none;
+}
+.game-caption {
+  display: grid;
+  min-width: 0;
+  line-height: 1.12;
+}
+.game-caption > *,
+.game-button > span:not(.item-art) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.game-caption small {
+  font: inherit;
+}
+.java-dialog .game-heading .mc-alert {
+  width: calc(20 * var(--unit));
+  flex: none;
+  padding: 0;
+  background: url('../.cache/gui/warning_button.png') center / cover;
+}
+.java-dialog .game-heading .mc-alert:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background-image: url('../.cache/gui/warning_button_highlighted.png');
+  outline: none;
+}
+.game-heading svg {
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+.mc-notice {
+  position: absolute;
+  z-index: 1;
+  max-width: 96%;
+  top: 90%;
+  padding: 8px 12px;
+  background: #11091cfa;
+  border: 2px solid #341874;
+  box-shadow: 0 0 0 2px #150416;
+}
+.java-dialog .game-scroll {
+  flex: 1;
+  margin: 0 calc(3 * var(--unit)) calc(3 * var(--unit));
+}
+.java-dialog .game-page {
+  padding: calc(12 * var(--unit)) calc(8 * var(--unit));
+}
+.java-dialog .game-content:has(+ .mc-rail) {
+  padding-left: calc(6 * var(--unit));
+}
+.java-dialog .game-page:has(> .game-items:only-child),
+.java-dialog .game-page:has(> p) {
+  padding-top: calc(24 * var(--unit));
+}
+.java-dialog .game-items:not(.mc-footer) {
+  margin-bottom: var(--space);
+}
+.mc-footer {
+  padding: calc(6 * var(--unit)) 0;
+}
+.mc-items {
+  width: min(90%, calc(215 * var(--unit)));
+  margin: 0 auto 8px;
+}
+.mc-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: calc(8 * var(--unit));
+  padding: var(--space);
+  text-align: left;
+  font: inherit;
+  text-shadow: inherit;
+  overflow-wrap: anywhere;
+}
+.mc-item:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: #0005;
+  outline: var(--stroke) solid #fff;
+}
+.mc-item .item-art {
+  width: calc(24 * var(--unit));
+  flex: none;
+}
+.game-page > .item-art {
+  display: block;
+  margin: 0 auto 12px;
+  width: calc(var(--unit) * 26);
+}
+.game-content .mc-info {
+  margin-bottom: calc(8 * var(--unit));
+}
+.game-content .mc-info p {
+  margin-bottom: 3px;
+}
+.mc-input {
+  display: block;
+  max-width: calc(300 * var(--unit));
+  margin: 0 auto 12px;
+}
+.mc-input input:not([type='checkbox']) {
+  height: calc(21 * var(--unit));
+  background: #000b;
+  border: 2px solid #a3a3a3;
+  border-radius: 0;
+  font: inherit;
+}
+.mc-input input:focus {
+  border-color: white;
+}
+.mc-quantity {
+  display: grid;
+  grid-template-areas: 'slider';
+  width: min(100%, calc(var(--unit) * 300));
+  margin: calc(var(--unit) * 8) auto calc(var(--unit) * 18);
+  place-items: center;
+}
+.mc-quantity > * {
+  grid-area: slider;
+}
+.mc-quantity span {
+  pointer-events: none;
+  position: relative;
+  text-shadow: inherit;
+}
+.mc-quantity input[type='range'] {
+  --handle: url('../.cache/gui/slider_handle.png');
+  appearance: none;
+  height: calc(var(--unit) * 20);
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  cursor: pointer;
+  border-image: url('../.cache/gui/slider.png') 1 fill / var(--unit);
+}
+.mc-quantity input[type='range']:is(:hover, :focus-visible) {
+  --handle: url('../.cache/gui/slider_handle_highlighted.png');
+  border-image-source: url('../.cache/gui/slider_highlighted.png');
+  outline: none;
+}
+.mc-quantity input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(var(--unit) * 8);
+  height: calc(var(--unit) * 20);
+  background: var(--handle) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+.mc-quantity input[type='range']::-moz-range-thumb {
+  width: calc(var(--unit) * 8);
+  height: calc(var(--unit) * 20);
+  border: 0;
+  border-radius: 0;
+  background: var(--handle) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+.bedrock-form {
+  --unit: clamp(1.2px, 0.245cqw, 2.1px);
+  --edge-b: round(nearest, calc(var(--unit) * 1.5), 1px);
+  --space: calc(var(--unit) * 2);
+  width: min(88%, calc(234 * var(--unit)));
+  height: max-content;
+  max-height: 90%;
+  margin: auto;
+  padding: 0 calc(var(--unit) * 6) calc(var(--unit) * 6);
+  background: #c6c6c6;
+  color: #fff;
+  text-shadow: none;
+  line-height: 1.15;
+  box-shadow:
+    inset var(--edge-b) var(--edge-b) #fff,
+    inset calc(-1 * var(--edge-b)) calc(-1 * var(--edge-b)) #565656,
+    0 0 0 var(--stroke) #101010;
+  border-radius: calc(2 * var(--unit));
+}
+.bedrock-form .game-heading {
+  height: calc(22 * var(--unit));
+  padding: 0 20px;
+  color: #414141;
+}
+.bedrock-form .mc-x {
+  position: absolute;
+  right: calc(-3 * var(--unit));
+  width: calc(17 * var(--unit));
+  height: calc(17 * var(--unit));
+  padding: calc(4 * var(--unit));
+  fill: currentColor;
+}
+.bedrock-form .mc-x:is(:hover, :focus-visible) {
+  background: #aaa;
+}
+.bedrock-form .game-scroll {
+  background: #030406dd;
+  border: var(--stroke) solid;
+  border-color: #444 #fff #fff #444;
+}
+.bedrock-form .game-page {
+  padding: calc(4 * var(--unit)) calc(6 * var(--unit)) calc(6 * var(--unit));
+}
+.bedrock-form .game-row > .item-art {
+  cursor: pointer;
+}
+.bedrock-form .game-content p {
+  text-align: left;
+  margin: 0 0 calc(3 * var(--unit));
+}
+.bedrock-form .mc-input {
+  margin: calc(4 * var(--unit)) auto calc(8 * var(--unit));
+  text-align: left;
+  max-width: none;
+}
+.bedrock-form .mc-input input {
+  margin-top: calc(4 * var(--unit));
+  background: #333;
+}
+.bedrock-form .game-items {
+  width: 100%;
+}
+.bedrock-form .game-row {
+  gap: calc(4 * var(--unit));
+}
+.bedrock-form .game-row > .item-art {
+  width: calc(28 * var(--unit));
+  flex: none;
+}
+.bedrock-form .game-button {
+  background: #c6c6c6;
+  border: 0;
+  color: #313131;
+  height: calc(31 * var(--unit));
+  text-shadow: none;
+  box-shadow:
+    inset var(--s) var(--s) #fff,
+    inset calc(-1 * var(--s)) calc(-2 * var(--s)) #676767;
+}
+.bedrock-form .game-button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: #fff;
+  background: #388010;
+  box-shadow:
+    inset var(--s) var(--s) #75bb4c,
+    inset calc(-1 * var(--s)) calc(-2 * var(--s)) #1d510b;
+  outline: var(--s) solid #fff;
+  outline-offset: 0;
+  z-index: 1;
+}
+.bedrock-form .game-caption {
+  gap: var(--stroke);
+}
+.bedrock-form .game-caption > small {
+  font-size: 0.9em;
+}
+.bedrock-form .game-caption [style*='color'] {
+  text-shadow: 1px 1px 0 #000a;
+}
+.bedrock-form .mc-rail {
+  width: calc(5 * var(--unit));
+  background: #2c2c2c;
+  margin: var(--space);
+  margin-left: 0;
+}
+.bedrock-form .mc-rail > div {
+  background: #c6c6c6;
+}
+dialog.panel.large:has(.game-preview) {
+  width: min(900px, max(600px, calc((90svh - 235px) * 1.48 + 44px)), 94vw);
+}
+.preview-response {
+  color: var(--success);
+}
+.game-content .no-content {
+  padding: 20px;
+}
+.game-window:not(:lang(zh)) {
+  font-size: calc(10 * var(--unit));
+}
+.game-caption:not(:lang(zh)) {
+  line-height: 0.94;
+}
+@container (min-width:481px) and (max-width:574px) {
+  .board-head {
+    gap: 8px;
+  }
+  .board-head .board-actions {
+    gap: 1px;
+  }
+  .board-head .board-actions .divider {
+    margin-inline: 4px 7px;
+  }
+  .board-head .board-actions .preview-btn {
+    padding-inline: 8px;
+  }
+  .board-head .shop-title {
+    gap: 6px;
+  }
+  .board-head .game-tabs button {
+    padding-inline: 8px;
+  }
+  .board-head:not(:lang(zh)) .preview-btn .icon {
+    display: none;
+  }
+  .board-head:not(:lang(zh)) .shop-title h1 {
+    font-size: 20px;
+  }
+  .board-head:not(:lang(zh)) .game-tabs button {
+    padding-inline: 6px;
+  }
+}
+@container (max-width:480px) {
+  .board-head {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .board .board-head .game-tabs {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .game-surface:not(.with-player) .chest-menu {
+    width: 84%;
+  }
+  .board-head .game-tabs button {
+    flex: 1;
+  }
+  .game-surface:not(.inventory) {
+    min-height: 315px;
+  }
+  .game-surface.with-player:not(.game-preview).inventory {
+    aspect-ratio: auto;
+    padding-block: 12px;
+  }
+  .game-surface.with-player:not(.game-preview) .chest-menu {
+    width: 82%;
+  }
+  .game-button {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .board .board-footer {
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 46px;
+    height: auto;
+    padding-block: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .game-surface.game-preview {
+    min-height: clamp(310px, 90svh - 242px, 510px);
+  }
+  .game-preview .java-dialog {
+    --unit: clamp(1.35px, 0.34cqw, 1.65px);
+  }
+  .game-preview .bedrock-form {
+    --unit: clamp(1.2px, 0.39cqw, 1.65px);
+  }
+  .game-surface.game-preview.inventory {
+    aspect-ratio: auto;
+    padding-block: 18px;
+  }
+  .game-preview.inventory .chest-menu {
+    width: min(88%, 400px);
+  }
+  .board .board-footer .item-count {
+    margin-right: auto;
+  }
+}

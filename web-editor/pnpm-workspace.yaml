@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - '@fontsource/fusion-pixel-12px-proportional-sc@6.0.0'
+  - '@fontsource/jersey-10@6.0.0'
+  - '@fontsource/monocraft@6.0.0'

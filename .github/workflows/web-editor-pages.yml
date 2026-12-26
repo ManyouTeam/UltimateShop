@@ -1,0 +1,61 @@
+name: Publish UltimateShop Web Editor
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'web-editor/**'
+      - 'core/src/main/java/cn/superiormc/ultimateshop/**'
+      - 'plugin/src/main/resources/**'
+      - 'cn_docs/format/**'
+      - '.github/workflows/web-editor-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-editor
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v5
+        with:
+          path: |
+            web-editor/.cache/minecraft
+            web-editor/.cache/vanilla.json
+          key: minecraft-${{ runner.os }}-${{ hashFiles('web-editor/scripts/vanilla.mjs', 'web-editor/pnpm-lock.yaml', 'plugin/src/main/resources/menus/shop_menu_templates/example-shop-menu.yml') }}
+      - run: pnpm test
+      - run: pnpm build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web-editor/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy editor
+        id: deployment
+        uses: actions/deploy-pages@v4
