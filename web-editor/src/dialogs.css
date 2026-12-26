@@ -398,12 +398,6 @@ dialog::backdrop {
   height: 32px;
   font: 14px var(--mono);
 }
-.return-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline: 10px;
-}
 .tooltip-toggle {
   font-size: 13px;
   font-weight: normal;
@@ -437,6 +431,9 @@ dialog::backdrop {
   }
   .source-head h2 {
     width: 100%;
+  }
+  .source-head .inline-actions {
+    flex-wrap: wrap;
   }
   .source-head .btn {
     font-size: 13px;

@@ -18,6 +18,8 @@ import { createYaml } from '../lib/yaml.ts'
 import { referrers } from '../lib/references.ts'
 import DialogShell from './DialogShell.vue'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { scopeRequirements } from '../lib/requirements.ts'
 import Icon from './Icon.vue'
 
 const editor = useWorkspace()
@@ -154,6 +156,7 @@ function loadProject(stock: boolean) {
           <OptionIcon :name="s.id" :size="29" />
           <span>
             <strong>{{ s.title }}</strong>
+            <RequirementTags :needs="scopeRequirements(s.id)" />
             <code class="scope-location">{{ scopeLocation(s) }}</code>
             <small>{{ s.hint }}</small>
           </span>
@@ -167,6 +170,7 @@ function loadProject(stock: boolean) {
         <OptionIcon :name="scope.id" :size="29" />
         <span>
           <strong>{{ scope.title }}</strong>
+          <RequirementTags :needs="scopeRequirements(scope.id)" />
           <code class="scope-location">{{ scopeLocation(scope) }}</code>
           <small>{{ scope.hint }}</small>
         </span>
@@ -225,7 +229,10 @@ function loadProject(stock: boolean) {
       >
         {{ t('移除文件') }}
       </button>
-      <button v-else class="link push" @click="scope = undefined">{{ t('返回分类') }}</button>
+      <button v-else class="btn back-btn push" @click="scope = undefined">
+        <Icon name="chevron-left" :size="17" />
+        {{ t('返回分类') }}
+      </button>
       <button
         v-if="!manage && ['menu', 'shop'].includes(scope.id)"
         class="btn"

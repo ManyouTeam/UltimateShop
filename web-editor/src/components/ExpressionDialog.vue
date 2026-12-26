@@ -246,7 +246,7 @@ function op(s: string) {
 <template>
   <DialogShell
     :title="
-      defaults && title
+      $slots.preview && title
         ? title
         : (math ? t('数学计算') : t('颜色与占位符')) + (title ? ' · ' + title : '')
     "
@@ -383,7 +383,7 @@ function op(s: string) {
             <input v-model="mini" type="checkbox" class="switch" />
           </label>
         </div>
-        <div class="rich-preview" :class="{ 'template-preview': defaults }">
+        <div class="rich-preview" :class="{ 'template-preview': $slots.preview }">
           <slot name="preview" :value="value">
             <RichText :text="conditional ? parseLoreLine(value).text : value" />
           </slot>

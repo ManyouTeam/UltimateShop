@@ -6,10 +6,41 @@ import { helpFor } from '../src/lib/help.ts'
 import { setLocale, t } from '../src/lib/i18n.ts'
 import { inputFor } from '../src/lib/inputs.ts'
 import { packRecord, unpackRecord, type ItemRecord } from '../src/lib/itemRecords.ts'
+import { fieldRequirements, resetRequirements } from '../src/lib/requirements.ts'
 import { describe, isItemField, sectionFor } from '../src/lib/schema.ts'
 import { createYaml, isSection, parse, section, serialize, type Section } from '../src/lib/yaml.ts'
 
 setLocale('zh-CN')
+test('requirement tags follow the selected source, rule and Paper component version', () => {
+  const config = sectionFor('config.yml', {}, [])
+  assert.equal(fieldRequirements(config, 'debuild-item-method', 'LEGACY'), undefined)
+  assert.deepEqual(fieldRequirements(config, 'debuild-item-method', 'COMPONENT'), {
+    premium: true,
+    paper: '1.21.6',
+  })
+  const menu = sectionFor('config.yml', {}, ['menu'])
+  assert.deepEqual(fieldRequirements(menu, 'title-update'), {
+    premium: true,
+    plugin: 'PacketEvents',
+  })
+  const product = ['items', 'axe']
+  const shop = 'shops/demo.yml'
+  const item = sectionFor(shop, {}, [...product, 'display-item'])
+  assert.deepEqual(fieldRequirements(item, 'nbt'), { premium: true, plugin: 'NBTAPI' })
+  const component = sectionFor(shop, {}, [...product, 'display-item', 'component'])
+  assert.deepEqual(fieldRequirements(component, 'food'), { paper: '1.21.5' })
+  assert.deepEqual(fieldRequirements(component, 'attack-animation'), { paper: '26.3' })
+  const actions = sectionFor(shop, {}, [...product, 'buy-actions'])
+  assert.deepEqual(fieldRequirements(actions, '1', { type: 'chance' }), { premium: true })
+  assert.equal(fieldRequirements(actions, '1', { type: 'sound' }), undefined)
+  const prices = sectionFor(shop, {}, [...product, 'buy-prices'])
+  assert.deepEqual(fieldRequirements(prices, '1', { 'economy-plugin': 'Vault' }), {
+    plugin: 'Vault',
+  })
+  assert.equal(resetRequirements('TIMED', '12:00:00'), undefined)
+  assert.deepEqual(resetRequirements('TIMED', '12:00:00;;18:00:00'), { premium: true })
+})
+
 test('every action and condition from the plugin registry has typed fields and localized help', () => {
   setLocale('en')
   try {

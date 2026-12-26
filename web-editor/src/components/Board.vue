@@ -11,6 +11,7 @@ import { itemTooltip, resolveItem, scrollTooltip } from '../lib/tooltip.ts'
 import { materials, quickPicks, type Material } from '../lib/materials.ts'
 import GameSurface from './GameSurface.vue'
 import GameTabs from './GameTabs.vue'
+import HistoryControls from './HistoryControls.vue'
 import Icon from './Icon.vue'
 import RichText from './RichText.vue'
 import ItemArt from './ItemArt.vue'
@@ -252,24 +253,7 @@ function keyMove(event: KeyboardEvent, index: number) {
         </div>
         <GameTabs />
         <div class="board-actions">
-          <button
-            class="icon-btn"
-            :title="t('撤销 (Ctrl+Z)')"
-            :aria-label="t('撤销')"
-            :disabled="!editor.canUndo"
-            @click="editor.travel()"
-          >
-            <Icon name="undo" />
-          </button>
-          <button
-            class="icon-btn"
-            :title="t('重做 (Ctrl+Shift+Z)')"
-            :aria-label="t('重做')"
-            :disabled="!editor.canRedo"
-            @click="editor.travel(true)"
-          >
-            <Icon name="redo" />
-          </button>
+          <HistoryControls />
           <span class="divider"></span>
           <button class="btn preview-btn" @click="editor.modal = 'preview'">
             <Icon name="eye" :size="19" />
@@ -291,6 +275,7 @@ function keyMove(event: KeyboardEvent, index: number) {
         </button>
       </div>
       <GameSurface
+        :style="{ '--focus-row': Math.max(0, Math.floor(editor.index / 9)) }"
         :board="board"
         :name="editor.title"
         :slots="editor.visibleSlots"

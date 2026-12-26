@@ -69,7 +69,7 @@ public class ObjectPrices extends AbstractThings {
                 }
                 ObjectSinglePrice singlePrice = new ObjectSinglePrice(s, this, price);
                 singlePrices.add(singlePrice);
-                if (!singlePrice.isStatic()) {
+                if (!singlePrice.isStatic() || !singlePrice.getApplyCostMap().isEmpty()) {
                     allIsStatic = false;
                 }
             }

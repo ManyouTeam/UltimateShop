@@ -19,7 +19,7 @@ const hints = computed(() => ({
   'start-apply': '0',
   'end-apply': t('不限'),
   apply: '1, 5, 10',
-  cost: '10, 8, 6',
+  cost: listed.value ? '10, -1, 6' : t('请先填写指定交易次数'),
 }))
 const keys = computed(() => (props.price ? applyKeys : applyKeys.slice(0, -1)))
 const start = computed(() => Number(props.data['start-apply'] ?? -1))
@@ -35,7 +35,11 @@ function text(key: ApplyKey) {
 function update(key: ApplyKey, event: Event) {
   const input = event.target as HTMLInputElement
   try {
-    const next = applyValue(key, input.value)
+    const next = applyValue(
+      key,
+      input.value,
+      Array.isArray(props.data.apply) ? props.data.apply.length : 0,
+    )
     input.value = Array.isArray(next) ? next.join(', ') : str(next)
     emit('change', key, next)
   } catch (error) {
@@ -58,6 +62,7 @@ function update(key: ApplyKey, event: Event) {
           :aria-label="label ? label + ' · ' + labels[key] : labels[key]"
           :value="text(key)"
           :placeholder="hints[key]"
+          :disabled="key === 'cost' && !listed && !text(key)"
           :inputmode="key.endsWith('-apply') ? 'numeric' : 'text'"
           spellcheck="false"
           @change="update(key, $event)"
@@ -76,10 +81,10 @@ function update(key: ApplyKey, event: Event) {
       {{ t('当前插件使用起始次数判断截止条件，实际截止次数可能与设置不符。') }}
     </small>
     <small v-if="price && limited && mode?.startsWith('CLASSIC_')" class="caution">
-      {{ t('固定单价模式不判断交易次数。请将价格模式改为 ANY 或 ALL。') }}
+      {{ t('固定单价模式按首份单价结算整批。要逐份判断交易次数，请改用 ANY 或 ALL。') }}
     </small>
-    <small v-if="price && (listed || data.cost != null)" class="caution">
-      {{ t('cost 按顺序对应 apply。当前插件未按预期使用正数金额，缺少金额时可能返回 -1。') }}
+    <small v-if="price && (listed || data.cost != null)">
+      {{ t('金额与指定交易次数按顺序对应。未填或填 -1 时沿用原金额。') }}
     </small>
   </div>
 </template>
@@ -110,6 +115,11 @@ function update(key: ApplyKey, event: Event) {
 .apply-controls input {
   font: 14px var(--mono);
   height: 36px;
+}
+.apply-controls input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  font: 12px var(--sans);
 }
 .apply-fields small {
   font: 12px/1.55 var(--sans);

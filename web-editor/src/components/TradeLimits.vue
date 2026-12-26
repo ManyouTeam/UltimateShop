@@ -6,6 +6,8 @@ import { directions } from '../lib/prices.ts'
 import { companion } from '../lib/files.ts'
 import { child, isSection, numberOrExpression, put, str } from '../lib/yaml.ts'
 import { resetChoice, resetLabels } from '../lib/reset.ts'
+import RequirementTags from './RequirementTags.vue'
+import { resetRequirements } from '../lib/requirements.ts'
 import ResetInput from './ResetInput.vue'
 import ResetMode from './ResetMode.vue'
 
@@ -154,11 +156,15 @@ function reset(row: Row, mode: string, time: string) {
         </label>
       </div>
       <small v-if="shared && group">
+        <RequirementTags :needs="{ premium: true }" />
         {{ t('{0}重置：{1} {2}', row.label, resetLabel(row.mode, row.time), row.time) }}
       </small>
       <div v-else-if="!shared" class="pair reset-pair">
         <div class="prop-field">
-          {{ t('{0}重置方式', row.label) }}
+          <span>
+            {{ t('{0}重置方式', row.label) }}
+            <RequirementTags :needs="resetRequirements(row.mode, row.time)" />
+          </span>
           <ResetMode
             :mode="row.mode"
             :value="row.time"

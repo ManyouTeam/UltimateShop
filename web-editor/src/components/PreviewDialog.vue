@@ -272,8 +272,8 @@ function click(slot: Slot) {
         </template>
       </GameSurface>
       <div v-if="(board.pages > 1 && !ore) || trail.length" class="pager">
-        <button v-if="trail.length" class="link return-link" @click="back">
-          <Icon name="undo" :size="17" />
+        <button v-if="trail.length" class="btn back-btn" @click="back">
+          <Icon name="chevron-left" :size="17" />
           {{ t('返回上级') }}
         </button>
         <template v-if="board.pages > 1 && !ore">

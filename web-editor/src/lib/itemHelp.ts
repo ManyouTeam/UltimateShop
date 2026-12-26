@@ -10,7 +10,7 @@ const item: Record<string, string> = {
   'max-amount': '计算完成后允许的最大数量，避免动态值过高。',
   'hook-plugin': '指定提供物品的插件和对应的物品 ID。手动设置的属性会覆盖原物品的外观。',
   'hook-item-type': '仅在物品提供插件区分类型或分类时填写。',
-  component: '需要付费版和 Paper 1.21.5 及以上版本。组件在普通属性之后应用，同名属性以组件为准。',
+  component: '组件在普通属性之后应用，同名属性以组件为准。',
   sprite:
     '在对话框的物品名称前显示图标。填写完整标签，例如 <sprite:"minecraft:items":item/diamond>。',
   name: '物品的自定义名称，支持颜色和占位符。',
@@ -72,7 +72,7 @@ const item: Record<string, string> = {
   'shared-price': '选择 shared_prices 中的价格模板。当前条目自定义的字段会覆盖模板中的同名字段。',
   'start-apply': '此价格开始生效的交易次数，包含指定次数。逐份结算需使用 ANY 或 ALL。',
   'end-apply': '此价格适用的最高交易次数，包含指定次数。当前版本同时设置起止次数时，价格始终生效。',
-  cost: '金额列表，顺序与 apply 中的交易次数对应。当前版本未按预期使用正数金额。',
+  cost: '金额与指定交易次数按顺序对应。未填或填 -1 时沿用原金额。',
   apply: '指定此价格生效的交易次数，例如仅在第 1、5、10 次交易时打折。固定单价模式不逐份判断。',
   'apply-conditions': '仅在满足条件时选用此条目。此阶段的 {amount} 固定为 1。',
   conditions: '旧版适用条件，仅决定条目是否参与交易。新增配置建议使用 apply-conditions。',
@@ -99,7 +99,7 @@ const component: Record<string, string> = {
   'sign-text-front': '设置告示牌正面的四行文字、染色与发光效果。',
   'sign-text-back': '设置告示牌背面的四行文字、染色与发光效果。',
   'use-effects': '控制使用物品时能否疾跑、触发振动，以及移动速度的倍率。',
-  'swing-animation': '设置挥动动作和持续时间。Paper 26.3+ 可以分别覆盖攻击与交互动效。',
+  'swing-animation': '设置挥动动作和持续时间。',
 }
 
 const nested: Record<string, string> = {
@@ -117,7 +117,7 @@ const nested: Record<string, string> = {
   flag: '资源包按列表下标读取的开关值。',
   string: '资源包按列表下标读取的文本值。',
   color: '分别设置对应部位的颜色。排列顺序决定资源包读取颜色时使用的索引。',
-  'can-be-sheared': '允许用剪刀卸下，需 Paper 1.21.6+。',
+  'can-be-sheared': '允许用剪刀卸下。',
   'shear-sound': '用剪刀卸下装备时播放的声音键。',
   'equip-sound': '穿戴物品时播放的声音键。',
   'asset-id': '装备模型的资源标识，需客户端有对应资源。',
@@ -171,7 +171,7 @@ const nested: Record<string, string> = {
   animation: '持续使用物品时玩家看到的动作。',
   glowing: '使告示牌文字发光。',
   visibility: '修改指定实体类型对持有者的可见性系数，范围 0–10。',
-  'display-mode': '决定该属性如何显示在物品提示中，需 Paper 1.21.6+。',
+  'display-mode': '决定该属性如何显示在物品提示中。',
   slot: '穿戴物品时占用的装备槽位。',
   duration: '动画或效果持续时间，按游戏刻填写。',
 }

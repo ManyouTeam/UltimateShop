@@ -13,6 +13,31 @@ import {
 } from '../src/lib/prices.ts'
 import { keys, parse, serialize } from '../src/lib/yaml.ts'
 
+test('price overrides keep their positions and cannot outlive the selected trade counts', () => {
+  const { doc } = parse('amount: 100\n')
+  setApply(doc, [], 'apply', applyValue('apply', '1, 2, 3, 4'))
+  setApply(doc, [], 'cost', applyValue('cost', '25.5, , 0', 4))
+  assert.deepEqual(doc.toJS().cost, [25.5, -1, 0])
+  assert.deepEqual(applyValue('cost', '0, -1', 2), [0, -1])
+  assert.throws(() => applyValue('cost', '-2', 1))
+  assert.throws(() => applyValue('cost', '1', 0))
+  assert.throws(() => applyValue('cost', '1, 2', 1))
+  setApply(doc, [], 'apply', [1, 3, 4])
+  assert.deepEqual(doc.toJS().cost, [25.5, 0])
+  setApply(doc, [], 'apply', [1])
+  assert.deepEqual(doc.toJS().cost, [25.5])
+  setApply(doc, [], 'apply', undefined)
+  assert.equal(doc.has('cost'), false)
+  assert.equal(doc.has('apply'), false)
+  assert.equal(doc.get('amount'), 100n)
+})
+
+test('non-price apply fields leave unrelated costs intact', () => {
+  const { doc } = parse('apply:\n  - 1\ncost:\n  - 10\n')
+  setApply(doc, [], 'apply', undefined, false)
+  assert.equal(doc.getIn(['cost', 0]), 10n)
+})
+
 test('price options include the documented hooks and flag plugins with currency IDs', () => {
   assert.deepEqual(
     economies.filter(k => !Object.hasOwn(economyHooks, k)),

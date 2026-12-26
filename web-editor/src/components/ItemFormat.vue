@@ -12,6 +12,8 @@ import { material } from '../lib/materials.ts'
 import { valueAt } from '../lib/structure.ts'
 import { child, put, section, str, type NodePath } from '../lib/yaml.ts'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { componentRequirements } from '../lib/requirements.ts'
 import ItemArt from './ItemArt.vue'
 import Icon from './Icon.vue'
 import RichText from './RichText.vue'
@@ -180,6 +182,7 @@ function rules() {
       {{ t('高级提示框') }}
     </label>
     <div v-if="component" class="version-choice">
+      <RequirementTags :needs="componentRequirements" />
       <label>
         {{ t('Paper 组件版本') }}
         <select :aria-label="t('Paper 组件版本')" v-model="editor.componentVersion">
@@ -187,22 +190,15 @@ function rules() {
         </select>
       </label>
       <small>
-        {{
-          t(
-            '需使用付费版 UltimateShop 和 Paper 1.21.5 及以上版本。版本仅用于筛选可添加的组件，已配置的值将保留。',
-          )
-        }}
+        {{ t('版本仅用于筛选可添加的组件，已配置的值将保留。') }}
       </small>
     </div>
     <div class="shortcuts">
-      <button v-if="component" @click="editor.openForm(itemPath)">
-        <Icon name="chevron-left" :size="15" />
-        {{ t('物品') }}
-      </button>
       <template v-for="[key, title, icon] of sections" :key="key">
         <button v-if="!(component && key === 'component')" @click="open(key)">
           <OptionIcon :name="icon" :size="19" />
           {{ title }}
+          <RequirementTags v-if="key === 'component'" :needs="componentRequirements" />
           <Icon v-if="!Object.hasOwn(section(ctx.data), key)" name="plus" :size="14" />
         </button>
       </template>

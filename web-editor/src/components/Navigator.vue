@@ -6,6 +6,8 @@ import { isVisual } from '../lib/files.ts'
 import { isBranch } from '../lib/hierarchy.ts'
 import { t } from '../lib/i18n.ts'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { scopeRequirements } from '../lib/requirements.ts'
 import ItemArt from './ItemArt.vue'
 import Icon from './Icon.vue'
 
@@ -143,7 +145,10 @@ watch(
                 "
                 :size="15"
               />
-              <strong>{{ scope.title }}</strong>
+              <strong>
+                {{ scope.title }}
+                <RequirementTags :needs="scopeRequirements(scope.id)" />
+              </strong>
               <small>{{ files.length }}</small>
               <code class="scope-location">{{ location }}</code>
             </button>

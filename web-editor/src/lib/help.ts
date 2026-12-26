@@ -43,7 +43,7 @@ const product: Record<string, string> = {
   'display-item-conditions':
     '条件组 ID 必须与展示物品的外观 ID 相同。无符合条件的外观时，使用默认外观（default）。',
   'display-conditions': '仅向满足条件的玩家显示商品。交易权限由购买条件和出售条件控制。',
-  'allow-favourite': '允许玩家收藏当前商品。此功能需要付费版。',
+  'allow-favourite': '允许玩家收藏当前商品。',
 }
 const menu: Record<string, string> = {
   settings: '设置商店名称、菜单模板及店内商品的默认交易规则。',
@@ -70,7 +70,7 @@ const menu: Record<string, string> = {
   'confirm-button': '设置出售确认按钮的外观。玩家点击后提交已放入的物品。',
   'edit-mode-item': '分别设置收藏夹在浏览模式和编辑模式下的按钮外观。',
   dialog: 'Java 版对话框的标题、样式和按钮。最终是否可用取决于全局开关和客户端支持。',
-  bedrock: '基岩版玩家使用的表单、图标和点击行为。需要付费版。',
+  bedrock: '基岩版玩家使用的表单、图标和点击行为。',
   arcmenu: '设置是否通过 ArcMenu 展示，以及该菜单的说明文字。',
   ui: '使用共享样式，或在本菜单中覆盖画布、内容区域、主题和按钮排列。',
   'open-actions': '菜单打开时依次执行的动作。启用 open-once 后，对应动作仅在首次打开时执行。',
@@ -111,7 +111,7 @@ const other: Record<string, string> = {
   'sell-only': '只为允许出售的商品提供此操作。',
   ui: '设置按钮的外观、所属区域以及在网格或自由布局中的位置。',
   'display-conditions': '玩家满足展示条件时，菜单中显示该按钮。',
-  'not-meet-actions': '整组条件未满足时执行的动作。此功能需要付费版。',
+  'not-meet-actions': '整组条件未满足时执行的动作。',
   'time-format': '自定义重置时间的解析模板，例如 yyyy-MM-dd HH:mm:ss。',
   'value-conditions': '为每个候选值设置同名条件组。无符合条件的值时使用 default。',
 }
@@ -119,12 +119,12 @@ const reset: Record<string, string> = {
   NEVER: '保留已累计的次数，直到管理员手动修改。重置时间不生效。',
   TIMER: '从交易发生时开始计时。例如 02:00:00 表示两小时后重置。',
   TIMED: '在指定时刻重置，例如 20:00:00。多个时刻以 ;; 分隔。',
-  RANDOM_PLACEHOLDER: '与指定的随机占位符同步刷新。重置时间需填写随机占位符 ID。此功能需要付费版。',
-  CUSTOM: '使用返回完整日期时间的占位符，需与重置时间格式对应。需要付费版。',
+  RANDOM_PLACEHOLDER: '与指定的随机占位符同步刷新。重置时间需填写随机占位符 ID。',
+  CUSTOM: '使用返回完整日期时间的占位符，需与重置时间格式对应。',
   COOLDOWN_TIMER:
     '首次查看商品或计数重置后，按指定时长确定下次重置时间。修改配置不影响已记录的时间。',
   COOLDOWN_TIMED: '首次查看商品或计数重置后，记录下一个指定时刻。每位玩家独立计时。',
-  COOLDOWN_CUSTOM: '首次查看时按日期占位符确定并保存刷新时间。需要付费版。',
+  COOLDOWN_CUSTOM: '首次查看时按日期占位符确定并保存刷新时间。',
 }
 const modifier: Record<string, string> = {
   type: '按耐久、物品描述、NBT 或 MythicChanger 规则读取修正值。',
@@ -146,7 +146,7 @@ const modifier: Record<string, string> = {
   mode: 'STACK 按配置顺序叠加，MAX 或 MIN 只采用符合条件的最大值或最小值。',
   rules: '按顺序设置物品匹配规则及相应的加成或倍率。',
   value: '修正值支持公式。例如选择 ADD 并设为 0.1 时，原倍率由 1 提高至 1.1。',
-  'match-item': '指定适用此修正规则的物品。服务器需安装 MythicChanger。',
+  'match-item': '指定适用此修正规则的物品。',
 }
 const ui: Record<string, string> = {
   layout: '在统一画布内布置标题、导航栏、商品区域和翻页按钮。坐标原点在左上角。',
@@ -250,11 +250,10 @@ function fieldNote(ctx: FormSection, field: Field, value: unknown): string {
   if (kind === 'editButton' && key === 'slot')
     return '布局中未指定编辑按钮时，使用此槽位。编号从 0 开始。'
   if (itemKinds.includes(kind) || kind === 'component') {
-    if (key === 'nbt' || key === 'custom-data')
-      return '按数据类型添加 NBT 标签。需要付费版和 NBTAPI。'
+    if (key === 'nbt' || key === 'custom-data') return '按数据类型添加 NBT 标签。'
     if (key === 'skull-meta') return '头颅纹理。与 skull 同时设置时，优先读取此项。'
-    if (key === 'plugin-enchants') return '按附魔 ID 设置等级。需要付费版和 AdvancedEnchantments。'
-    if (key === 'change-item') return '物品生成后应用的修改规则。需安装 MythicChanger。'
+    if (key === 'plugin-enchants') return '按附魔 ID 设置等级。'
+    if (key === 'change-item') return '物品生成后应用的修改规则。'
   }
   if (kind === 'action' || kind === 'condition') {
     return parameterHelp(key, data, kind === 'condition') || hint
@@ -279,7 +278,7 @@ function fieldNote(ctx: FormSection, field: Field, value: unknown): string {
     if (key === 'name') return '基岩版表单中交易份数输入框的标签。'
     if (key === 'tip') return '交易份数输入框为空时显示的提示文字。'
   }
-  if (key === 'plugin-enchants') return '按第三方附魔 ID 设置等级，需安装相应的附魔插件。'
+  if (key === 'plugin-enchants') return '按第三方附魔 ID 设置等级。'
   if (parent === 'plugin-enchants') return '指定该插件附魔的等级。'
   if (parent === 'potion' && key === 'name') return '设置自定义药水的名称。'
   if (parent === 'firework' && isSection(value) && key !== 'colors') {

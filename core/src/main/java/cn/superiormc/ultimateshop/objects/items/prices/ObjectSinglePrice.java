@@ -3,6 +3,7 @@ package cn.superiormc.ultimateshop.objects.items.prices;
 import cn.superiormc.ultimateshop.UltimateShop;
 import cn.superiormc.ultimateshop.managers.CacheManager;
 import cn.superiormc.ultimateshop.managers.ConfigManager;
+import cn.superiormc.ultimateshop.managers.ErrorManager;
 import cn.superiormc.ultimateshop.methods.StaticPlaceholder;
 import cn.superiormc.ultimateshop.objects.buttons.ObjectItem;
 import cn.superiormc.ultimateshop.objects.caches.ObjectCache;
@@ -30,7 +31,7 @@ import static cn.superiormc.ultimateshop.utils.MathUtil.scale;
 
 public class ObjectSinglePrice extends AbstractSingleThing {
 
-    private Map<Integer, BigDecimal> applyCostMap = new HashMap<>();
+    private final Map<Integer, BigDecimal> applyCostMap = new HashMap<>();
 
     private ObjectItem item;
 
@@ -91,19 +92,22 @@ public class ObjectSinglePrice extends AbstractSingleThing {
             return;
         }
         List<Integer> apply = singleSection.getIntegerList("apply");
-        List<Double> cost = singleSection.getDoubleList("cost");
-        while (apply.size() > cost.size()) {
-            if (!cost.isEmpty()) {
-                cost.add(cost.get(cost.size() - 1));
-            } else {
-                cost.add(-1.0);
+        List<?> costs = singleSection.getList("cost", List.of());
+        BigDecimal original = BigDecimal.valueOf(-1);
+        for (int i = 0; i < apply.size(); i++) {
+            String value = i < costs.size() ? Objects.toString(costs.get(i), "").trim() : "";
+            if (value.isEmpty()) {
+                applyCostMap.put(apply.get(i), original);
+                continue;
             }
+            BigDecimal cost = CommonUtil.isNumberValue(value) ? new BigDecimal(value) : null;
+            if (cost == null || (cost.signum() < 0 && cost.compareTo(original) != 0)) {
+                ErrorManager.errorManager.sendErrorMessage("§cError: " + singleSection.getCurrentPath()
+                        + ".cost[" + i + "] must be a non-negative amount or -1. Using the original amount.");
+                cost = original;
+            }
+            applyCostMap.put(apply.get(i), cost);
         }
-        Map<Integer, BigDecimal> applyCostMap = new HashMap<>();
-        for (int i = 0 ; i < apply.size() ; i++) {
-            applyCostMap.put(apply.get(i), BigDecimal.valueOf(cost.get(i)));
-        }
-        this.applyCostMap = applyCostMap;
     }
 
     public boolean isStatic() {
@@ -186,10 +190,9 @@ public class ObjectSinglePrice extends AbstractSingleThing {
                 cost = minAmount;
             }
         }
-        if (!applyCostMap.isEmpty() && applyCostMap.containsKey(times)) {
-            if (applyCostMap.get(times).compareTo(new BigDecimal(-1)) == 0) {
-                cost = applyCostMap.get(times);
-            }
+        BigDecimal override = applyCostMap.get(times);
+        if (override != null && override.signum() >= 0) {
+            cost = override;
         }
         if (ConfigManager.configManager.getBoolean("math.static-scale")) {
             return cost.setScale(scale, RoundingMode.HALF_UP);

@@ -55,8 +55,7 @@ export default {
     'Match each condition group ID to a display variant ID. If no variant qualifies, the default variant is used.',
   '仅向满足条件的玩家显示商品。交易权限由购买条件和出售条件控制。':
     'Only show this product to eligible players. Buy and sell conditions still control trade access.',
-  '允许玩家收藏当前商品。此功能需要付费版。':
-    'Let players add the product to favourites. Requires Premium.',
+  '允许玩家收藏当前商品。': 'Let players add the product to favourites.',
   '设置商店名称、菜单模板及店内商品的默认交易规则。':
     'Set the shop name, menu template and default trading rules for all products in this shop.',
   '为本商店的所有商品设置默认值。单个商品可覆盖点击方式、价格模式或交易限额。':
@@ -103,8 +102,7 @@ export default {
     'Choose how the favourites button looks in browsing and editing modes.',
   'Java 版对话框的标题、样式和按钮。最终是否可用取决于全局开关和客户端支持。':
     'Set the Java dialog’s title, layout and buttons. Requires global dialog support and a compatible client.',
-  '基岩版玩家使用的表单、图标和点击行为。需要付费版。':
-    'Configure Bedrock forms, icons and tap actions. Requires Premium.',
+  '基岩版玩家使用的表单、图标和点击行为。': 'Configure Bedrock forms, icons and tap actions.',
   '设置是否通过 ArcMenu 展示，以及该菜单的说明文字。':
     'Enable ArcMenu for this menu and set its description.',
   '使用共享样式，或在本菜单中覆盖画布、内容区域、主题和按钮排列。':
@@ -158,8 +156,7 @@ export default {
     'Set button appearance, layout area and position in a grid or free layout.',
   '玩家满足展示条件时，菜单中显示该按钮。':
     'Show the button only when all display conditions pass.',
-  '整组条件未满足时执行的动作。此功能需要付费版。':
-    'Run only when the condition group fails. Requires Premium.',
+  '整组条件未满足时执行的动作。': 'Run only when the condition group fails.',
   '自定义重置时间的解析模板，例如 yyyy-MM-dd HH:mm:ss。':
     'Pattern used to parse a custom reset time, such as yyyy-MM-dd HH:mm:ss.',
   '为每个候选值设置同名条件组。无符合条件的值时使用 default。':
@@ -170,16 +167,16 @@ export default {
     'Count down from a trade. For example, 02:00:00 resets the counter two hours later.',
   '在指定时刻重置，例如 20:00:00。多个时刻以 ;; 分隔。':
     'Reset at specific times, such as 20:00:00. Separate multiple times with ;;.',
-  '与指定的随机占位符同步刷新。重置时间需填写随机占位符 ID。此功能需要付费版。':
-    'Reset when the specified random placeholder refreshes. Enter its ID as the reset time. Requires Premium.',
-  '使用返回完整日期时间的占位符，需与重置时间格式对应。需要付费版。':
-    'Use a placeholder that returns a full date and time matching the reset pattern. Requires Premium.',
+  '与指定的随机占位符同步刷新。重置时间需填写随机占位符 ID。':
+    'Reset when the specified random placeholder refreshes. Enter its ID as the reset time.',
+  '使用返回完整日期时间的占位符，需与重置时间格式对应。':
+    'Use a placeholder that returns a full date and time matching the reset pattern.',
   '首次查看商品或计数重置后，按指定时长确定下次重置时间。修改配置不影响已记录的时间。':
     'On first view or after a reset, save the next reset time based on the interval. Changing the configuration does not alter a saved time.',
   '首次查看商品或计数重置后，记录下一个指定时刻。每位玩家独立计时。':
     'On first view or after a reset, record the next scheduled time for each player.',
-  '首次查看时按日期占位符确定并保存刷新时间。需要付费版。':
-    'On first view, save the reset time returned by the date placeholder. Requires Premium.',
+  '首次查看时按日期占位符确定并保存刷新时间。':
+    'On first view, save the reset time returned by the date placeholder.',
   '按耐久、物品描述、NBT 或 MythicChanger 规则读取修正值。':
     'Read the adjustment from durability, lore, NBT or MythicChanger rules.',
   '关闭后不应用此项修正，已配置的规则仍会保留。':
@@ -211,8 +208,7 @@ export default {
     'Define item matching rules and the bonus or multiplier for each, in order.',
   '修正值支持公式。例如选择 ADD 并设为 0.1 时，原倍率由 1 提高至 1.1。':
     'Adjustments can use expressions. For example, ADD with 0.1 increases a multiplier of 1 to 1.1.',
-  '指定适用此修正规则的物品。服务器需安装 MythicChanger。':
-    'Choose which items the rule affects. Requires MythicChanger on the server.',
+  '指定适用此修正规则的物品。': 'Choose which items the rule affects.',
   '在统一画布内布置标题、导航栏、商品区域和翻页按钮。坐标原点在左上角。':
     'Arrange the title, navigation, product area and page controls on one canvas. The origin is the top-left corner.',
   '引用 ui 目录中的共享样式；当前菜单中的同名设置优先。':
@@ -391,8 +387,8 @@ export default {
     'Log extra diagnostics to the console. Disable after troubleshooting.',
   '控制游戏内编辑器的使用权限，不影响网页编辑器。':
     'Control the in-game editor. These settings do not affect access to the web editor.',
-  '开启付费版游戏内编辑器。使用前备份插件配置，更改后重载插件。':
-    'Enable the Premium in-game editor. Back up your configuration before editing and reload the plugin afterwards.',
+  '开启游戏内编辑器。使用前备份插件配置，更改后重载插件。':
+    'Enable the in-game editor. Back up your configuration before editing and reload the plugin afterwards.',
   '选择服务器默认语言、玩家语言偏好和文本解析方式。':
     'Set the default language, player language preference and text parser.',
   '指定 languages 目录中的语言文件名，不含 .yml 扩展名，例如 zh_CN。':
@@ -401,8 +397,8 @@ export default {
     'Prefer the player’s client language. If unavailable, use the default language.',
   '使用 MiniMessage 标签设置颜色和样式，例如 <gold>金色文字</gold>。':
     'Parse colours and styles using MiniMessage tags, for example <gold>Gold text</gold>.',
-  '指定将手持物品保存为 ItemFormat 的方式。COMPONENT 需要付费版和 Paper 1.21.6 及以上版本，不影响已有组件的读取。':
-    'Choose how a held item is saved as ItemFormat. COMPONENT requires Premium and Paper 1.21.6+ and does not affect existing components.',
+  '指定将手持物品保存为 ItemFormat 的方式，不影响已有组件的读取。':
+    'Choose how a held item is saved as ItemFormat. Existing components are still read the same way.',
   'DEFAULT 使用插件内置的物品接口，ITEMBRIDGE 使用 ItemBridge。切换前请核对第三方物品 ID 格式。':
     'DEFAULT uses built-in integrations. ITEMBRIDGE uses ItemBridge. Check the external item ID format before switching.',
   '开启后即使商店隐藏交易消息，也会通知玩家交易失败。':
@@ -439,8 +435,8 @@ export default {
     'Choose whether left-clicking, right-clicking or either action on a container triggers a sale.',
   '连续两次使用之间的最短间隔，单位为游戏刻。小于 5 的值按 5 处理。':
     'Minimum game ticks between uses. Values below 5 are treated as 5.',
-  '控制自动出售箱的扫描频率、消息和全息显示。需要付费版。':
-    'Configure automatic sell chest scans, messages and holograms. Requires Premium.',
+  '控制自动出售箱的扫描频率、消息和全息显示。':
+    'Configure automatic sell chest scans, messages and holograms.',
   '输出自动出售箱的处理日志，用于排查容器未出售等问题。':
     'Log sell chest processing to help diagnose missed sales.',
   '相邻两批出售箱的处理间隔，单位为游戏刻。正常情况下，600 游戏刻约为 30 秒。':
@@ -458,8 +454,8 @@ export default {
   '执行全部出售时，计算可出售份数的尝试次数。次数越多，动态数量计算的开销越大。':
     'Number of attempts to calculate the sellable quantity during Sell All. Mainly affects the cost of dynamic quantity calculations.',
   '控制出售流程是否处理潜影盒中的物品。': 'Include items inside shulker boxes when selling.',
-  '根据玩家条件调整出售收入，例如为 VIP 玩家设置 1.1 倍收益。此功能需要付费版。':
-    'Adjust proceeds based on player conditions, such as a 1.1 multiplier for VIPs. Requires Premium.',
+  '根据玩家条件调整出售收入，例如为 VIP 玩家设置 1.1 倍收益。':
+    'Adjust proceeds based on player conditions, such as a 1.1 multiplier for VIPs.',
   '显示倍率生效前的原始价格，方便玩家比较。':
     'Show the original price before applying multipliers.',
   'MAX 仅采用最高倍率；STACK 将符合条件的倍率相乘，例如 0.9 × 1.1 = 0.99。':
@@ -510,8 +506,7 @@ export default {
   '物品数量为 1 时不在图标上叠加数字。': 'Hide the number on the icon when the quantity is 1.',
   '0 表示按当前 Minecraft 版本选择资源包格式。适配其他客户端版本时可指定格式编号。':
     'Use 0 to select the pack format for the server’s Minecraft version. Override it only for a different client version.',
-  '为基岩版玩家使用表单界面，需要付费版及相应的玩家识别方式。':
-    'Use forms for Bedrock players. Requires Premium and a supported player detection method.',
+  '识别到基岩版玩家时使用表单界面。': 'Use forms for players detected as Bedrock users.',
   '玩家点击商品时直接执行指定动作，不打开详情表单。删除此项可恢复详情表单。':
     'Run this action when the player taps a product, bypassing the details form. Remove it to restore the form.',
   '尝试在基岩版玩家成功交易后重新打开商店。':
@@ -536,8 +531,7 @@ export default {
   '重新打开菜单前需要等待的游戏刻数。−1 表示不限制。':
     'Game ticks to wait before reopening a menu. Use −1 for no limit.',
   '忽略玩家在菜单边界以外的点击。': 'Ignore clicks outside the menu.',
-  '刷新标题中的动态数据，需要付费版和 PacketEvents。':
-    'Refresh dynamic values in the title. Requires Premium and PacketEvents.',
+  '刷新标题中的动态数据。': 'Refresh dynamic values in the title.',
   '刷新界面中的按钮、展示物品和描述占位符。':
     'Refresh buttons, display items and placeholders in lore.',
   '设置全部出售界面的容量、标题和不可放入物品的位置。':
@@ -589,8 +583,7 @@ export default {
     'Set integer grouping. For example, #,##0 displays 12345 as 12,345.',
   '去掉小数末尾多余的零，例如 1.50 显示为 1.5。':
     'Remove trailing zeros from decimals, such as 1.50 → 1.5.',
-  '记录购买和出售明细，可写入文件或数据库。此功能需要付费版。':
-    'Record purchases and sales in a file or database. Requires Premium.',
+  '记录购买和出售明细，可写入文件或数据库。': 'Record purchases and sales in a file or database.',
   'file 写入日志文件；database 需要同时启用数据库。':
     'file writes to log files. database requires a database connection to be enabled.',
   '先在内存中缓存交易记录，达到批量上限或指定时间间隔后写入。':
@@ -607,10 +600,8 @@ export default {
     'Format of {time} in logs, for example yyyy-MM-dd HH:mm:ss.',
   '统一设置菜单中的物品名称、数量以及额外描述。':
     'Default item names, quantities and additional lore shown in menus.',
-  '按玩家语言显示物品名称，需要 Paper 1.17.1+。':
-    'Show item names in the player’s language. Requires Paper 1.17.1 or later.',
-  '在 Java 版物品名称旁显示物品图标。需要 Paper 1.21.9 及以上版本。':
-    'Add item sprites to names for Java players. Requires Paper 1.21.9 or later.',
+  '按玩家语言显示物品名称。': 'Show item names in the player’s language.',
+  '在 Java 版物品名称旁显示物品图标。': 'Add item sprites to names for Java players.',
   '数量占位符显示物品总数。例如每份含 10 件物品，购买 64 份时显示 640。':
     'Show total item counts in quantity placeholders. For example, 64 units of 10 items display as 640.',
   '未设置展示物品时，使用首个商品条目的物品作为菜单图标。':
@@ -642,8 +633,7 @@ export default {
     'JDBC connection URL including the host, port and database name.',
   '传递给数据库驱动的连接参数，可按需添加驱动支持的其他键。':
     'Options passed to the database driver. Additional driver-supported keys are allowed.',
-  '在多个子服之间共享交易数据。此功能需要付费版和共享存储。':
-    'Share trade data across servers. Requires Premium and shared storage.',
+  '通过共享存储在多个子服间同步交易数据。': 'Sync trade data across servers using shared storage.',
   '只在一个主服务器上开启，以免多台服务器重复写入全局占位符。':
     'Enable on a single primary server to prevent duplicate writes to global placeholders.',
   '交付商品前，在共享数据库中预留全服额度。数据库不可用时拒绝受限交易。':
@@ -766,8 +756,8 @@ export default {
     'Choose the plugin that supplies the item and specify its ID. Manually set properties override the original appearance.',
   '仅在物品提供插件区分类型或分类时填写。':
     'Only needed if the item plugin distinguishes types or categories.',
-  '需要付费版和 Paper 1.21.5 及以上版本。组件在普通属性之后应用，同名属性以组件为准。':
-    'Requires Premium and Paper 1.21.5 or later. Components are applied after regular properties and take priority on conflicts.',
+  '组件在普通属性之后应用，同名属性以组件为准。':
+    'Components are applied after regular properties and take priority on conflicts.',
   '在对话框的物品名称前显示图标。填写完整标签，例如 <sprite:"minecraft:items":item/diamond>。':
     'Show an icon before the item name in dialogs. Enter the full tag, e.g. <sprite:"minecraft:items":item/diamond>.',
   '物品的自定义名称，支持颜色和占位符。':
@@ -911,8 +901,7 @@ export default {
     'Set four lines of text, dye and glow for the back of the sign.',
   '控制使用物品时能否疾跑、触发振动，以及移动速度的倍率。':
     'Control sprinting, vibrations and movement speed while using the item.',
-  '设置挥动动作和持续时间。Paper 26.3+ 可以分别覆盖攻击与交互动效。':
-    'Choose the swing animation and its duration. Paper 26.3+ supports separate attack and interaction overrides.',
+  '设置挥动动作和持续时间。': 'Choose the swing animation and its duration.',
   '食用后恢复的饥饿值，2 点相当于一个完整的食物图标。':
     'Hunger points restored. Two points equal one full food icon.',
   '随食物恢复的饱和度，会影响玩家下一次开始消耗饥饿值的时间。':
@@ -935,8 +924,7 @@ export default {
   '资源包按列表下标读取的文本值。': 'Text values addressed by index in the resource pack.',
   '分别设置对应部位的颜色。排列顺序决定资源包读取颜色时使用的索引。':
     'Set the colours for each part. Their order determines the indices used by the resource pack.',
-  '允许用剪刀卸下，需 Paper 1.21.6+。':
-    'Allow removal with shears. Requires Paper 1.21.6 or later.',
+  '允许用剪刀卸下。': 'Allow removal with shears.',
   '用剪刀卸下装备时播放的声音键。': 'Sound key played when equipment is removed with shears.',
   '穿戴物品时播放的声音键。': 'Sound key played when this item is equipped.',
   '装备模型的资源标识，需客户端有对应资源。':
@@ -1006,8 +994,7 @@ export default {
   '使告示牌文字发光。': 'Make sign text glow.',
   '修改指定实体类型对持有者的可见性系数，范围 0–10。':
     'Visibility multiplier for the holder as seen by the specified entities, from 0 to 10.',
-  '决定该属性如何显示在物品提示中，需 Paper 1.21.6+。':
-    'How this attribute appears in the item tooltip. Requires Paper 1.21.6 or later.',
+  '决定该属性如何显示在物品提示中。': 'How this attribute appears in the item tooltip.',
   '穿戴物品时占用的装备槽位。': 'Slot occupied by the equipped item.',
   '动画或效果持续时间，按游戏刻填写。': 'Duration of the animation or effect in game ticks.',
   '要修改的属性，例如攻击伤害或最大生命值。':
@@ -1087,28 +1074,26 @@ export default {
     'Run the purchase process, charge for the specified units and deliver the product.',
   '按商品规则收取玩家物品并支付奖励。启用全部出售时按可售数量结算。':
     'Take items and pay rewards under the product’s sale rules. Sell All uses the available quantity.',
-  '按指定概率决定是否执行整组子动作。此功能需要付费版。':
-    'Roll the specified chance once for the entire group of actions. Requires Premium.',
-  '等待指定游戏刻后执行子动作。届时玩家必须仍然在线。需要付费版。':
-    'Run child actions after a delay in game ticks. The player must still be online. Requires Premium.',
-  '随机选取指定数量的子动作执行，例如从三种奖励中抽取一种。此功能需要付费版。':
-    'Choose a specified number of child actions at random, such as one of three rewards. Requires Premium.',
-  '全部条件均满足时执行子动作。此功能需要付费版。':
-    'Run child actions only if all conditions pass. Requires Premium.',
+  '按指定概率决定是否执行整组子动作。':
+    'Roll the specified chance once for the entire group of actions.',
+  '等待指定游戏刻后执行子动作。届时玩家必须仍然在线。':
+    'Run child actions after a delay in game ticks. The player must still be online.',
+  '随机选取指定数量的子动作执行，例如从三种奖励中抽取一种。':
+    'Choose a specified number of child actions at random, such as one of three rewards.',
+  '全部条件均满足时执行子动作。': 'Run child actions only if all conditions pass.',
   '将玩家连接至代理中已注册的子服务器。需配置跨服代理。':
     'Connect the player to a server registered with the proxy. Requires a server proxy.',
   '重新计算当前菜单标题中的占位符，适合更新余额或倒计时。':
     'Resolve title placeholders again to update values such as balances and countdowns.',
   '重新渲染当前菜单，让价格、库存和展示条件反映最新状态。':
     'Redraw the current menu to reflect the latest prices, stock and display conditions.',
-  '请求玩家输入文本，分别设置提交和取消时执行的动作。提交后可通过 {arg} 读取输入内容。此功能需要付费版。':
-    'Prompt for text and run separate actions on submission or cancellation. Use {arg} for submitted text. Requires Premium.',
-  '将商品加入收藏夹；若已收藏，则取消收藏。此功能需要付费版。':
-    'Add the product to favourites or remove it if already saved. Requires Premium.',
-  '将商品加入指定收藏菜单。需要付费版。':
-    'Add the product to the specified favourites menu. Requires Premium.',
-  '从指定收藏菜单移除商品，不会删除商店中的商品。需要付费版。':
-    'Remove the product from the specified favourites menu without deleting it from the shop. Requires Premium.',
+  '请求玩家输入文本，分别设置提交和取消时执行的动作。提交后可通过 {arg} 读取输入内容。':
+    'Prompt for text and run separate actions on submission or cancellation. Use {arg} for submitted text.',
+  '将商品加入收藏夹；若已收藏，则取消收藏。':
+    'Add the product to favourites or remove it if already saved.',
+  '将商品加入指定收藏菜单。': 'Add the product to the specified favourites menu.',
+  '从指定收藏菜单移除商品，不会删除商店中的商品。':
+    'Remove the product from the specified favourites menu without deleting it from the shop.',
   '增加数值型自定义占位符的值。根据占位符设置更新个人或全服数据。':
     'Increase a numeric custom placeholder. Its configuration determines whether the value is personal or server-wide.',
   '检查玩家当前位置的生物群系，如 PLAINS 或 DESERT。':
@@ -1123,10 +1108,10 @@ export default {
     'Resolve the placeholders, then compare the two values. Use = for numbers and == for text.',
   '检查玩家所在世界的名称，须与服务器实际使用的名称一致。':
     'Check the player’s current world. Use the exact name from the server.',
-  '满足任一子条件时通过，例如玩家拥有 VIP 权限或活动权限。此功能需要付费版。':
-    'Pass when any child condition is met, for example VIP or event access. Requires Premium.',
-  '对整组条件取反。仅在所有子条件均满足时拒绝。此功能需要付费版。':
-    'Invert the group result. This condition fails only if all child conditions pass. Requires Premium.',
+  '满足任一子条件时通过，例如玩家拥有 VIP 权限或活动权限。':
+    'Pass when any child condition is met, for example VIP or event access.',
+  '对整组条件取反。仅在所有子条件均满足时拒绝。':
+    'Invert the group result. This condition fails only if all child conditions pass.',
   '每次全部出售操作仅触发一次，避免按商品重复播放声音或发送消息。':
     'Run once during Sell All to avoid repeating a sound or message for each product.',
   '批量购买或出售时仅执行一次，不按交易份数重复执行。':
@@ -1152,8 +1137,8 @@ export default {
     'Product ID under items in the shop file. Use {item} for the current product.',
   '水平方向角，单位为度。0 朝南，90 朝西。':
     'Horizontal rotation in degrees. Zero faces south and 90 faces west.',
-  '指定仅本次打开时使用的数量选择菜单和交易份数上限。此功能需要付费版。':
-    'Override the quantity menu and maximum units for this opening only. Requires Premium.',
+  '指定仅本次打开时使用的数量选择菜单和交易份数上限。':
+    'Override the quantity menu and maximum units for this opening only.',
   '开始生效的交易次数，包含指定次数。默认从 0 开始。':
     'First trade count to include. Defaults to 0.',
   '最后生效的交易次数，包含指定次数。未设置时不限制上限。':
@@ -1346,8 +1331,7 @@ export default {
     'Instructions shown when editing a favorite. {index} is the current position.',
   '基岩版表单中交易份数输入框的标签。': 'Label for the quantity field in the Bedrock form.',
   '交易份数输入框为空时显示的提示文字。': 'Hint shown when the quantity field is empty.',
-  '按第三方附魔 ID 设置等级，需安装相应的附魔插件。':
-    'Set levels by third-party enchantment ID. The corresponding plugin must be installed.',
+  '按第三方附魔 ID 设置等级。': 'Set levels by third-party enchantment ID.',
   '指定该插件附魔的等级。': 'Level of this plugin enchantment.',
   '设置自定义药水的名称。': 'Name of the custom potion.',
   '设置一组独立的烟花爆炸效果，包括形状、颜色和拖尾。':

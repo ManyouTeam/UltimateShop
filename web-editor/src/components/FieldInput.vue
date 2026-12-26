@@ -11,6 +11,8 @@ import { child, numberOrExpression, put, section, str } from '../lib/yaml.ts'
 import { material } from '../lib/materials.ts'
 import { resize } from '../lib/edits.ts'
 import Icon from './Icon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { optionRequirements } from '../lib/requirements.ts'
 import ItemArt from './ItemArt.vue'
 import MaterialPicker from './MaterialPicker.vue'
 import ExpressionDialog from './ExpressionDialog.vue'
@@ -30,6 +32,13 @@ const spec = computed(() =>
 )
 const type = computed(() => spec.value.type)
 const label = computed(() => props.field.title)
+const choices = computed(() =>
+  spec.value.options?.map(id => ({
+    id,
+    label: spec.value.labels?.[id] ? spec.value.labels[id] + ' · ' + id : id,
+    needs: optionRequirements(editor.form, String(props.fieldKey), id),
+  })),
+)
 const text = computed(() => str(props.value))
 const key = computed(() => [...editor.form.path, props.fieldKey])
 const owner = computed(() => section(editor.form.data))
@@ -278,10 +287,17 @@ function color(hex: string) {
       :placeholder="['random', 'custom'].includes(editor.form.scope.id)"
       @change="applyResetMode"
     />
-    <select v-else-if="type === 'select'" :aria-label="label" :value="text" @change="change">
+    <select
+      v-else-if="type === 'select'"
+      :class="{ 'tag-select': choices?.some(choice => choice.needs) }"
+      :aria-label="label"
+      :value="text"
+      @change="change"
+    >
       <option v-if="!spec.options?.includes(text)" :value="text">{{ text || t('请选择') }}</option>
-      <option v-for="option in spec.options" :key="option" :value="option">
-        {{ spec.labels?.[option] ? spec.labels[option] + ' · ' + option : option }}
+      <option v-for="{ id, label: caption, needs } in choices" :key="id" :value="id">
+        {{ caption }}
+        <RequirementTags v-if="needs" choice :needs="needs" />
       </option>
     </select>
     <template v-else-if="type === 'clicks'">

@@ -263,6 +263,15 @@ kbd {
   font-weight: 600;
   white-space: nowrap;
 }
+.btn.back-btn {
+  height: 32px;
+  padding-inline: 10px 13px;
+  gap: 5px;
+  font-size: 13px;
+  background: #503b79;
+  border-color: #9575d1;
+  color: white;
+}
 .btn:enabled:hover {
   filter: brightness(1.13);
 }

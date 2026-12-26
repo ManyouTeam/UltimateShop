@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '../lib/i18n.ts'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useWorkspace } from '../workspace.ts'
 import { fileId } from '../lib/files.ts'
 import { section, str } from '../lib/yaml.ts'
@@ -11,9 +11,18 @@ import { modeInfo, suggestedMode } from '../lib/modes.ts'
 import ModeInput from './ModeInput.vue'
 import Icon from './Icon.vue'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { fieldRequirements } from '../lib/requirements.ts'
 
 const editor = useWorkspace()
 const ctx = computed(() => editor.form)
+const switching = ref(false)
+watch(
+  () => JSON.stringify(ctx.value.path),
+  () => {
+    switching.value = false
+  },
+)
 const data = computed(() => section(ctx.value.data))
 const collection = computed(() => ['things', 'prices'].includes(ctx.value.kind))
 const group = computed(() => ctx.value.path.slice(0, collection.value ? undefined : -1))
@@ -69,6 +78,7 @@ function change(type: string) {
       )
     })
     if (changed) {
+      switching.value = false
       editor.itemFormat = type === 'material' || type === 'hook'
     }
   }
@@ -101,20 +111,21 @@ function setMode(val: string) {
   </div>
   <template v-else>
     <section class="format-panel">
-      <div v-if="group.length" class="row-spread">
-        <button
-          class="link"
-          @click="editor.topic === 'prices' ? editor.openGroup('prices') : editor.openForm(group)"
-        >
-          <Icon name="chevron-left" :size="16" />
-          {{ key === 'product-mode' ? t('商品内容') : t('价格列表') }}
+      <div v-if="ctx.kind === 'price'" class="row-spread">
+        <strong>
+          {{ plugin || sources[active]?.[0] || (active === 'free' ? t('免费') : t('货币类型')) }}
+        </strong>
+        <button class="link" :aria-expanded="switching" @click="switching = !switching">
+          {{ t('切换来源') }}
+          <Icon :name="switching ? 'chevron-down' : 'chevron-right'" :size="16" />
         </button>
-        <small>{{ modeInfo(current, key === 'product-mode').title }} · {{ current }}</small>
       </div>
-      <div class="shortcuts">
+      <small v-else-if="group.length">{{ modeInfo(current, true).title }} · {{ current }}</small>
+      <div v-if="ctx.kind !== 'price' || switching" class="shortcuts">
         <button v-for="k in available" :key="k" :aria-pressed="active === k" @click="change(k)">
           <OptionIcon :name="sources[k][1]" :size="20" />
           {{ sources[k][0] }}
+          <RequirementTags :needs="fieldRequirements(ctx, k)" />
         </button>
       </div>
       <small v-if="active === 'shared-price'">
@@ -130,7 +141,7 @@ function setMode(val: string) {
         {{ t('当前版本未内置 {0} 接口，服务器需另行接入。', plugin) }}
       </small>
       <small v-else-if="active === 'plugin'">
-        {{ t('服务器需安装相应的经济插件。若插件支持多种货币，请指定货币 ID。') }}
+        {{ t('若插件支持多种货币，请指定货币 ID。') }}
       </small>
       <button
         v-if="active === 'plugin' && economyHooks[plugin] && data['economy-type'] == null"

@@ -16,8 +16,11 @@ import { removeEntry, writeLayout } from '../lib/edits.ts'
 import { fileId } from '../lib/files.ts'
 import { material } from '../lib/materials.ts'
 import { plain } from '../lib/text.ts'
+import HistoryControls from './HistoryControls.vue'
 import Icon from './Icon.vue'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { fieldRequirements } from '../lib/requirements.ts'
 import FieldInput from './FieldInput.vue'
 import FieldDialog from './FieldDialog.vue'
 import ItemFormat from './ItemFormat.vue'
@@ -48,7 +51,13 @@ const atEntry = computed(() => owner.value && path.value.length === owner.value.
 const topic = computed(() => owner.value && editor.topic)
 const scoped = computed(() => atEntry.value && topic.value)
 const groups = computed(() => (owner.value?.kind === 'product' ? productGroups : buttonGroups))
-const trade = computed(() => scoped.value === 'prices' || scoped.value === 'limits')
+const priceBack = computed(() => {
+  if (!owner.value || topic.value !== 'prices') {
+    return false
+  }
+  const relative = path.value.slice(owner.value.path.length)
+  return relative.length === 1 || (relative.length === 2 && relative[0] !== 'prices')
+})
 const singleThing = computed(() => kind.value === 'thing' || kind.value === 'price')
 const hasItem = computed(() => singleThing.value && editor.fieldKeys.some(isItemField))
 const itemTab = computed(() => hasItem.value && editor.itemFormat)
@@ -62,8 +71,8 @@ function included(key: Key) {
 }
 
 function specialized(key: Key) {
-  if (scoped.value === 'prices') {
-    return ['price-mode', 'buy-prices', 'sell-prices'].includes(String(key))
+  if (applyPanel.value) {
+    return applyKeys.some(field => key === field && (field !== 'cost' || kind.value === 'price'))
   }
   if (scoped.value === 'limits') {
     return /^(buy|sell)-(times|limits)-reset-(mode|time|time-format)$/.test(String(key))
@@ -85,10 +94,12 @@ const query = ref('')
 const search = ref('')
 const editing = ref<{ original?: Key; recipe?: Recipe }>()
 const body = ref<HTMLElement>()
-const configured = computed(() => editor.fieldKeys.filter(included))
+const priceFields = ref(false)
+const showTools = computed(() => kind.value !== 'price' || itemTab.value || priceFields.value)
 const count = computed(() => presets.value.length + missing.value.length)
 const shown = ref<Key>()
 const dragged = ref<number>()
+const overToolbox = ref(false)
 const pendingAdd = ref<Field | Recipe>()
 const overConfigured = ref(false)
 
@@ -128,7 +139,11 @@ function dropAdd(event: DragEvent) {
 
 const active = ref<Key>()
 const presets = computed(() =>
-  recipes(ctx.value).map(recipe => ({ ...recipe, note: recipeHelp(ctx.value, recipe) })),
+  recipes(ctx.value).map(recipe => ({
+    ...recipe,
+    note: recipeHelp(ctx.value, recipe),
+    needs: fieldRequirements(ctx.value, '', recipe.value),
+  })),
 )
 const missing = computed(() =>
   [...ctx.value.fields.values()]
@@ -138,7 +153,11 @@ const missing = computed(() =>
         !specialized(field.key) &&
         !Object.hasOwn(section(ctx.value.data), field.key),
     )
-    .map(field => ({ ...field, note: helpFor(ctx.value, field) })),
+    .map(field => ({
+      ...field,
+      note: helpFor(ctx.value, field),
+      needs: fieldRequirements(ctx.value, field.key, field.sample),
+    })),
 )
 const term = computed(() => query.value.toLowerCase().trim())
 const matches = computed(() =>
@@ -162,7 +181,7 @@ const sectionTitle = computed(() => {
   if (k === 'component') return t('Paper 组件')
   if (k === 'thing' || k === 'things') return t('商品内容')
   if (k === 'prices') return ctx.value.names.at(-1) || t('交易价格')
-  if (k === 'price') return ctx.value.path.length ? t('价格明细') : t('共享价格')
+  if (k === 'price') return ctx.value.path.length ? t('编辑价格') : t('共享价格')
   if (k === 'action') return t('动作设置')
   if (['actions', 'customClick'].includes(k)) return t('动作列表')
   if (k === 'condition') return t('条件设置')
@@ -219,17 +238,24 @@ const rows = computed(() =>
       const count = compound ? Object.keys(value).length : 0
       const amount = str(object.amount)
       const note = info ? '' : helpFor(ctx.value, field, value)
-      return { value, field, note, compound, key, index, icon, details, title, count, amount, info }
+      const needs = fieldRequirements(ctx.value, field.key, value)
+      return {
+        value,
+        field,
+        note,
+        compound,
+        key,
+        index,
+        icon,
+        details,
+        title,
+        count,
+        amount,
+        info,
+        needs,
+      }
     })
-    .filter(
-      row =>
-        included(row.key) &&
-        !specialized(row.key) &&
-        !(
-          applyPanel.value &&
-          applyKeys.some(key => row.key === key && (key !== 'cost' || kind.value === 'price'))
-        ),
-    ),
+    .filter(row => included(row.key) && !specialized(row.key)),
 )
 const results = computed(() => {
   const term = search.value.trim().toLowerCase()
@@ -266,7 +292,9 @@ watch(
   () => JSON.stringify([editor.path, path.value, scoped.value, itemTab.value]),
   () => {
     cancelAdd()
+    cancelMove()
     query.value = ''
+    priceFields.value = false
     search.value = ''
     shown.value = undefined
     active.value = undefined
@@ -286,6 +314,10 @@ async function highlight(key: Key) {
   const row =
     body.value?.querySelector<HTMLElement>('[data-row="' + index + '"]') ??
     body.value?.querySelector<HTMLElement>('[data-apply="' + CSS.escape(String(key)) + '"]')
+  const panel = row?.closest('details')
+  if (panel) {
+    panel.open = true
+  }
   row?.scrollIntoView({ block: 'nearest' })
   if (row?.matches('input')) {
     row.focus({ preventScroll: true })
@@ -405,11 +437,44 @@ function deleteField(key: Key, name: string) {
   )
 }
 
+function startMove(event: DragEvent, index: number) {
+  if (!event.dataTransfer) {
+    return
+  }
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('application/x-ultimateshop-field', String(index))
+  dragged.value = index
+}
+
+function cancelMove() {
+  dragged.value = undefined
+  overToolbox.value = false
+}
+
+function acceptRemoval(event: DragEvent) {
+  if (dragged.value === undefined || !event.dataTransfer) {
+    return
+  }
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'move'
+  overToolbox.value = true
+}
+
+function dropRemoval(event: DragEvent) {
+  const row = rows.value.find(r => r.index === dragged.value)
+  if (!row) {
+    return
+  }
+  event.preventDefault()
+  cancelMove()
+  deleteField(row.key, row.title)
+}
+
 function move(from: number, to: number) {
   if (from !== to) {
     editor.mutate(doc => reorder(doc, path.value, from, to))
   }
-  dragged.value = undefined
+  cancelMove()
 }
 
 function editCondition(key: Key) {
@@ -427,7 +492,7 @@ function editCondition(key: Key) {
 }
 
 function back() {
-  if (topic.value === 'prices' && kind.value === 'price') {
+  if (priceBack.value) {
     editor.openGroup('prices')
   } else if (path.value.length > baseDepth.value) {
     editor.openForm(path.value.slice(0, -1))
@@ -443,6 +508,12 @@ function openSelected() {
 
 <template>
   <section class="panel form-editor" :class="{ embedded }">
+    <button v-if="embedded" class="collapse" @click="editor.collapse()">
+      <span class="btn gold">
+        <Icon name="chevron-down" :size="18" />
+        {{ t('收起') }}
+      </span>
+    </button>
     <div class="panel-heading form-head">
       <div class="form-title">
         <OptionIcon :name="headerIcon" :size="26" />
@@ -468,27 +539,8 @@ function openSelected() {
             @keydown.esc="search = ''"
           />
         </label>
-        <button
-          class="icon-btn"
-          :aria-label="t('撤销')"
-          :disabled="!editor.canUndo"
-          @click="editor.travel()"
-        >
-          <Icon name="undo" />
-        </button>
-        <button
-          class="icon-btn"
-          :aria-label="t('重做')"
-          :disabled="!editor.canRedo"
-          @click="editor.travel(true)"
-        >
-          <Icon name="redo" />
-        </button>
-        <button v-if="embedded" class="btn collapse" @click="editor.collapse()">
-          <Icon name="grid-2x2-2" :size="16" />
-          {{ t('收起') }}
-        </button>
-        <button v-else class="btn" @click="editor.newConfig()">
+        <HistoryControls />
+        <button v-if="!embedded" class="btn" @click="editor.newConfig()">
           <Icon name="plus" :size="17" />
           {{ t('新建配置') }}
         </button>
@@ -502,13 +554,9 @@ function openSelected() {
       <p v-if="!results.length" class="muted">{{ t('没有匹配项。') }}</p>
     </div>
     <nav class="form-path" :aria-label="t('配置路径')">
-      <button
-        v-if="path.length > baseDepth"
-        class="icon-btn"
-        :aria-label="t('上一级配置')"
-        @click="back"
-      >
-        <Icon name="chevron-left" />
+      <button v-if="path.length > baseDepth" class="btn back-btn" @click="back">
+        <Icon name="chevron-left" :size="17" />
+        {{ priceBack ? t('返回价格列表') : t('返回上一级') }}
       </button>
       <div class="crumbs scroll">
         <button v-if="!baseDepth" @click="editor.openForm()" :title="editor.path">
@@ -582,6 +630,7 @@ function openSelected() {
         <small>{{ t('多字符 ID 需用反引号包围，动态候选项用 || 分隔。') }}</small>
       </div>
       <section
+        v-if="scoped !== 'prices'"
         class="configured"
         :class="{ accepting: pendingAdd, 'drop-active': overConfigured }"
         @dragover="acceptAdd"
@@ -590,23 +639,11 @@ function openSelected() {
       >
         <div class="configured-head">
           <h3>
-            {{ trade ? t('其他已配置项') : t('已配置') }}
-            <span>{{ trade ? rows.length : configured.length }}</span>
+            {{ scoped === 'limits' ? t('其他已配置项') : t('已配置') }}
+            <span>{{ rows.length }}</span>
           </h3>
           <Icon v-if="pendingAdd" name="plus" :size="18" />
         </div>
-        <section v-if="applyPanel" class="apply-panel">
-          <h3>
-            <OptionIcon name="clock" :size="18" />
-            {{ t('适用次数') }}
-          </h3>
-          <ApplyFields
-            :data="section(ctx.data)"
-            :price="kind === 'price'"
-            :mode="applyMode"
-            @change="(key, next) => editor.mutate(doc => setApply(doc, path, key, next))"
-          />
-        </section>
         <div
           v-for="(r, position) of rows"
           :key="JSON.stringify([path, r.key])"
@@ -626,8 +663,8 @@ function openSelected() {
             draggable="true"
             :title="t('拖动排序，或用方向键移动 {0}', r.title)"
             :aria-label="t('排序 {0}', r.title)"
-            @dragstart="dragged = r.index"
-            @dragend="dragged = undefined"
+            @dragstart="startMove($event, r.index)"
+            @dragend="cancelMove"
             @keydown.up.prevent="position && move(r.index, rows[position - 1].index)"
             @keydown.down.prevent="rows[position + 1] && move(r.index, rows[position + 1].index)"
             @click="shown = shown === r.key ? undefined : r.key"
@@ -642,7 +679,10 @@ function openSelected() {
           >
             <OptionIcon :name="r.icon" :type="r.field.type || typeof r.value" :size="22" />
             <span class="field-name-text">
-              <strong>{{ r.title }}</strong>
+              <strong>
+                {{ r.title }}
+                <RequirementTags :needs="r.needs" />
+              </strong>
               <small v-if="r.info">
                 {{ r.key }} · {{ str(section(r.value).type) }} {{ r.details }}
               </small>
@@ -682,11 +722,19 @@ function openSelected() {
             <button
               class="icon-btn"
               :aria-label="t('管理 {0}', r.title)"
-              :title="t('排序、复制与删除')"
+              :title="t('管理 {0}', r.title)"
               :aria-expanded="shown === r.key"
               @click="shown = shown === r.key ? undefined : r.key"
             >
               <Icon name="settings-cog" :size="17" />
+            </button>
+            <button
+              class="icon-btn danger-text"
+              :aria-label="t('移除字段') + ' · ' + r.title"
+              :title="t('移除字段')"
+              @click="deleteField(r.key, r.title)"
+            >
+              <Icon name="trash" :size="16" />
             </button>
           </div>
           <small v-if="r.note" class="field-note">{{ r.note }}</small>
@@ -709,25 +757,59 @@ function openSelected() {
               <button class="link" @click="editing = { original: r.key }">
                 {{ t('修改 / 复制') }}
               </button>
-              <button class="link danger-text" @click="deleteField(r.key, r.title)">
-                {{ t('移除') }}
-              </button>
             </div>
           </div>
         </div>
+        <details
+          v-if="applyPanel"
+          class="apply-panel"
+          :key="JSON.stringify(path)"
+          :open="kind !== 'price' || applyKeys.some(key => section(ctx.data)[key] != null)"
+        >
+          <summary>{{ t('适用次数') }}</summary>
+          <ApplyFields
+            :data="section(ctx.data)"
+            :price="kind === 'price'"
+            :mode="applyMode"
+            @change="
+              (key, next) => editor.mutate(doc => setApply(doc, path, key, next, kind === 'price'))
+            "
+          />
+        </details>
       </section>
-      <section class="toolbox" @dragend="cancelAdd">
+      <section
+        v-if="scoped !== 'prices'"
+        class="toolbox"
+        :class="{ removing: dragged !== undefined, 'drop-active': overToolbox }"
+        @dragover="acceptRemoval"
+        @dragleave="overToolbox = false"
+        @drop="dropRemoval"
+        @dragend="cancelAdd"
+      >
         <div class="tool-head">
-          <h3>
+          <button
+            v-if="kind === 'price' && !itemTab"
+            class="link add-inline"
+            :aria-expanded="priceFields"
+            @click="priceFields = !priceFields"
+          >
+            <Icon :name="priceFields ? 'chevron-down' : 'plus'" :size="16" />
+            {{ t('添加字段') }}
+          </button>
+          <h3 v-else>
             {{ t('未配置') }}
             <span>{{ term ? matches.length + choices.length + ' / ' : '' }}{{ count }}</span>
           </h3>
-          <button class="link add-inline" :aria-label="customLabel" @click="editing = {}">
+          <span v-if="dragged !== undefined" class="remove-hint">
+            <Icon name="trash" :size="16" />
+            {{ t('拖到这里移除') }}
+          </span>
+          <button v-else class="link add-inline" :aria-label="customLabel" @click="editing = {}">
             {{ customLabel }}
             <Icon name="plus" :size="14" />
           </button>
         </div>
-        <label class="search-field" v-if="count > 5 || query">
+        <label class="search-field" v-if="showTools && (count > 5 || query)">
           <Icon name="search" :size="16" />
           <input
             type="search"
@@ -736,7 +818,7 @@ function openSelected() {
             :aria-label="t('筛选可添加字段')"
           />
         </label>
-        <div class="tool-items">
+        <div class="tool-items" v-if="showTools">
           <button
             v-for="option in choices"
             :key="option.name"
@@ -758,6 +840,7 @@ function openSelected() {
             <OptionIcon :name="option.icon" />
             <span>
               {{ option.name }}
+              <RequirementTags :needs="option.needs" />
               <small v-if="option.detail">{{ option.detail }}</small>
               <span class="choice-note" v-if="option.note">{{ option.note }}</span>
             </span>
@@ -783,6 +866,7 @@ function openSelected() {
             <OptionIcon :name="option.key" :type="option.type || typeof option.sample" />
             <span>
               {{ option.title }}
+              <RequirementTags :needs="option.needs" />
               <small v-if="option.title !== option.key">{{ option.key }}</small>
               <span class="choice-note" v-if="option.note">{{ option.note }}</span>
             </span>

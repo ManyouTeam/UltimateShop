@@ -20,15 +20,17 @@ import {
   buttonGroups,
   type EntryGroup,
 } from '../lib/entryGroups.ts'
-import { decorations, legacyColors, nameFormats, plain } from '../lib/text.ts'
+import { decorations, legacyColors, localize, nameFormats, plain } from '../lib/text.ts'
 import { entryName } from '../lib/inventory.ts'
 import { fileId, isMenu, isShop } from '../lib/files.ts'
 import { actionNames } from '../lib/catalog.ts'
 import { isBranch } from '../lib/hierarchy.ts'
 import { newRule } from '../lib/formats.ts'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { ruleRequirements } from '../lib/requirements.ts'
 import RichText from './RichText.vue'
-import { displayLore, entryLore, entryTooltip } from '../lib/game.ts'
+import { displayLore, entryLore, entryTooltip, itemLore } from '../lib/game.ts'
 import ExpressionDialog from './ExpressionDialog.vue'
 import Icon from './Icon.vue'
 import ItemArt from './ItemArt.vue'
@@ -42,7 +44,8 @@ const locked = computed(
   () => !!entry.value?.inherited || !['product', 'button'].includes(entry.value?.kind),
 )
 const palette = ref(false)
-const editingLore = ref(false)
+const editingLore = ref<'item' | 'template'>()
+const lore = computed(() => itemLore(entry.value).join('\n'))
 const loreTemplate = computed(() => {
   const { general } = board.value
   const current = displayLore(entry.value.config, general, editor.config, editor.dictionary)
@@ -81,7 +84,7 @@ const preview = computed(() => {
 })
 watch([() => editor.path, () => editor.index, () => editor.loose], () => {
   palette.value = false
-  editingLore.value = false
+  editingLore.value = undefined
 })
 const action = computed(() => {
   const actions = child(entry.value?.config, 'actions')
@@ -260,6 +263,9 @@ function changeName(value: string) {
 }
 
 function previewDescription(text: string) {
+  if (editingLore.value === 'item') {
+    return text.split('\n').map(line => localize(line, editor.dictionary))
+  }
   const item = entry.value
   return entryLore(
     { ...item, config: { ...item.config, 'add-lore': text ? text.split('\n') : [] } },
@@ -272,13 +278,21 @@ function previewDescription(text: string) {
 }
 
 function saveDescription(text: string, reset = false) {
-  if (reset || text !== loreTemplate.value.value) {
+  const item = editingLore.value === 'item'
+  if (reset || text !== (item ? lore.value : loreTemplate.value.value)) {
     const lines = reset || !text ? undefined : text.split('\n')
-    if (!editor.edit(doc => put(doc, [...entry.value.path, 'add-lore'], lines))) {
+    const saved = editor.edit(doc => {
+      if (item) {
+        setDisplay(doc, entry.value, 'lore', lines)
+      } else {
+        put(doc, [...entry.value.path, 'add-lore'], lines)
+      }
+    })
+    if (!saved) {
       return
     }
   }
-  editingLore.value = false
+  editingLore.value = undefined
 }
 
 function togglePalette() {
@@ -631,10 +645,17 @@ function startMove() {
               </div>
             </div>
 
-            <div v-if="preview || product" class="prop-field">
-              <div class="row-spread">
-                <span v-if="preview">{{ t('描述预览') }}</span>
-                <button v-if="product" class="link edit-description" @click="editingLore = true">
+            <div class="prop-field">
+              <div class="description-actions">
+                <button class="link edit-description" @click="editingLore = 'item'">
+                  <Icon name="pencil" :size="14" />
+                  {{ t('编辑物品描述') }}
+                </button>
+                <button
+                  v-if="product"
+                  class="link edit-description"
+                  @click="editingLore = 'template'"
+                >
                   <Icon name="pencil" :size="14" />
                   {{ t('编辑展示描述') }}
                 </button>
@@ -759,14 +780,18 @@ function startMove() {
           </div>
           <div v-if="!product && g.id === 'rules'" class="trade-block">
             <label class="prop-field">
-              {{ t('点击动作{0}', action.count > 1 ? t(' · 首项') : '') }}
-              <select :value="actionType" @change="changeAction">
+              <span>
+                {{ t('点击动作{0}', action.count > 1 ? t(' · 首项') : '') }}
+                <RequirementTags :needs="ruleRequirements(actionType)" />
+              </span>
+              <select class="tag-select" :value="actionType" @change="changeAction">
                 <option value="">{{ t('无动作') }}</option>
                 <option v-if="actionType && !actionNames[actionType]" :value="actionType">
                   {{ actionType }}
                 </option>
                 <option v-for="(label, type) of actionNames" :key="type" :value="type">
                   {{ label }}
+                  <RequirementTags choice :needs="ruleRequirements(type)" />
                 </option>
               </select>
             </label>
@@ -789,12 +814,12 @@ function startMove() {
     </div>
   </aside>
   <ExpressionDialog
-    v-if="editingLore && product"
-    :title="t('编辑展示描述')"
-    :value="loreTemplate.value"
-    :defaults="loreTemplate.defaults"
+    v-if="editingLore && entry"
+    :title="editingLore === 'item' ? t('编辑物品描述') : t('编辑展示描述')"
+    :value="editingLore === 'item' ? lore : loreTemplate.value"
+    :defaults="editingLore === 'template' ? loreTemplate.defaults : undefined"
     @save="saveDescription"
-    @close="editingLore = false"
+    @close="editingLore = undefined"
   >
     <template #preview="{ value }">
       <div v-for="(line, i) in previewDescription(value)" :key="i" class="game-lore">

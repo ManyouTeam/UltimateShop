@@ -271,6 +271,12 @@ export function displayLore(
   }
 }
 
+export function itemLore(entry: Entry) {
+  const item = isSection(entry.config['display-item']) ? entry.display : entry.product
+  const raw = child(item, 'component').lore ?? item.lore
+  return Array.isArray(raw) ? raw.map(line => str(line)) : []
+}
+
 export function entryLore(
   entry: Entry,
   board: Inventory,
@@ -280,9 +286,7 @@ export function entryLore(
   dictionary?: Section,
   selectedAmount?: number,
 ) {
-  const item = isSection(entry.config['display-item']) ? entry.display : entry.product
-  const raw = child(item, 'component').lore ?? item.lore
-  const lore = Array.isArray(raw) ? raw.map(line => localize(str(line), dictionary)) : []
+  const lore = itemLore(entry).map(line => localize(line, dictionary))
   if (entry.kind !== 'product') return lore
   const settings = { ...board.general, ...entry.config }
   const buyUnits = selectedAmount ?? tradeUnits(entry, board, 'buy')

@@ -5,6 +5,7 @@ import { isNode } from 'yaml'
 import { useWorkspace } from '../workspace.ts'
 import { parse, serialize } from '../lib/yaml.ts'
 import { isVisual } from '../lib/files.ts'
+import HistoryControls from './HistoryControls.vue'
 import Icon from './Icon.vue'
 import YamlArea from './YamlArea.vue'
 
@@ -54,24 +55,7 @@ function remove() {
         <span>{{ editor.path }}</span>
       </h2>
       <div class="inline-actions">
-        <button
-          class="icon-btn"
-          :aria-label="t('撤销')"
-          :disabled="!editor.canUndo"
-          :title="t('撤销')"
-          @click="editor.travel()"
-        >
-          <Icon name="undo" />
-        </button>
-        <button
-          class="icon-btn"
-          :aria-label="t('重做')"
-          :disabled="!editor.canRedo"
-          :title="t('重做')"
-          @click="editor.travel(true)"
-        >
-          <Icon name="redo" />
-        </button>
+        <HistoryControls />
         <button
           class="icon-btn danger-text"
           :aria-label="t('移除文件')"

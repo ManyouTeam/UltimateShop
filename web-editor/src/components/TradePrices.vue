@@ -26,6 +26,8 @@ import ModeInput from './ModeInput.vue'
 import ApplyFields from './ApplyFields.vue'
 import ItemArt from './ItemArt.vue'
 import OptionIcon from './OptionIcon.vue'
+import RequirementTags from './RequirementTags.vue'
+import { tradeRequirements } from '../lib/requirements.ts'
 import Icon from './Icon.vue'
 
 const editor = useWorkspace()
@@ -33,6 +35,9 @@ const entry = computed(() => editor.selected!)
 const general = computed(() => editor.inv!.general)
 const mode = computed(() => str(entry.value.config['price-mode']))
 const inherited = computed(() => str(general.value['price-mode'], 'ANY'))
+const modifier = computed(
+  () => (entry.value.config['price-modifier'] ?? general.value['price-modifier']) === true,
+)
 const templates = computed(() => [
   ...new Set(
     [...editor.files.map(file => file.path), ...Object.keys(catalog.stock)]
@@ -177,6 +182,15 @@ function change(group: Group, row: PriceRule, event: Event) {
 <template>
   <div class="price-list">
     <ModeInput :value="mode" :inherited="inherited" :label="t('价格模式')" @change="setMode" />
+    <button
+      v-if="entry.config.prices != null"
+      class="link"
+      :title="t('购买和出售共用的价格。单独设置的购买价格或出售价格优先。')"
+      @click="editor.openForm([...entry.path, 'prices'])"
+    >
+      <Icon name="pencil" :size="15" />
+      {{ t('通用价格') }}
+    </button>
     <div class="suggest-mode" v-if="suggestion">
       {{
         t('当前价格包含公式或交易次数限制。{0} 按固定单价结算，无法逐份计价。', mode || inherited)
@@ -199,6 +213,19 @@ function change(group: Group, row: PriceRule, event: Event) {
           <Icon name="plus" :size="15" />
           {{ t('添加价格') }}
         </button>
+        <label
+          v-if="group.dir === 'sell'"
+          class="price-switch"
+          :title="t('开启后按实际交付物品的耐久、描述或 NBT 等修正售价，规则来自全局出售设置。')"
+        >
+          {{ t('价格修正') }}
+          <input
+            type="checkbox"
+            class="switch"
+            :checked="modifier"
+            @change="editor.setField([...entry.path, 'price-modifier'], !modifier)"
+          />
+        </label>
         <label class="price-switch">
           {{ t('允许{0}', group.label) }}
           <input
@@ -227,11 +254,34 @@ function change(group: Group, row: PriceRule, event: Event) {
           :data-id="row.key"
           :aria-label="group.title + ' · ' + row.key"
         >
-          <div class="price-data">
-            <div class="price-id">
-              <span>ID</span>
-              <code>{{ row.key }}</code>
+          <div class="price-toolbar">
+            <div class="price-identity">
+              <span class="price-id">
+                ID
+                <code>{{ row.key }}</code>
+              </span>
+              <RequirementTags :needs="tradeRequirements(row.rule)" />
             </div>
+            <div class="price-actions">
+              <button class="btn edit-price" @click="open(group, row)">
+                <Icon name="pencil" :size="15" />
+                {{ t('编辑价格') }}
+              </button>
+              <button class="btn" @click="open(group, row, 'condition')">
+                <OptionIcon name="branch" :size="16" />
+                {{ t('适用条件') }}
+              </button>
+              <button
+                class="icon-btn danger-text"
+                :aria-label="t('移除 {0}', group.title + ' · ' + row.key)"
+                :title="t('移除')"
+                @click="remove(group, row)"
+              >
+                <Icon name="trash" :size="18" />
+              </button>
+            </div>
+          </div>
+          <div class="price-data">
             <label class="prop-field">
               {{ t('货币类型') }}
               <select
@@ -327,20 +377,6 @@ function change(group: Group, row: PriceRule, event: Event) {
               </span>
               <Icon name="chevron-right" :size="16" />
             </button>
-            <div class="price-actions">
-              <button class="btn details" @click="open(group, row)">
-                {{ t('价格明细') }}
-                <Icon name="chevron-right" :size="14" />
-              </button>
-              <button
-                class="icon-btn danger-text"
-                :aria-label="t('移除 {0}', group.title + ' · ' + row.key)"
-                :title="t('移除')"
-                @click="remove(group, row)"
-              >
-                <Icon name="trash" :size="18" />
-              </button>
-            </div>
           </div>
           <small v-if="checkPrice(row)" class="suggest-mode" role="alert">
             {{ checkPrice(row) }}
@@ -351,27 +387,21 @@ function change(group: Group, row: PriceRule, event: Event) {
           <small v-if="row.type === 'match-placeholder'">
             {{ t('余额占位符仅用于检查余额。实际收支需通过扣除动作或发放动作完成。') }}
           </small>
-          <div class="price-options">
-            <button class="link" @click="open(group, row, 'condition')">
-              <OptionIcon name="branch" :size="16" />
-              {{ t('适用条件') }}
+          <div v-if="group.multiple" class="price-options">
+            <button
+              class="link"
+              :disabled="!index"
+              @click="mutate(group, (doc, path) => reorder(doc, path, index, index - 1))"
+            >
+              {{ t('上移') }}
             </button>
-            <template v-if="group.multiple">
-              <button
-                class="link"
-                :disabled="!index"
-                @click="mutate(group, (doc, path) => reorder(doc, path, index, index - 1))"
-              >
-                {{ t('上移') }}
-              </button>
-              <button
-                class="link"
-                :disabled="index === group.list.length - 1"
-                @click="mutate(group, (doc, path) => reorder(doc, path, index, index + 1))"
-              >
-                {{ t('下移') }}
-              </button>
-            </template>
+            <button
+              class="link"
+              :disabled="index === group.list.length - 1"
+              @click="mutate(group, (doc, path) => reorder(doc, path, index, index + 1))"
+            >
+              {{ t('下移') }}
+            </button>
           </div>
           <details class="apply">
             <summary>
@@ -417,6 +447,8 @@ function change(group: Group, row: PriceRule, event: Event) {
 .price-head h3,
 .price-switch,
 .link,
+.price-toolbar,
+.price-identity,
 .price-actions,
 .price-options,
 .item-edit {
@@ -457,19 +489,25 @@ function change(group: Group, row: PriceRule, event: Event) {
   gap: 10px;
   flex-wrap: wrap;
 }
+.price-toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.price-identity {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px 10px;
+}
 .price-id {
-  font-size: 12px;
-  color: var(--muted);
-  min-width: 35px;
-  max-width: 110px;
+  color: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .price-id code {
-  display: flex;
-  align-items: center;
   color: var(--accent-hi);
-  height: 37px;
-  margin-top: 6px;
-  overflow: auto;
+  font: 600 14px var(--mono);
 }
 .price-data .prop-field {
   flex: 1 1 112px;
@@ -480,8 +518,7 @@ function change(group: Group, row: PriceRule, event: Event) {
   flex: 1.3 1 170px;
 }
 .price-data select,
-.price-data input,
-.price-actions .btn {
+.price-data input {
   height: 37px;
   font-size: 14px;
   padding-inline: 10px;
@@ -490,13 +527,21 @@ function change(group: Group, row: PriceRule, event: Event) {
   font: 14px var(--mono);
 }
 .price-actions {
-  gap: 6px;
-  align-self: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .price-actions .btn {
-  color: var(--accent-hi);
+  height: 32px;
+  padding-inline: 10px;
   font-size: 13px;
-  gap: 5px;
+  gap: 6px;
+}
+.price-actions .edit-price {
+  background: #503b79;
+  border-color: #8964c6;
+}
+.price-actions .danger-text {
+  color: var(--muted);
 }
 .item-edit {
   background: var(--well);
@@ -587,28 +632,16 @@ function change(group: Group, row: PriceRule, event: Event) {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 10px;
   }
-  .price-id {
-    grid-area: 1 / 1;
-    max-width: 100%;
-    align-self: center;
-  }
-  .price-id code {
-    display: inline;
-    height: auto;
-    margin-left: 6px;
-  }
   .price-actions {
-    grid-area: 1 / 2;
-    justify-self: end;
+    gap: 6px;
   }
   .price-actions .btn {
-    height: 29px;
     padding: 0 7px;
   }
   .price-actions .icon-btn {
     width: 25px;
   }
-  .price-data .prop-field:nth-child(n + 4),
+  .price-data .prop-field:nth-child(n + 3),
   .item-edit {
     grid-column: 1 / -1;
   }
@@ -621,6 +654,19 @@ function change(group: Group, row: PriceRule, event: Event) {
   .price-options {
     gap: 9px;
     flex-wrap: wrap;
+  }
+}
+@container prices (max-width:420px) {
+  .price-actions {
+    width: 100%;
+  }
+  .price-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    min-height: 32px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

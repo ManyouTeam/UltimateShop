@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { t } from '../lib/i18n.ts'
 import { catalog } from '../lib/catalog.ts'
 import { resetChoice, resetLabels, switchReset } from '../lib/reset.ts'
+import RequirementTags from './RequirementTags.vue'
+import { resetRequirements } from '../lib/requirements.ts'
 
 const props = defineProps<{
   mode: string
@@ -26,13 +28,14 @@ function apply(event: Event) {
 }
 </script>
 <template>
-  <select class="reset-mode" :aria-label="title" :value="selected" @change="apply">
+  <select class="reset-mode tag-select" :aria-label="title" :value="selected" @change="apply">
     <option v-if="inherit" value="">{{ t('沿用默认设置') }}</option>
     <option v-if="!modes.includes(selected) && (selected || !inherit)" :value="selected">
       {{ selected || t('请选择') }}
     </option>
     <option v-for="id of modes" :key="id" :value="id">
       {{ resetLabels[id] }}{{ inherit || id === 'cron' ? '' : ' · ' + id }}
+      <RequirementTags choice :needs="resetRequirements(id)" />
     </option>
   </select>
 </template>

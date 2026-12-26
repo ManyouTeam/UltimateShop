@@ -5,14 +5,13 @@ import { t } from './i18n.ts'
 const byPath: Record<string, string> = {
   debug: '在控制台输出额外诊断信息。排查完问题后建议关闭。',
   editor: '控制游戏内编辑器的使用权限，不影响网页编辑器。',
-  'editor.enabled': '开启付费版游戏内编辑器。使用前备份插件配置，更改后重载插件。',
+  'editor.enabled': '开启游戏内编辑器。使用前备份插件配置，更改后重载插件。',
   'config-files': '选择服务器默认语言、玩家语言偏好和文本解析方式。',
   'config-files.language': '指定 languages 目录中的语言文件名，不含 .yml 扩展名，例如 zh_CN。',
   'config-files.per-player-language': '优先使用与玩家客户端语言匹配的翻译，未匹配时使用默认语言。',
   'config-files.force-parse-mini-message':
     '使用 MiniMessage 标签设置颜色和样式，例如 <gold>金色文字</gold>。',
-  'debuild-item-method':
-    '指定将手持物品保存为 ItemFormat 的方式。COMPONENT 需要付费版和 Paper 1.21.6 及以上版本，不影响已有组件的读取。',
+  'debuild-item-method': '指定将手持物品保存为 ItemFormat 的方式，不影响已有组件的读取。',
   'hook-item-method':
     'DEFAULT 使用插件内置的物品接口，ITEMBRIDGE 使用 ItemBridge。切换前请核对第三方物品 ID 格式。',
   'force-display-fail-message': '开启后即使商店隐藏交易消息，也会通知玩家交易失败。',
@@ -41,7 +40,7 @@ const byPath: Record<string, string> = {
     '设置出售棒的触发方式和冷却时间。外观、使用次数和收益倍率由 sell_sticks 目录中的配置决定。',
   'sell.sell-stick.click-type': '指定用左键、右键或两者点击容器时触发出售。',
   'sell.sell-stick.cooldown': '连续两次使用之间的最短间隔，单位为游戏刻。小于 5 的值按 5 处理。',
-  'sell.sell-chest': '控制自动出售箱的扫描频率、消息和全息显示。需要付费版。',
+  'sell.sell-chest': '控制自动出售箱的扫描频率、消息和全息显示。',
   'sell.sell-chest.debug': '输出自动出售箱的处理日志，用于排查容器未出售等问题。',
   'sell.sell-chest.period-ticks':
     '相邻两批出售箱的处理间隔，单位为游戏刻。正常情况下，600 游戏刻约为 30 秒。',
@@ -54,7 +53,7 @@ const byPath: Record<string, string> = {
   'sell.max-search-attempts':
     '执行全部出售时，计算可出售份数的尝试次数。次数越多，动态数量计算的开销越大。',
   'sell.shulker-box-sell': '控制出售流程是否处理潜影盒中的物品。',
-  'sell.multiplier': '根据玩家条件调整出售收入，例如为 VIP 玩家设置 1.1 倍收益。此功能需要付费版。',
+  'sell.multiplier': '根据玩家条件调整出售收入，例如为 VIP 玩家设置 1.1 倍收益。',
   'sell.multiplier.display-original-price': '显示倍率生效前的原始价格，方便玩家比较。',
   'sell.multiplier.mode': 'MAX 仅采用最高倍率；STACK 将符合条件的倍率相乘，例如 0.9 × 1.1 = 0.99。',
   'sell.multiplier.value':
@@ -89,7 +88,7 @@ const byPath: Record<string, string> = {
   'menu.dialog.ore.show-item-icon.auto-hide-one': '物品数量为 1 时不在图标上叠加数字。',
   'menu.dialog.ore.pack-format':
     '0 表示按当前 Minecraft 版本选择资源包格式。适配其他客户端版本时可指定格式编号。',
-  'menu.bedrock': '为基岩版玩家使用表单界面，需要付费版及相应的玩家识别方式。',
+  'menu.bedrock': '识别到基岩版玩家时使用表单界面。',
   'menu.bedrock.click-event':
     '玩家点击商品时直接执行指定动作，不打开详情表单。删除此项可恢复详情表单。',
   'menu.bedrock.not-auto-close': '尝试在基岩版玩家成功交易后重新打开商店。',
@@ -105,7 +104,7 @@ const byPath: Record<string, string> = {
   'menu.cooldown.click': '两次点击之间的最短间隔。−1 表示不限制。正常情况下，20 游戏刻约为 1 秒。',
   'menu.cooldown.reopen': '重新打开菜单前需要等待的游戏刻数。−1 表示不限制。',
   'menu.ignore-click-outside': '忽略玩家在菜单边界以外的点击。',
-  'menu.title-update': '刷新标题中的动态数据，需要付费版和 PacketEvents。',
+  'menu.title-update': '刷新标题中的动态数据。',
   'menu.menu-update': '刷新界面中的按钮、展示物品和描述占位符。',
   'menu.sell-all': '设置全部出售界面的容量、标题和不可放入物品的位置。',
   'menu.sell-all.black-slots': '禁止放入待出售物品的槽位编号，每行一个。',
@@ -134,7 +133,7 @@ const byPath: Record<string, string> = {
   'number-display.format.decimal': '0 表示必须显示，# 表示可选位。例如 #,##0.00 固定显示两位小数。',
   'number-display.format.integer': '设置整数的分组方式。例如使用 #,##0 时，12345 显示为 12,345。',
   'number-display.strip-trailing-zeros': '去掉小数末尾多余的零，例如 1.50 显示为 1.5。',
-  'log-transaction': '记录购买和出售明细，可写入文件或数据库。此功能需要付费版。',
+  'log-transaction': '记录购买和出售明细，可写入文件或数据库。',
   'log-transaction.storage': 'file 写入日志文件；database 需要同时启用数据库。',
   'log-transaction.cache': '先在内存中缓存交易记录，达到批量上限或指定时间间隔后写入。',
   'log-transaction.cache.flush-period-ticks':
@@ -145,9 +144,8 @@ const byPath: Record<string, string> = {
     '每笔交易记录的文本格式，支持 {player}、{item-name}、{amount} 和 {price} 等占位符。',
   'log-transaction.time-format': '日志中 {time} 的显示格式，例如 yyyy-MM-dd HH:mm:ss。',
   'display-item': '统一设置菜单中的物品名称、数量以及额外描述。',
-  'display-item.auto-translate-item-name': '按玩家语言显示物品名称，需要 Paper 1.17.1+。',
-  'display-item.auto-use-sprite-item-name':
-    '在 Java 版物品名称旁显示物品图标。需要 Paper 1.21.9 及以上版本。',
+  'display-item.auto-translate-item-name': '按玩家语言显示物品名称。',
+  'display-item.auto-use-sprite-item-name': '在 Java 版物品名称旁显示物品图标。',
   'display-item.calculate-amount':
     '数量占位符显示物品总数。例如每份含 10 件物品，购买 64 份时显示 640。',
   'display-item.auto-set-first-product': '未设置展示物品时，使用首个商品条目的物品作为菜单图标。',
@@ -167,7 +165,7 @@ const byPath: Record<string, string> = {
   database: '配置服务器数据库连接。导出的配置会保留连接信息，请妥善保管。',
   'database.jdbc-url': '目标数据库的 JDBC 连接地址，需要包含主机、端口和数据库名。',
   'database.properties': '传递给数据库驱动的连接参数，可按需添加驱动支持的其他键。',
-  'bungeecord-sync': '在多个子服之间共享交易数据。此功能需要付费版和共享存储。',
+  'bungeecord-sync': '通过共享存储在多个子服间同步交易数据。',
   'bungeecord-sync.save-server-cache': '只在一个主服务器上开启，以免多台服务器重复写入全局占位符。',
   'bungeecord-sync.strict-server-limit':
     '交付商品前，在共享数据库中预留全服额度。数据库不可用时拒绝受限交易。',

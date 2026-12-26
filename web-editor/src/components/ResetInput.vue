@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { t } from '../lib/i18n.ts'
+import RequirementTags from './RequirementTags.vue'
 import { useWorkspace } from '../workspace.ts'
 import { fileId } from '../lib/files.ts'
 import { scopeOf } from '../lib/catalog.ts'
@@ -159,7 +160,7 @@ function useClock() {
         @change="setCron"
       />
       <code>{{ value }}</code>
-      <small>{{ t('付费版 · 使用 Quartz 格式，保存时自动添加 Cron 占位符。') }}</small>
+      <small>{{ t('使用 Quartz 格式，保存时自动添加 Cron 占位符。') }}</small>
     </template>
     <template v-else-if="timed || interval">
       <template v-if="plain && !manual">
@@ -201,11 +202,13 @@ function useClock() {
             >
               <Icon name="plus" :size="12" />
               {{ time.split(':').length === 3 ? t('天数') : t('月数') }}
+              <RequirementTags v-if="interval" :needs="{ premium: true }" />
             </button>
             <template v-if="i === times.length - 1">
               <button v-if="timed" class="link" @click="setTime(times.length, '12:00:00')">
                 <Icon name="plus" :size="12" />
                 {{ t('添加时刻') }}
+                <RequirementTags :needs="{ premium: true }" />
               </button>
               <button class="link" @click="manual = true">{{ t('表达式输入') }}</button>
             </template>
@@ -223,10 +226,6 @@ function useClock() {
           <button class="link" @click="useClock">{{ t('选择时间') }}</button>
         </div>
       </template>
-      <small v-if="interval && times[0].split(':').length > 3">
-        {{ t('按月或按天设置间隔需要付费版。') }}
-      </small>
-      <small v-if="timed && times.length > 1">{{ t('多时刻重置需要付费版。') }}</small>
     </template>
     <template v-else>
       <input

@@ -237,21 +237,57 @@
   min-width: 0;
 }
 .layout-stage.expanded {
+  --peek: clamp(70px, 9.5vh, 98px);
   overflow: hidden;
   margin: -2px -2px -9px;
   padding: 2px 2px 9px;
 }
 .layout-stage.expanded .workbench {
   visibility: hidden;
+  clip-path: inset(2px 2px calc(100% - var(--peek)) round 5px);
+}
+.layout-stage.expanded .board {
+  display: flex;
+  flex-direction: column;
+}
+.layout-stage.expanded .game-surface {
+  visibility: visible;
+  order: -1;
+  translate: 0 calc(-50% + var(--peek) * 0.36);
+}
+/* Keep the selected inventory row in the strip, even with the backpack open. */
+.layout-stage.expanded .chest-menu {
+  translate: 0 calc(50% - (26 + 18 * var(--focus-row)) * 100% / (var(--base) + 18 * var(--rows)));
 }
 .layout-stage .form-editor.embedded {
   position: absolute;
   inset: 2px 2px 9px;
   height: auto;
+  background: linear-gradient(
+    #17172b0f,
+    #17172b44 calc(var(--peek) * 0.38),
+    var(--shell) var(--peek)
+  );
+}
+.embedded .collapse {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex: none;
+  height: var(--peek);
+  outline-offset: -3px;
+}
+.collapse .btn {
+  height: 34px;
+  min-width: 110px;
+  font-size: 15px;
+}
+.collapse:hover .btn {
+  filter: brightness(1.12);
 }
 @keyframes expand-fields {
   from {
-    transform: translateX(42px);
+    transform: translateY(24px);
     opacity: 0;
   }
 }
@@ -455,6 +491,12 @@
   gap: 4px;
   font-size: 13px;
 }
+.description-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
 .game-tooltip.lore-preview {
   font-size: 16px;
   line-height: 1.35;
@@ -476,6 +518,9 @@
 }
 .properties > * {
   flex-shrink: 0;
+}
+.inspector .panel-heading h2 {
+  white-space: nowrap;
 }
 .inspector .inline-actions {
   gap: 2px;
@@ -763,6 +808,12 @@
   }
 }
 @container inspector (max-width:305px) {
+  .inspector .panel-heading {
+    padding-right: 12px;
+  }
+  .inspector .panel-heading h2 {
+    gap: 6px;
+  }
   .property-title {
     gap: 6px;
   }
@@ -1160,9 +1211,6 @@ button.item-frame:hover {
   .board-actions {
     gap: 1px;
   }
-  .board-actions .icon-btn {
-    width: 29px;
-  }
   .board-actions .preview-btn {
     padding-inline: 8px;
     height: 31px;
@@ -1277,6 +1325,9 @@ button.item-frame:hover {
   }
   .board-actions .preview-btn {
     margin-left: 4px;
+  }
+  .board-actions:not(:lang(zh)) .preview-btn .icon {
+    display: none;
   }
   .board-footer .size-select .icon:first-child {
     display: none;

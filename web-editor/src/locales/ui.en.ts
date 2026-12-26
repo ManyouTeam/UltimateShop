@@ -75,6 +75,7 @@ export default {
   重做: 'Redo',
   预览: 'Preview',
   描述预览: 'Lore preview',
+  编辑物品描述: 'Edit item lore',
   编辑展示描述: 'Edit display lore',
   可视化: 'Visual',
   源码: 'Source',
@@ -196,8 +197,8 @@ export default {
     'These settings override matching shared price settings.',
   '余额占位符仅用于检查余额。实际收支需通过扣除动作或发放动作完成。':
     'The balance placeholder only checks the balance. Configure take and give actions to transfer funds.',
-  '服务器需安装相应的经济插件。若插件支持多种货币，请指定货币 ID。':
-    'Install the required economy plugin on the server. If it supports multiple currencies, specify a currency ID.',
+  '若插件支持多种货币，请指定货币 ID。':
+    'If it supports multiple currencies, specify a currency ID.',
   '当前价格包含公式或交易次数限制。{0} 按固定单价结算，无法逐份计价。':
     'This price uses a formula or a trade count limit. {0} uses a fixed unit price and cannot recalculate it per unit.',
   '改用 {0}': 'Use {0}',
@@ -283,7 +284,7 @@ export default {
   物品属性: 'Item properties',
   交易规则: 'Trade rules',
   交易价格: 'Trade prices',
-  价格明细: 'Price details',
+  编辑价格: 'Edit price',
   动作设置: 'Action settings',
   动作列表: 'Actions',
   条件设置: 'Condition settings',
@@ -325,7 +326,6 @@ export default {
   '编辑条件 {0}': 'Edit conditions for {0}',
   编辑同名条件组: 'Edit matching conditions',
   '管理 {0}': 'Manage {0}',
-  '排序、复制与删除': 'Reorder, copy or remove',
   上移: 'Move up',
   下移: 'Move down',
   '修改 / 复制': 'Edit / Copy',
@@ -480,8 +480,8 @@ export default {
     'Replace the material with a plugin and item ID. Appearance settings will still override the external item’s defaults.',
   选择物品材质: 'Choose item material',
   'Paper 组件版本': 'Paper component version',
-  '需使用付费版 UltimateShop 和 Paper 1.21.5 及以上版本。版本仅用于筛选可添加的组件，已配置的值将保留。':
-    'Requires US Premium and Paper 1.21.5+. Version filters available components and preserves existing settings.',
+  '版本仅用于筛选可添加的组件，已配置的值将保留。':
+    'Version filters available components and preserves existing settings.',
   转为多外观: 'Add variants',
   全部外观: 'All variants',
   'US 内置物品提供器': 'Built-in item providers',
@@ -840,19 +840,19 @@ export default {
   选择时间: 'Choose time',
   添加时刻: 'Add time',
   '移除{0}': 'Remove {0}',
-  '付费版 · 使用 Quartz 格式，保存时自动添加 Cron 占位符。':
-    'Premium · Enter a Quartz expression. The editor adds the Cron placeholder on save.',
+  '使用 Quartz 格式，保存时自动添加 Cron 占位符。':
+    'Enter a Quartz expression. The editor adds the Cron placeholder on save.',
   'Quartz 表达式需包含秒、分、时、日、月、星期，年份可选。日期和星期中需有一项设为 ?。':
     'Use seconds, minutes, hours, day, month, weekday and an optional year. Set either day or weekday to ?.',
   '时刻必须在 00:00:00 至 23:59:59 之间。': 'Use a time between 00:00:00 and 23:59:59.',
   '间隔时长仅支持一个值。': 'An interval accepts only one value.',
   '使用返回完整日期和时间的占位符。': 'Use a placeholder returning the full date and time.',
-  '多时刻重置需要付费版。': 'Multiple reset times require Premium.',
+  需要付费版: 'Premium required',
+  '需要 {0}': 'Requires {0}',
   重置时间格式: 'Reset date format',
   '仅填写服务器端占位符。': 'Use a server-side placeholder.',
   天数: 'Days',
   月数: 'Months',
-  '按月或按天设置间隔需要付费版。': 'Day and month intervals require Premium.',
   高级编辑: 'Advanced editor',
   返回价格列表: 'Back to prices',
   返回快捷设置: 'Back to quick settings',
@@ -888,7 +888,12 @@ export default {
   '当前沿用 {0}。单独编辑会为此商品创建独立的{1}。':
     'Inherited from {0}. Editing creates a separate {1} for this product.',
   指定次数的金额: 'Amounts by count',
-  '金额列表仅支持数字，请用逗号分隔。': 'Enter numeric amounts separated by commas.',
+  请先填写指定交易次数: 'Enter trade counts first',
+  '金额个数不能超过指定交易次数的个数。': 'Amounts cannot outnumber trade counts.',
+  '金额只能填写非负数或 -1，请用逗号分隔。':
+    'Enter non-negative amounts or -1, separated by commas.',
+  '金额与指定交易次数按顺序对应。未填或填 -1 时沿用原金额。':
+    'Amounts match trade counts in order. Leave an amount blank or enter -1 to keep the original amount.',
   '指定交易次数需为非负整数，请用逗号分隔。':
     'Enter non-negative trade counts separated by commas.',
   '指定交易次数可填写多个整数，以逗号分隔。留空可移除对应设置。':
@@ -897,14 +902,10 @@ export default {
     'When both bounds are set, this release always applies the price. Set only one bound or list specific counts.',
   '当前插件使用起始次数判断截止条件，实际截止次数可能与设置不符。':
     'This version checks the start value for the end condition. The actual cutoff can differ.',
-  '固定单价模式不判断交易次数。请将价格模式改为 ANY 或 ALL。':
-    'Fixed-price modes ignore trade counts. Use ANY or ALL.',
-  'cost 按顺序对应 apply。当前插件未按预期使用正数金额，缺少金额时可能返回 -1。':
-    'Entries in cost correspond to apply in order. This release ignores positive overrides and can return -1 for a missing amount.',
+  '固定单价模式按首份单价结算整批。要逐份判断交易次数，请改用 ANY 或 ALL。':
+    'Fixed-price modes use the first unit price for the entire batch. Use ANY or ALL to check the count for each unit.',
   '此价格适用的最高交易次数，包含指定次数。当前版本同时设置起止次数时，价格始终生效。':
     'The last count at which this price applies. This version ignores both bounds if both are set.',
-  '金额列表，顺序与 apply 中的交易次数对应。当前版本未按预期使用正数金额。':
-    'Amounts in the same order as the counts in apply. This version ignores positive overrides.',
   翻页占位物品: 'Page boundary item',
   '翻页按钮在首页或末页隐藏时，改为显示此物品。':
     'Display this item when the navigation button is hidden on the first or last page.',
@@ -921,19 +922,17 @@ export default {
     'Enter the enchantment level defined in AdvancedEnchantments.',
   '布局中未指定编辑按钮时，使用此槽位。编号从 0 开始。':
     'Slot used when the layout has no edit button. Slot numbering starts at 0.',
-  '按数据类型添加 NBT 标签。需要付费版和 NBTAPI。':
-    'Add NBT tags by type. Requires Premium and NBTAPI.',
+  '按数据类型添加 NBT 标签。': 'Add NBT tags by type.',
   '头颅纹理。与 skull 同时设置时，优先读取此项。': 'Head texture. Takes precedence over skull.',
-  '按附魔 ID 设置等级。需要付费版和 AdvancedEnchantments。':
-    'Set a level per enchantment ID. Requires Premium and AdvancedEnchantments.',
-  '物品生成后应用的修改规则。需安装 MythicChanger。':
-    'Changes applied after creating the item. Requires MythicChanger.',
+  '按附魔 ID 设置等级。': 'Set a level per enchantment ID.',
+  '物品生成后应用的修改规则。': 'Changes applied after creating the item.',
   '{0} 标签的值必须是 {1} 位有符号整数。': 'A {0} tag requires a signed {1}-bit integer.',
   交易内容: 'Trade contents',
   条件与动作: 'Conditions & actions',
   收起: 'Collapse',
   配置分组: 'Settings groups',
   拖动至已配置区域添加: 'Drag to Configured to add',
+  拖到这里移除: 'Drop here to remove',
   其他已配置项: 'Other settings',
   应用: 'Apply',
   未配置: 'Not set',
