@@ -504,6 +504,24 @@ const special: Record<string, Section> = {
   custom: { 'reset-mode': 'TIMED', 'reset-time': '00:00:00', 'time-format': 'yyyy-MM-dd HH:mm:ss' },
 }
 
+// SingleThing stores both formats at the same YAML level. Quantities belong to the trade.
+const itemFormatKeys = new Set([
+  ...Object.keys(catalog.item),
+  ...Object.keys(special.item),
+  'item',
+  'nbt',
+  'plugin-enchants',
+  'change-item',
+])
+
+export function isItemField(key: Key) {
+  return (
+    typeof key === 'string' &&
+    itemFormatKeys.has(key) &&
+    !['amount', 'min-amount', 'max-amount'].includes(key)
+  )
+}
+
 function createFields(ctx: FormSection, inherited?: Field) {
   const { kind, path, data, config, scope, fields, version } = ctx
 

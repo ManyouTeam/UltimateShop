@@ -4,7 +4,8 @@ import { computed, ref } from 'vue'
 import { useWorkspace } from '../workspace.ts'
 import { catalog } from '../lib/catalog.ts'
 import { asVariants } from '../lib/formats.ts'
-import { entryLore } from '../lib/game.ts'
+import { entryTooltip } from '../lib/game.ts'
+import { itemTooltip, resolveItem } from '../lib/tooltip.ts'
 import { syncPriceText } from '../lib/prices.ts'
 import { conditionKey } from '../lib/schema.ts'
 import { material } from '../lib/materials.ts'
@@ -25,29 +26,33 @@ const base = computed(() =>
 )
 const visual = computed(() => ({ ...base.value, ...child(base.value, 'component') }))
 const art = computed(() => {
-  const id = str(base.value['hook-item'] ?? base.value.material)
+  const id = str(base.value['hook-item'] ?? base.value.material ?? base.value.item)
   return editor.saved.get(id) ?? material(id, str(visual.value.skull))
 })
 const itemPath = computed(() => (component.value ? path.value.slice(0, -1) : path.value))
-const lore = computed(() => {
+const tooltip = computed(() => {
+  const options = { advanced: editor.advancedTooltips, version: editor.componentVersion }
   // Menu lore applies only to the display item, not to payment or reward items.
   const [root, id, field] = itemPath.value
   if (root === 'items' && field === 'display-item' && editor.inv) {
     const product = editor.inv.products.get(String(id))
     if (product) {
-      return entryLore(
+      return entryTooltip(
         { ...product, display: base.value },
         editor.inv,
         editor.files,
         editor.config,
-        editor.presentation,
         editor.dictionary,
+        options,
       )
     }
   }
-  return Array.isArray(visual.value.lore) ? visual.value.lore.map(v => str(v)) : []
+  return itemTooltip(resolveItem(base.value, editor.files), {
+    ...options,
+    fallback: art.value.name,
+    dictionary: editor.dictionary,
+  })
 })
-const enchants = computed(() => Object.entries(child(visual.value, 'enchants')))
 const related = computed(() => {
   if (path.value.at(-1) === 'display-item') return path.value.slice(0, -1)
   if (path.value.at(-2) === 'display-item') return path.value.slice(0, -2)
@@ -151,16 +156,16 @@ function rules() {
         <ItemArt :item="art" :amount="str(visual.amount)" />
       </button>
       <div class="item-tip">
-        <strong>
-          <RichText
-            :text="str(visual.name ?? visual['display-name'] ?? visual['item-name'], art.name)"
-          />
-        </strong>
-        <div v-for="[ench, level] of enchants" :key="ench" class="ench-line">
-          {{ catalog.vanilla.enchantment[ench] || ench }} {{ level }}
-        </div>
-        <div v-for="(line, i) in lore" :key="i" class="tip-line"><RichText :text="line" /></div>
-        <small>{{ hook ? base['hook-plugin'] + ' · ' : '' }}{{ art.id }}</small>
+        <template v-if="tooltip">
+          <RichText :text="tooltip.name" />
+          <div v-for="(line, i) in tooltip.lines" :key="i" class="tip-line">
+            <RichText :text="line" />
+          </div>
+        </template>
+        <span v-else class="muted">{{ t('隐藏提示框') }}</span>
+        <small v-if="hook || !editor.advancedTooltips || !tooltip">
+          {{ hook ? base['hook-plugin'] + ' · ' : '' }}{{ art.id }}
+        </small>
       </div>
       <button
         v-if="!hook && !component && !['price', 'thing'].includes(ctx.kind)"
@@ -170,6 +175,10 @@ function rules() {
         {{ t('第三方物品') }}
       </button>
     </div>
+    <label v-if="tooltip" class="toggle-label tooltip-toggle">
+      <input v-model="editor.advancedTooltips" type="checkbox" class="switch" />
+      {{ t('高级提示框') }}
+    </label>
     <div v-if="component" class="version-choice">
       <label>
         {{ t('Paper 组件版本') }}
@@ -239,7 +248,7 @@ function rules() {
   min-width: 0;
   font: 18px/1.35 var(--pixel);
   overflow-wrap: anywhere;
-  max-height: 145px;
+  max-height: min(40vh, 340px);
   overflow: auto;
 }
 .item-tip small {
@@ -247,10 +256,9 @@ function rules() {
   font: 13px var(--mono);
   margin-top: 5px;
 }
-.tip-line,
-.ench-line {
+.tip-line {
   color: #beb1de;
-  min-height: 1.3em;
+  min-height: 0.5em;
 }
 .item-preview .link {
   font-size: 13px;

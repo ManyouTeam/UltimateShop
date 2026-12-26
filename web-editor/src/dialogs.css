@@ -384,6 +384,13 @@ dialog::backdrop {
   align-items: center;
   gap: 16px;
 }
+.preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+}
 .dialog .preview-locale {
   margin: 0 10px 0 auto;
   width: auto;
@@ -396,6 +403,12 @@ dialog::backdrop {
   align-items: center;
   gap: 6px;
   margin-inline: 10px;
+}
+.tooltip-toggle {
+  font-size: 13px;
+  font-weight: normal;
+  gap: 7px;
+  color: var(--soft);
 }
 .game-tooltip {
   background: #120416;

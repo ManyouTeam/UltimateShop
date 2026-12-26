@@ -3,6 +3,7 @@
 - [插件图标](ultimateshop.jpeg)来自 [UltimateShop 项目页](https://modrinth.com/plugin/ultimateshop)。页头的 UltimateShop 字标沿用 [UltimateDungeon 站点](https://github.com/ManyouTeam/UltimateDungeon-site/blob/main/site/style.css)的 Fusion Pixel 字体，桌面端以 24px 显示，窄屏按可用宽度调整字号和字距。
 - 工具按钮和配置选项使用手绘像素图标，分别见 [Icon.vue](../components/Icon.vue) 和 [optionIcons.ts](../lib/optionIcons.ts)。商品图标与这些控件分开处理。
 - [vanilla.mjs](../../scripts/vanilla.mjs) 使用 `@nodecraft/rendermite` 从 Minecraft Java 版 1.21.11 的模型和纹理渲染物品图标。当前物品库包含 1,504 种原版物品，另有插件默认翻页按钮使用的两个玩家头颅。[材质表](../lib/materials.ts)负责名称、ID 和分类。[catalog.mjs](../../scripts/catalog.mjs) 从同一版本提取箱子布局、数量字形和 Java 对话框控件，用于玩家视角预览。Minecraft 资源归其权利人所有。
+- [物品提示框](../lib/tooltip.ts)的显示顺序和属性格式参考 [Misode 的 ItemTooltip](https://github.com/misode/misode.github.io/blob/master/src/app/components/ItemTooltip.tsx)，药水效果参考 [deepslate](https://github.com/misode/deepslate)，均按 [MIT 许可](misode-LICENSE.txt)使用。默认属性取自与客户端同版本的 [mcmeta 物品组件报告](https://github.com/misode/mcmeta/tree/1.21.11-summary/item_components)。
 - [山谷背景](valley.webp)和[猫咪摊位](market.webp)由图像生成工具制作，提示词见下文。[预览场景](meadow.webp)为程序绘制的示意素材。
 - 编辑器使用 Jersey 10，玩家视角使用 [Monocraft](https://github.com/IdreesInc/Monocraft)，站点字标和中文像素字使用 [Fusion Pixel 12px Proportional SC](https://github.com/TakWolf/fusion-pixel-font)（2026.11.10，[字体许可](fusion-pixel-LICENSE.txt)）。构建后的 HTML 在 `<template id="licenses">` 中保留依赖许可文本。
 

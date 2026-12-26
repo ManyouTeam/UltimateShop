@@ -7,7 +7,7 @@ import { useWorkspace } from '../workspace.ts'
 import { catalog } from '../lib/catalog.ts'
 import { isSection, put, section, str, type NodePath } from '../lib/yaml.ts'
 import { displayOf, append, valueAt, reorder, type Key } from '../lib/structure.ts'
-import { conditionKey, describe, logicKinds, type Field } from '../lib/schema.ts'
+import { conditionKey, describe, isItemField, logicKinds, type Field } from '../lib/schema.ts'
 import { helpFor, recipeHelp } from '../lib/help.ts'
 import { labelOf } from '../lib/labels.ts'
 import { newKeyFor, recipes, ruleDescription, type Recipe } from '../lib/formats.ts'
@@ -49,8 +49,14 @@ const topic = computed(() => owner.value && editor.topic)
 const scoped = computed(() => atEntry.value && topic.value)
 const groups = computed(() => (owner.value?.kind === 'product' ? productGroups : buttonGroups))
 const trade = computed(() => scoped.value === 'prices' || scoped.value === 'limits')
+const singleThing = computed(() => kind.value === 'thing' || kind.value === 'price')
+const hasItem = computed(() => singleThing.value && editor.fieldKeys.some(isItemField))
+const itemTab = computed(() => hasItem.value && editor.itemFormat)
 
 function included(key: Key) {
+  if (singleThing.value) {
+    return isItemField(key) === itemTab.value
+  }
   if (!scoped.value) return true
   return groupFor(String(key), editor.config, owner.value?.kind === 'product') === scoped.value
 }
@@ -65,7 +71,9 @@ function specialized(key: Key) {
   return false
 }
 
-const applyPanel = computed(() => useApplyFields(kind.value, section(ctx.value.data)))
+const applyPanel = computed(
+  () => !itemTab.value && useApplyFields(kind.value, section(ctx.value.data)),
+)
 const applyMode = computed(() =>
   str(
     valueAt(editor.root, [...path.value.slice(0, -2), 'price-mode']),
@@ -255,7 +263,7 @@ const results = computed(() => {
 })
 
 watch(
-  () => JSON.stringify([editor.path, path.value, scoped.value]),
+  () => JSON.stringify([editor.path, path.value, scoped.value, itemTab.value]),
   () => {
     cancelAdd()
     query.value = ''
@@ -269,6 +277,9 @@ watch(
 )
 
 async function highlight(key: Key) {
+  if (singleThing.value) {
+    editor.itemFormat = isItemField(key)
+  }
   await nextTick()
   active.value = key
   const index = editor.fieldKeys.indexOf(key)
@@ -523,6 +534,16 @@ function openSelected() {
         {{ groupInfo(g).title }}
       </button>
     </nav>
+    <nav v-if="hasItem" class="group-tabs scroll" :aria-label="sectionTitle">
+      <button :aria-pressed="!itemTab" @click="editor.itemFormat = false">
+        <OptionIcon :name="kind === 'price' ? 'coins' : 'products'" :size="18" />
+        {{ t('交易规则') }}
+      </button>
+      <button :aria-pressed="itemTab" @click="editor.itemFormat = true">
+        <OptionIcon name="display-item" :size="18" />
+        {{ t('物品属性') }} · ItemFormat
+      </button>
+    </nav>
     <p v-if="editor.inheritedPrice" class="notice">
       {{
         t(
@@ -537,8 +558,8 @@ function openSelected() {
     <div class="form-fields scroll" ref="body">
       <TradePrices v-if="scoped === 'prices'" />
       <TradeLimits v-if="scoped === 'limits'" />
-      <ItemFormat v-if="['item', 'display', 'component'].includes(kind)" />
-      <EconomyFormat v-if="['thing', 'price', 'things', 'prices'].includes(kind)" />
+      <ItemFormat v-if="itemTab || ['item', 'display', 'component'].includes(kind)" />
+      <EconomyFormat v-else-if="singleThing || ['things', 'prices'].includes(kind)" />
       <RuleFormat v-if="logicKinds.includes(kind)" />
       <div class="format-panel" v-if="shortcuts.length">
         <div class="shortcuts">
@@ -587,7 +608,7 @@ function openSelected() {
           />
         </section>
         <div
-          v-for="r of rows"
+          v-for="(r, position) of rows"
           :key="JSON.stringify([path, r.key])"
           :data-row="r.index"
           class="config-row"
@@ -607,8 +628,8 @@ function openSelected() {
             :aria-label="t('排序 {0}', r.title)"
             @dragstart="dragged = r.index"
             @dragend="dragged = undefined"
-            @keydown.up.prevent="move(r.index, r.index - 1)"
-            @keydown.down.prevent="move(r.index, r.index + 1)"
+            @keydown.up.prevent="position && move(r.index, rows[position - 1].index)"
+            @keydown.down.prevent="rows[position + 1] && move(r.index, rows[position + 1].index)"
             @click="shown = shown === r.key ? undefined : r.key"
           >
             ⠿
@@ -671,13 +692,17 @@ function openSelected() {
           <small v-if="r.note" class="field-note">{{ r.note }}</small>
           <div class="row-settings" v-if="shown === r.key">
             <div class="inline-actions">
-              <button class="link" :disabled="!r.index" @click="move(r.index, r.index - 1)">
+              <button
+                class="link"
+                :disabled="!position"
+                @click="move(r.index, rows[position - 1].index)"
+              >
                 {{ t('上移') }}
               </button>
               <button
                 class="link"
-                :disabled="r.index + 1 === editor.fieldKeys.length"
-                @click="move(r.index, r.index + 1)"
+                :disabled="position + 1 === rows.length"
+                @click="move(r.index, rows[position + 1].index)"
               >
                 {{ t('下移') }}
               </button>

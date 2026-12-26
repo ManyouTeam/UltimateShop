@@ -768,8 +768,8 @@ export default {
     'Only needed if the item plugin distinguishes types or categories.',
   '需要付费版和 Paper 1.21.5 及以上版本。组件在普通属性之后应用，同名属性以组件为准。':
     'Requires Premium and Paper 1.21.5 or later. Components are applied after regular properties and take priority on conflicts.',
-  '支持精灵图的界面所用的图标 ID，需在客户端资源包中存在。':
-    'Sprite ID used by compatible interfaces. It must exist in the client resource pack.',
+  '在对话框的物品名称前显示图标。填写完整标签，例如 <sprite:"minecraft:items":item/diamond>。':
+    'Show an icon before the item name in dialogs. Enter the full tag, e.g. <sprite:"minecraft:items":item/diamond>.',
   '物品的自定义名称，支持颜色和占位符。':
     'Custom name shown on the item. Supports colours and placeholders.',
   '设置物品显示名。需要使用现代物品名称组件时填写 item-name。':

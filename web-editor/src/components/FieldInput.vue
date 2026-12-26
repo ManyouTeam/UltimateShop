@@ -454,6 +454,7 @@ function color(hex: string) {
       v-if="editing"
       :value="text"
       :math="math"
+      :conditional="editor.form.path.at(-1) === 'add-lore'"
       :title="label"
       @close="editing = false"
       @save="saveExpression"

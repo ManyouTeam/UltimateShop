@@ -275,6 +275,12 @@ export function scopeLocation(scope: Scope) {
 }
 
 const raw = data as unknown as {
+  itemDefaults: Record<
+    string,
+    { attributes?: Section[]; durability?: number; rarity?: string; scale?: number }
+  >
+  enchantments: { id: string; curse: boolean; max: number }[]
+  trimColors: Record<string, string>
   stock: Record<string, string>
   presets: Record<string, Record<string, string>>
   item: Section

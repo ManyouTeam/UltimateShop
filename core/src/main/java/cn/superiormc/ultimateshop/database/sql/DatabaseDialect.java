@@ -21,6 +21,8 @@ public abstract class DatabaseDialect {
 
     public abstract boolean matches(String jdbcUrl);
 
+    public abstract boolean supportsServerSync(String jdbcUrl);
+
     public abstract String dateTimeType();
 
     public abstract int maxPoolSize();

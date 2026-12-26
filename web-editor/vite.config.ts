@@ -21,7 +21,11 @@ export default defineConfig({
             new URL('./src/assets/fusion-pixel-LICENSE.txt', import.meta.url),
             'utf8',
           )
-          const text = [licenses.source, font]
+          const misode = readFileSync(
+            new URL('./src/assets/misode-LICENSE.txt', import.meta.url),
+            'utf8',
+          )
+          const text = [licenses.source, font, misode]
             .join('\n\n')
             .replaceAll('&', '&amp;')
             .replaceAll('<', '&lt;')

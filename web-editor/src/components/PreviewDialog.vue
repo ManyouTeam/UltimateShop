@@ -3,7 +3,8 @@ import { computed, provide, ref, shallowRef, watch } from 'vue'
 import { analyze, useWorkspace } from '../workspace.ts'
 import { child, str } from '../lib/yaml.ts'
 import { companion, fileId, fileName, isMenu, isShop } from '../lib/files.ts'
-import { entryLore } from '../lib/game.ts'
+import { entryTooltip } from '../lib/game.ts'
+import { scrollTooltip } from '../lib/tooltip.ts'
 import { catalog } from '../lib/catalog.ts'
 import { languageId, t } from '../lib/i18n.ts'
 import { gameLanguage, localize, plain } from '../lib/text.ts'
@@ -71,27 +72,31 @@ const slots = computed(() =>
   ),
 )
 const selected = ref(editor.index)
-const focused = computed(() => slots.value[selected.value]?.entry)
-const lore = computed(() => {
+const stack = computed(() => {
   const slot = slots.value[selected.value]
-  if (!slot?.entry) return []
-  return [
-    ...entryLore(
-      slot.entry,
-      slot.origin ?? board.value,
-      editor.files,
-      editor.config,
-      'inventory',
-      dictionary.value,
-    ),
-    ...resultLore(slot, board.value.menu, dictionary.value, session.state.editing),
-  ]
+  if (!slot?.entry || editor.presentation !== 'inventory') {
+    return
+  }
+  return entryTooltip(
+    slot.entry,
+    slot.origin ?? board.value,
+    editor.files,
+    editor.config,
+    dictionary.value,
+    {
+      language: client.value,
+      version: editor.componentVersion,
+      advanced: editor.advancedTooltips,
+      extra: resultLore(slot, board.value.menu, dictionary.value, session.state.editing),
+    },
+  )
 })
 watch(active, () => {
   session.state.keywords = ''
   session.state.editing = false
 })
 const tooltip = shallowRef<Record<string, string>>()
+const tipBox = ref<HTMLElement>()
 watch([active, page, () => editor.presentation], () => {
   tooltip.value = undefined
 })
@@ -205,7 +210,13 @@ function click(slot: Slot) {
       <small v-if="file && !language" class="notice bad">
         {{ t('语言文件存在错误，暂用默认名称。') }}
       </small>
-      <GameTabs />
+      <div class="preview-controls">
+        <GameTabs />
+        <label v-if="editor.presentation === 'inventory'" class="toggle-label tooltip-toggle">
+          <input v-model="editor.advancedTooltips" type="checkbox" class="switch" />
+          {{ t('高级提示框') }}
+        </label>
+      </div>
       <GameSurface
         :board="board"
         :slots="slots"
@@ -221,6 +232,7 @@ function click(slot: Slot) {
       >
         <div
           class="preview-slots"
+          @wheel="scrollTooltip($event, tipBox)"
           @mouseleave="tooltip = undefined"
           @focusout="tooltip = undefined"
         >
@@ -246,12 +258,14 @@ function click(slot: Slot) {
         </div>
         <template #overlay>
           <div
-            v-if="editor.presentation === 'inventory' && tooltip && focused"
+            v-if="tooltip && stack"
+            :key="selected"
+            ref="tipBox"
             class="game-tooltip chest-tip"
             :style="tooltip"
           >
-            <RichText :text="translate(str(focused.config['display-name'], focused.name))" />
-            <div v-for="(line, i) of lore" :key="i" class="game-lore">
+            <RichText :text="stack.name" />
+            <div v-for="(line, i) of stack.lines" :key="i" class="game-lore">
               <RichText :text="line" />
             </div>
           </div>

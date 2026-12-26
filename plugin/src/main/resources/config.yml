@@ -7,7 +7,13 @@
 debug: false
 
 editor:
-  # Premium version only. Back up the plugin configuration before EVERY use of the editor.
+  # UltimateShop Web Editor (Free & Premium)
+  # https://manyouteam.github.io/UltimateShop/
+  # Edit shops and menus, preview changes and export YAML in your browser.
+  # The Web Editor works even when the in-game editor is disabled.
+  #
+  # In-game editor (Premium only)
+  # Back up your plugin configuration before every use.
   # Reload the plugin after changing this option.
   enabled: false
 

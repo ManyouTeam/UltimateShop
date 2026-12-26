@@ -11,7 +11,8 @@ const item: Record<string, string> = {
   'hook-plugin': '指定提供物品的插件和对应的物品 ID。手动设置的属性会覆盖原物品的外观。',
   'hook-item-type': '仅在物品提供插件区分类型或分类时填写。',
   component: '需要付费版和 Paper 1.21.5 及以上版本。组件在普通属性之后应用，同名属性以组件为准。',
-  sprite: '支持精灵图的界面所用的图标 ID，需在客户端资源包中存在。',
+  sprite:
+    '在对话框的物品名称前显示图标。填写完整标签，例如 <sprite:"minecraft:items":item/diamond>。',
   name: '物品的自定义名称，支持颜色和占位符。',
   'display-name': '设置物品显示名。需要使用现代物品名称组件时填写 item-name。',
   'item-name': '物品的基础名称，与铁砧可改变的自定义名称分开设置。',

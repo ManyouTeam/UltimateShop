@@ -8,6 +8,11 @@ public class H2Dialect extends DatabaseDialect {
     }
 
     @Override
+    public boolean supportsServerSync(String jdbcUrl) {
+        return jdbcUrl.startsWith("jdbc:h2:tcp:");
+    }
+
+    @Override
     public String dateTimeType() {
         return "TIMESTAMP";
     }

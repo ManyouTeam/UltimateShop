@@ -6,7 +6,7 @@ import { helpFor } from '../src/lib/help.ts'
 import { setLocale, t } from '../src/lib/i18n.ts'
 import { inputFor } from '../src/lib/inputs.ts'
 import { packRecord, unpackRecord, type ItemRecord } from '../src/lib/itemRecords.ts'
-import { describe, sectionFor } from '../src/lib/schema.ts'
+import { describe, isItemField, sectionFor } from '../src/lib/schema.ts'
 import { createYaml, isSection, parse, section, serialize, type Section } from '../src/lib/yaml.ts'
 
 setLocale('zh-CN')
@@ -71,6 +71,42 @@ test('amount and mode controls depend on the containing format, not only the YAM
   assert.equal(spec('price-mode').input, 'combination')
   assert.match(spec('price-mode').note, /固定单价/)
   assert.notEqual(spec('price-mode').note, spec('product-mode').note)
+})
+
+test('SingleThing keeps item attributes separate from amounts, actions and price rules', () => {
+  const item = { material: 'DIAMOND', amount: 2, name: '星光', component: {} }
+  const root = { items: { gem: { products: { 1: item }, 'buy-prices': { 1: item } } } }
+  for (const ctx of [
+    sectionFor('shops/demo.yml', root, ['items', 'gem', 'products', '1']),
+    sectionFor('shops/demo.yml', root, ['items', 'gem', 'buy-prices', '1']),
+    sectionFor('shared_prices/gem.yml', item, []),
+  ]) {
+    const keys = [...ctx.fields.keys()]
+    const attributes = keys.filter(isItemField)
+    const rules = keys.filter(key => !isItemField(key))
+    for (const key of [
+      'material',
+      'hook-item',
+      'name',
+      'lore',
+      'component',
+      'enchants',
+      'sprite',
+    ]) {
+      assert.ok(attributes.includes(key), ctx.kind + '.' + key)
+    }
+    for (const key of [
+      'amount',
+      'min-amount',
+      'max-amount',
+      'give-actions',
+      'require-conditions',
+    ]) {
+      assert.ok(rules.includes(key), ctx.kind + '.' + key)
+    }
+    assert.equal(rules.includes('apply'), ctx.kind === 'price')
+    assert.equal(rules.includes('shared-price'), ctx.kind === 'price')
+  }
 })
 
 test('changing a nested action removes its old parameters but preserves plugin extensions', () => {

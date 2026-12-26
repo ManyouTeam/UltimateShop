@@ -449,15 +449,10 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
-.lore-heading {
-  display: flex;
+.edit-description {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-}
-.lore-heading .link {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: 13px;
 }
 .game-tooltip.lore-preview {
@@ -512,15 +507,12 @@
   margin-left: auto;
   color: var(--muted);
 }
-.color-field {
-  position: relative;
-}
 .field-with-icon {
   position: relative;
   display: flex;
   align-items: center;
 }
-.field-with-icon input {
+.field-with-icon input:not([type]) {
   padding-right: 40px;
 }
 .field-with-icon .icon-btn {
@@ -535,25 +527,86 @@
   mask-image: radial-gradient(transparent 25%, black 30%);
 }
 .color-picker {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  background: #33304c;
-  padding: 10px;
+  background: #24233a;
+  padding: 9px;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
-  z-index: 3;
-  box-shadow: 0 6px 12px #0e0d23;
+  border-radius: 4px;
   border: 1px solid var(--edge);
 }
-.color-picker button:not(.link) {
-  width: 19px;
-  height: 19px;
-}
-.color-picker .link {
+.color-picker > div {
   grid-column: 1 / -1;
+}
+.name-preview {
+  padding: 6px;
+  margin-bottom: 2px;
+  text-align: center;
+  background: #151024;
+  color: white;
+  font: 18px/1.4 var(--pixel);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.color-picker .swatch {
+  height: 22px;
+  border: 1px solid #ffffff38;
+  border-radius: 2px;
+}
+.color-picker .swatch:is(:hover, [aria-pressed='true']) {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.rgb-row,
+.format-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
   font-size: 12px;
+}
+.color-picker .rgb-row input {
+  height: 28px;
+  width: 82px;
+  padding: 3px 6px;
+  font: 13px var(--mono);
+}
+.color-picker .rgb-row input[type='color'] {
+  padding: 0 2px;
+  width: 34px;
+  cursor: pointer;
+}
+.rgb-row .link,
+.format-row .toggle-label {
+  margin-left: auto;
+  gap: 5px;
+}
+.format-row button {
+  width: 25px;
+  height: 27px;
+  font:
+    16px Georgia,
+    serif;
+  border-radius: 3px;
+  background: #393953;
+}
+.format-row button:hover,
+.format-row button[aria-pressed='true'] {
+  background: #7351bb;
+  color: white;
+}
+.format-row .bold {
+  font-weight: bold;
+}
+.format-row .italic {
+  font-style: italic;
+}
+.format-row .underlined {
+  text-decoration: underline;
+}
+.format-row .strikethrough {
+  text-decoration: line-through;
 }
 .entry-id {
   display: flex;

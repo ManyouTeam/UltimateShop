@@ -530,8 +530,7 @@
   --edge-b: round(nearest, calc(var(--unit) * 1.5), 1px);
   --space: calc(var(--unit) * 2);
   width: min(88%, calc(234 * var(--unit)));
-  height: max-content;
-  max-height: 90%;
+  height: min(90%, calc(200 * var(--unit)));
   margin: auto;
   padding: 0 calc(var(--unit) * 6) calc(var(--unit) * 6);
   background: #c6c6c6;
@@ -561,6 +560,7 @@
   background: #aaa;
 }
 .bedrock-form .game-scroll {
+  flex: 1;
   background: #030406dd;
   border: var(--stroke) solid;
   border-color: #444 #fff #fff #444;

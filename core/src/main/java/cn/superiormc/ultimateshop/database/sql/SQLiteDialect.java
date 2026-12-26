@@ -8,6 +8,11 @@ public class SQLiteDialect extends DatabaseDialect {
     }
 
     @Override
+    public boolean supportsServerSync(String jdbcUrl) {
+        return false;
+    }
+
+    @Override
     public String dateTimeType() {
         return "TEXT";
     }

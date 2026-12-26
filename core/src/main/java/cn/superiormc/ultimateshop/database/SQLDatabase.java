@@ -634,8 +634,7 @@ public class SQLDatabase extends AbstractDatabase {
     }
 
     public boolean supportsServerSync() {
-        return dialect instanceof MySQLDialect || dialect instanceof PostgreSQLDialect
-                || dialect instanceof H2Dialect && dataSource.getJdbcUrl().startsWith("jdbc:h2:tcp:");
+        return dialect != null && dataSource != null && dialect.supportsServerSync(dataSource.getJdbcUrl());
     }
 
     public Map<UseTimesStorageKey, UseTimesSnapshot> readServerTimes(UseTimesStorageKey key) {

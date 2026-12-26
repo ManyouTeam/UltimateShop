@@ -89,6 +89,10 @@ export function setDisplay(doc: Document, entry: Entry, key: string, value: unkn
     put(doc, [...entry.path, 'display-item'], display)
   }
   const path = [...entry.path, 'display-item']
+  if (key === 'name' && entry.namePath) {
+    put(doc, [...path, ...entry.namePath], value)
+    return
+  }
   if (key === 'lore' && doc.hasIn([...path, 'component', key])) {
     path.push('component')
   }

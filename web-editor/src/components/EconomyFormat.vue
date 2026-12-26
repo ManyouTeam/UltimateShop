@@ -11,7 +11,6 @@ import { modeInfo, suggestedMode } from '../lib/modes.ts'
 import ModeInput from './ModeInput.vue'
 import Icon from './Icon.vue'
 import OptionIcon from './OptionIcon.vue'
-import ItemFormat from './ItemFormat.vue'
 
 const editor = useWorkspace()
 const ctx = computed(() => editor.form)
@@ -56,8 +55,8 @@ const available = computed(() =>
 function change(type: string) {
   if (type === active.value) return
   const path = ctx.value.path
-  const run = () =>
-    editor.mutate(doc => {
+  const run = () => {
+    const changed = editor.mutate(doc => {
       const first = editor.files.find(f => f.path.startsWith('shared_prices/'))
       const id = type === 'shared-price' ? (first ? fileId(first.path) : 'vault') : ''
       changeSource(
@@ -69,6 +68,10 @@ function change(type: string) {
         ctx.value.kind === 'price',
       )
     })
+    if (changed) {
+      editor.itemFormat = type === 'material' || type === 'hook'
+    }
+  }
   if (active.value !== 'free') {
     editor.ask(
       t('改用{0}？', sources.value[type][0]),
@@ -138,7 +141,6 @@ function setMode(val: string) {
         {{ t('货币 ID') }} · economy-type
       </button>
     </section>
-    <ItemFormat v-if="active === 'material' || active === 'hook'" />
   </template>
   <div v-if="suggested" class="mode-warning">
     <span>

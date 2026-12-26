@@ -151,9 +151,11 @@ function toggle(group: Group, event: Event) {
   )
 }
 
-function open(group: Group, row: PriceRule, condition = false) {
-  if (condition) return editor.openRules([...entry.value.path, group.conditions, row.key])
-  editor.openForm([...entry.value.path, group.group, row.key])
+function open(group: Group, row: PriceRule, view?: 'item' | 'condition') {
+  if (view === 'condition') {
+    return editor.openRules([...entry.value.path, group.conditions, row.key])
+  }
+  editor.openForm([...entry.value.path, group.group, row.key], view)
 }
 
 function change(group: Group, row: PriceRule, event: Event) {
@@ -167,7 +169,7 @@ function change(group: Group, row: PriceRule, event: Event) {
     return
   }
   if (['material', 'hook', 'match-item'].includes(source)) {
-    editor.openForm([...entry.value.path, group.group, row.key])
+    open(group, row, 'item')
   }
 }
 </script>
@@ -312,7 +314,7 @@ function change(group: Group, row: PriceRule, event: Event) {
             <button
               class="item-edit"
               v-if="['material', 'hook', 'match-item'].includes(row.type)"
-              @click="open(group, row)"
+              @click="open(group, row, 'item')"
             >
               <ItemArt
                 v-if="row.reference"
@@ -350,7 +352,7 @@ function change(group: Group, row: PriceRule, event: Event) {
             {{ t('余额占位符仅用于检查余额。实际收支需通过扣除动作或发放动作完成。') }}
           </small>
           <div class="price-options">
-            <button class="link" @click="open(group, row, true)">
+            <button class="link" @click="open(group, row, 'condition')">
               <OptionIcon name="branch" :size="16" />
               {{ t('适用条件') }}
             </button>

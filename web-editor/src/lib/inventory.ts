@@ -17,6 +17,7 @@ export interface Entry {
   fieldOrder: Record<string, string[]>
   item: Material
   name: string
+  namePath?: Path
   implicitName: boolean
   amount: string
   inherited: boolean
@@ -117,7 +118,15 @@ function readEntry(
     str(config['as-sub-button'])
   const component = child(visual, 'component')
   const item = saved.get(type) ?? material(type, str(component.skull ?? visual.skull))
-  const label = str(component['item-name'] ?? visual['item-name'] ?? component.name ?? visual.name)
+  let namePath: Path | undefined
+  let label = ''
+  for (const key of ['item-name', 'name']) {
+    if (component[key] != null || visual[key] != null) {
+      namePath = component[key] != null ? ['component', key] : [key]
+      label = str(component[key] ?? visual[key])
+      break
+    }
+  }
   const name = label || (type ? item.name : str(config['display-name']) || id)
   const implicitName = !label && !saved.has(type) && isVanilla(item.id)
   return {
@@ -131,6 +140,7 @@ function readEntry(
     fieldOrder,
     item,
     name,
+    namePath,
     implicitName,
     inherited,
     amount: str(product.amount ?? display.amount, '1'),

@@ -7,7 +7,7 @@ import { ensureSection } from './lib/formats.ts'
 import type { FormatTarget } from './lib/formatTargets.ts'
 import { localPrices, price } from './lib/prices.ts'
 import { groupFor, type EntryGroup } from './lib/entryGroups.ts'
-import { sectionFor } from './lib/schema.ts'
+import { isItemField, sectionFor } from './lib/schema.ts'
 import { members, replaceValue, valueAt } from './lib/structure.ts'
 import { examples } from './lib/examples.ts'
 import {
@@ -180,10 +180,12 @@ export function createWorkspace() {
   const modal = ref<Dialog>('')
   const mode = ref<Mode>('visual')
   const cursor = shallowRef<NodePath>([])
+  const itemFormat = ref(false)
   const expanded = ref(false)
   const topic = ref<EntryGroup>()
   const pendingRules = shallowRef<NodePath>()
   const componentVersion = ref('1.21.11')
+  const advancedTooltips = ref(false)
   const configScope = shallowRef<Scope>()
 
   function newConfig(scope?: Scope) {
@@ -428,6 +430,7 @@ export function createWorkspace() {
     expanded.value = false
     topic.value = undefined
     cursor.value = []
+    itemFormat.value = false
     pendingRules.value = undefined
   }
 
@@ -497,11 +500,14 @@ export function createWorkspace() {
     openForm([...entry.path, ...relative])
   }
 
-  function openForm(parts: NodePath = [], createRules = false) {
+  function openForm(parts: NodePath = [], view?: 'item' | 'newRules') {
     if (!analysis.value.parsed) return notify(t('请先修正 YAML 语法错误。'), true)
     lastGroup = ''
     moving.value = false
-    pendingRules.value = createRules ? parts : undefined
+    pendingRules.value = view === 'newRules' ? parts : undefined
+    itemFormat.value =
+      view === 'item' ||
+      (parts.every((key, i) => cursor.value[i] === key) && isItemField(cursor.value[parts.length]))
     cursor.value = parts
     // File search and the full field list can also select a different entry.
     if (
@@ -543,7 +549,7 @@ export function createWorkspace() {
     if (data != null && !isSection(data) && !Array.isArray(data)) {
       return notify(t('已有数据类型与目标类型不符，请先转换字段类型。'), true)
     }
-    openForm(parts, data == null)
+    openForm(parts, data == null ? 'newRules' : undefined)
   }
 
   function openEntry(parts: NodePath = []) {
@@ -875,12 +881,14 @@ export function createWorkspace() {
     boardMode,
     formMode,
     form,
+    itemFormat,
     fieldKeys,
     root,
     config,
     dictionary,
     numbers,
     componentVersion,
+    advancedTooltips,
     presentation,
     backpack,
     graph,

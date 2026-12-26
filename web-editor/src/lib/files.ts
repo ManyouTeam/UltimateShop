@@ -104,7 +104,9 @@ export function rootOf(file: ConfigFile) {
 }
 
 export function companion(files: ConfigFile[], path: string): Section | undefined {
-  const file = files.find(f => f.path === path)
+  const file =
+    files.find(f => f.path === path) ??
+    (path === 'config.yml' ? files.find(f => f.path.toLowerCase() === path) : undefined)
   return file && rootOf(file)
 }
 

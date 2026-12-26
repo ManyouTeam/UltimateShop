@@ -4,6 +4,7 @@ import { companion, type ConfigFile } from './files.ts'
 import type { Entry, Inventory, Presentation, Slot } from './inventory.ts'
 import { isVanilla, material } from './materials.ts'
 import { languageValue, localize, lookup, plain } from './text.ts'
+import { itemTooltip, resolveItem } from './tooltip.ts'
 import { child, isSection, str, type Section } from './yaml.ts'
 
 export function rendererOption(
@@ -185,26 +186,89 @@ export function tradeUnits(entry: Entry, board: Inventory, direction: Direction)
   return Number.isSafeInteger(value) && value > 0 ? value : 1
 }
 
-// Mirrors ModifyDisplayItem's conditional lore. No player is connected in the
-// editor: use the initial counter state and leave server variables unresolved.
-function conditionalLine(raw: string, matches: (id: string, argument: string) => boolean) {
-  let accepted = true
-  const line = raw.replace(
-    /\(@([^)]+)\)|@([a-z])(?:\[([^\]]*)\])?/g,
+export type LoreCondition = { id: string; inverse: boolean; argument?: string }
+
+// ModifyDisplayItem accepts conditions anywhere in a line and grouped negations.
+export function parseLoreLine(raw: string) {
+  const conditions: LoreCondition[] = []
+  const text = raw.replace(
+    /\(@([^)]+)\)|@(\p{L})(?:\[([^\]]*)\])?/gu,
     (_, inverse, id, argument) => {
       if (inverse) {
-        for (const [, key, arg] of inverse.matchAll(/([a-z])(?:\[([^\]]*)\])?/g)) {
-          if (matches(key, arg ?? '')) {
-            accepted = false
-          }
+        for (const [, key, arg] of inverse.matchAll(/(\p{L})(?:\[([^\]]*)\])?/gu)) {
+          conditions.push({ id: key, argument: arg, inverse: true })
         }
-      } else if (!matches(id, argument ?? '')) {
-        accepted = false
+      } else {
+        conditions.push({ id, argument, inverse: false })
       }
       return ''
     },
   )
-  return accepted ? line : undefined
+  return { text, conditions }
+}
+
+export function formatLoreLine(text: string, conditions: LoreCondition[]) {
+  const prefix = conditions.map(({ id, inverse, argument }) => {
+    const symbol = '@' + id + (argument == null ? '' : '[' + argument + ']')
+    return inverse ? '(' + symbol + ')' : symbol
+  })
+  return prefix.join('') + text
+}
+
+export function entryTooltip(
+  entry: Entry,
+  board: Inventory,
+  files: ConfigFile[],
+  config: Section,
+  dictionary: Section,
+  options: { language?: string; advanced?: boolean; version?: string; extra?: string[] } = {},
+) {
+  const source = isSection(entry.config['display-item']) ? 'display' : 'product'
+  const item = resolveItem(entry[source], files)
+  const lore = entryLore(
+    { ...entry, [source]: item },
+    board,
+    files,
+    config,
+    'inventory',
+    dictionary,
+  )
+  return itemTooltip(item, {
+    ...options,
+    dictionary,
+    fallback: entry.implicitName ? undefined : entry.name,
+    lore: options.extra ? lore.concat(options.extra) : lore,
+  })
+}
+
+// ObjectItemConfig falls back to the shop before ObjectItem consults config.yml.
+// Only ConfigManager expands {lang}; product and shop lines are literal templates.
+export function displayLore(
+  product: Section,
+  general: Section,
+  config: Section,
+  dictionary?: Section,
+) {
+  const local = product['add-lore']
+  const shared = general['add-lore']
+  if (Array.isArray(local) && local.length) {
+    return { source: 'product', lines: local.map(line => str(line)) }
+  }
+  if (Array.isArray(shared) && shared.length) {
+    return { source: 'general-configs', lines: shared.map(line => str(line)) }
+  }
+  const key = 'display-item.add-lore'
+  const defaults = lookup(config, key) ?? lookup(stockRoot('config.yml'), key)
+  if (Array.isArray(defaults) && defaults.includes('{lang}')) {
+    const translated = languageValue(key, dictionary)
+    if (Array.isArray(translated)) {
+      return { source: 'language', lines: translated.map(line => str(line)) }
+    }
+  }
+  return {
+    source: 'config.yml',
+    lines: Array.isArray(defaults) ? defaults.map(line => str(line)) : [],
+  }
 }
 
 export function entryLore(
@@ -310,20 +374,14 @@ export function entryLore(
     ),
   )
   const added: string[] = []
-  const extra = settings['add-lore']
-  let lines: unknown =
-    Array.isArray(extra) && extra.length
-      ? extra
-      : (lookup(config, 'display-item.add-lore') ?? ['{lang}'])
-  if (Array.isArray(lines) && lines[0] === '{lang}') {
-    lines = languageValue('display-item.add-lore', dictionary)
-  }
-  if (Array.isArray(lines)) {
+  const { lines } = displayLore(entry.config, board.general, config, dictionary)
+  if (lines.length) {
     for (const raw of lines) {
-      const line = conditionalLine(localize(str(raw), dictionary), matches)
-      if (line == null) {
+      const { text, conditions } = parseLoreLine(localize(raw, dictionary))
+      if (!conditions.every(c => c.inverse !== matches(c.id, c.argument ?? ''))) {
         continue
       }
+      const line = conditions.length && !text.trim() ? '' : text
       const token = line.endsWith('{buy-price}')
         ? '{buy-price}'
         : line.endsWith('{sell-price}')

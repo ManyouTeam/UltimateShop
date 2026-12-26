@@ -8,6 +8,11 @@ public class MySQLDialect extends DatabaseDialect {
     }
 
     @Override
+    public boolean supportsServerSync(String jdbcUrl) {
+        return true;
+    }
+
+    @Override
     public String dateTimeType() {
         return "DATETIME";
     }

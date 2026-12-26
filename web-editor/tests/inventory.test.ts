@@ -22,7 +22,7 @@ import {
   templateFor,
 } from '../src/lib/files.ts'
 import { inventory, layoutRows, tokens } from '../src/lib/inventory.ts'
-import { localize } from '../src/lib/text.ts'
+import { localize, nameFormats, richText } from '../src/lib/text.ts'
 import { child, parse, serialize, YamlInputError } from '../src/lib/yaml.ts'
 import { setLocale } from '../src/lib/i18n.ts'
 
@@ -90,6 +90,40 @@ test('editing a real shared price preserves quotes, product details and other ru
   assert.equal(after.hasIn(['items', 'diamond', 'products', '1', 'name']), false)
   assert.equal(after.getIn(['items', 'diamond_block', 'buy-times-increment']), 9n)
   assert.equal(after.getIn(['items', 'diamond_block', 'shared-use-times']), 'minerals-diamond')
+})
+
+test('changing display colour preserves the name, formatting, placeholders and original field', () => {
+  const data = parse(load('shops/minerals.yml'))
+  const path = ['items', 'diamond', 'display-item']
+  const label = '&l钻石 {player} &7× {amount}'
+  data.doc.setIn(path, { material: 'DIAMOND', component: { 'item-name': '&b' + label } })
+  const current = parse(serialize(data.doc))
+  const entry = inventory(current, true).products.get('diamond')!
+  const rgb = nameFormats(entry.name).replace('color', '&#ff8800')
+  assert.equal(rgb, '&#ff8800' + label)
+  assert.equal(nameFormats(rgb).replace('color', ''), label)
+  assert.equal(nameFormats('§x§1§2§3§4§5§6钻石').replace('color', '&c'), '&c钻石')
+  setDisplay(current.doc, entry, 'name', rgb)
+  const updated = parse(serialize(current.doc)).doc
+  assert.equal(updated.getIn([...path, 'component', 'item-name']), rgb)
+  assert.equal(updated.hasIn([...path, 'name']), false)
+})
+
+test('MiniMessage colour changes keep nested styles and restore the outer preview', () => {
+  const text = '<bold><red><i>星光</i></red>宝石</bold>'
+  const rgb = nameFormats(text).replace('color', '<#2288ff>')
+  assert.equal(rgb, '<bold><#2288ff><i>星光</i></#2288ff>宝石</bold>')
+  assert.equal(nameFormats(rgb).replace('color', ''), '<bold><i>星光</i>宝石</bold>')
+  const parts = richText(rgb + '&n&m售罄&r!')
+  assert.deepEqual(
+    parts.map(p => [p.text, p.color, p.bold, p.italic, p.underlined, p.strikethrough]),
+    [
+      ['星光', '#2288ff', true, true, false, false],
+      ['宝石', '', true, false, false, false],
+      ['售罄', '', false, false, true, true],
+      ['!', '', false, false, false, false],
+    ],
+  )
 })
 
 test('fixed slots support quoted multi-character ids, repeated buttons, and a defined zero', () => {

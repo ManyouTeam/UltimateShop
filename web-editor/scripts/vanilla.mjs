@@ -176,6 +176,14 @@ for (const id of clientIds) {
 const names = JSON.parse(readFileSync(join(cache, 'zh_cn.json'), 'utf8'))
 // Only event names and subtitle keys are used. No sound files are needed.
 await indexedFile(index, 'sounds.json', version + '-sounds.json')
+// The client assets do not include the default components report. Use the matching
+// version of the generated report, never the latest snapshot.
+await resource(
+  join(cache, version + '-item-components.json.gz'),
+  'https://raw.githubusercontent.com/misode/mcmeta/' +
+    version +
+    '-summary/item_components/data.json.gz',
+)
 if (!existsSync(packed) || JSON.parse(readFileSync(packed, 'utf8')).version !== version) {
   await render(release, names)
 }

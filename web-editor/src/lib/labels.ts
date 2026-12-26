@@ -181,7 +181,7 @@ const labels = {
   'hook-item-type': '第三方物品类型',
   'economy-plugin': '经济插件',
   'economy-type': '货币 ID',
-  sprite: '精灵图',
+  sprite: '物品图标',
   'usage-times': '使用次数',
   multiplier: '出售倍率',
   holograms: '全息文本',

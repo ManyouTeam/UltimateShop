@@ -4,10 +4,10 @@ import { computed, ref, nextTick, onUnmounted } from 'vue'
 import { useWorkspace } from '../workspace.ts'
 import { entryName, visibleIn, type Slot } from '../lib/inventory.ts'
 import { catalog } from '../lib/catalog.ts'
-import { child, isSection, str } from '../lib/yaml.ts'
+import { child, isSection } from '../lib/yaml.ts'
 import { resize } from '../lib/edits.ts'
-import { localize } from '../lib/text.ts'
-import { entryLore } from '../lib/game.ts'
+import { entryTooltip } from '../lib/game.ts'
+import { itemTooltip, resolveItem, scrollTooltip } from '../lib/tooltip.ts'
 import { materials, quickPicks, type Material } from '../lib/materials.ts'
 import GameSurface from './GameSurface.vue'
 import GameTabs from './GameTabs.vue'
@@ -54,14 +54,22 @@ function showHint(event: MouseEvent, slot?: Slot, item?: Material) {
   hintDelay = window.setTimeout(() => {
     const right = rect.left > innerWidth / 2
     const offset = right ? innerWidth - rect.left : rect.right
-    const lines = entry
-      ? entryLore(entry, board.value, editor.files, editor.config, 'inventory', editor.dictionary)
-      : [item!.id]
+    const options = { advanced: editor.advancedTooltips, version: editor.componentVersion }
+    const tip = entry
+      ? entryTooltip(entry, board.value, editor.files, editor.config, editor.dictionary, options)
+      : itemTooltip(resolveItem({ material: item!.id }, editor.files), {
+          ...options,
+          fallback: item!.name,
+          dictionary: editor.dictionary,
+        })
+    if (!tip) {
+      return
+    }
+    if (item && (!options.advanced || editor.saved.has(item.id))) {
+      tip.lines.push('&8' + item.id)
+    }
     hint.value = {
-      name: entry
-        ? localize(str(entry.config['display-name'], entry.name), editor.dictionary)
-        : item!.name,
-      lines,
+      ...tip,
       style: {
         [right ? 'right' : 'left']: offset + 9 + 'px',
         top: rect.top + 'px',
@@ -292,7 +300,7 @@ function keyMove(event: KeyboardEvent, index: number) {
         :dictionary="editor.dictionary"
         @choose="choose"
       >
-        <div class="slot-grid" @mouseleave="clearHint">
+        <div class="slot-grid" @mouseleave="clearHint" @wheel="scrollTooltip($event, tooltip)">
           <button
             v-for="cell of editor.slots"
             :key="cell.index"
@@ -421,7 +429,7 @@ function keyMove(event: KeyboardEvent, index: number) {
           <Icon name="chevron-right" :size="16" />
         </button>
       </div>
-      <div class="palette-row" @mouseleave="clearHint">
+      <div class="palette-row" @mouseleave="clearHint" @wheel="scrollTooltip($event, tooltip)">
         <button
           class="icon-btn"
           :aria-label="t('上一组物品')"

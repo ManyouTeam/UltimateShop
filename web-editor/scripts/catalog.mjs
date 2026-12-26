@@ -1,6 +1,7 @@
 // Generate the editor's field catalogue from this checkout, not a second set
 // of "example defaults". Inputs are read as data; the server is never run.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { parse, parseDocument } from 'yaml'
 import { strFromU8, unzipSync } from 'fflate'
 import { clientIds, editorPacks } from './languages.mjs'
@@ -198,6 +199,36 @@ for (const [, text] of source(formats + 'README.md').matchAll(
 const { version, items } = JSON.parse(source('web-editor/.cache/vanilla.json'))
 const jar = readFileSync(new URL('../.cache/minecraft/' + version + '-client.jar', import.meta.url))
 const langFile = 'assets/minecraft/lang/en_us.json'
+const componentsReport = JSON.parse(
+  gunzipSync(
+    readFileSync(
+      new URL('../.cache/minecraft/' + version + '-item-components.json.gz', import.meta.url),
+    ),
+  ),
+)
+const itemDefaults = {}
+for (const [id, data] of Object.entries(componentsReport)) {
+  const attributes = data['minecraft:attribute_modifiers']
+    .filter(m => m.display?.type !== 'hidden' && m.amount !== 0)
+    .map(m => ({
+      type: m.type.slice(10),
+      slot: m.slot,
+      amount: m.amount,
+      operation: m.operation,
+      name: m.id.startsWith('minecraft:base_') ? m.id : undefined,
+    }))
+  const durability = data['minecraft:max_damage']
+  const rarity = data['minecraft:rarity']
+  const scale = data['minecraft:potion_duration_scale']
+  if (attributes.length || durability || rarity !== 'common' || scale) {
+    itemDefaults[id] = {
+      attributes: attributes.length ? attributes : undefined,
+      durability,
+      rarity,
+      scale,
+    }
+  }
+}
 // Only the editor textures are extracted. The inventory renderer uses the
 // same slot, glyph and widget coordinates as the pinned Java client.
 const gui = new URL('../.cache/gui/', import.meta.url)
@@ -225,7 +256,13 @@ const translations = unzipSync(jar, {
     if (match) {
       ;(ids[match[1]] ??= []).push(match[2])
     }
-    return file.name === langFile || assets.includes(file.name)
+    return (
+      file.name === langFile ||
+      assets.includes(file.name) ||
+      /^data\/minecraft\/(enchantment\/\w+|tags\/enchantment\/(curse|tooltip_order)|trim_material\/\w+)\.json$/.test(
+        file.name,
+      )
+    )
   },
 })
 mkdirSync(gui, { recursive: true })
@@ -248,8 +285,25 @@ function itemNames(pack) {
   )
 }
 
+const definition = path => JSON.parse(strFromU8(translations['data/minecraft/' + path + '.json']))
+const curses = definition('tags/enchantment/curse').values
+const enchantments = definition('tags/enchantment/tooltip_order').values.map(key => {
+  const id = key.slice(10)
+  return { id, curse: curses.includes(key), max: definition('enchantment/' + id).max_level }
+})
+const trimColors = Object.fromEntries(
+  ids.trim_material.map(id => [id, definition('trim_material/' + id).description.color]),
+)
+
 function registryNames(names) {
   const result = {}
+  result.tooltip = Object.fromEntries(
+    Object.entries(names).filter(([key]) =>
+      /^(?:item\.(?:modifiers\.|color$|dyed$|durability$|unbreakable$|minecraft\.smithing_template\.upgrade$)|attribute\.modifier\.|enchantment\.level\.|effect\.(?:none|duration\.infinite)$|potion\.(?:with|potency|whenDrank)|item\.minecraft\.(?:splash_potion|lingering_potion|tipped_arrow)\.effect\.)/.test(
+        key,
+      ),
+    ),
+  )
   for (const prefix of [
     'attribute.name',
     'enchantment.minecraft',
@@ -317,6 +371,9 @@ const bridge = Array.from(
   m => m[1],
 )
 const catalog = {
+  itemDefaults,
+  enchantments,
+  trimColors,
   registry: gameNames,
   materialNames,
   bridge,

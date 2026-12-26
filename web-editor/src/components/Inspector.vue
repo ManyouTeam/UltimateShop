@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { t } from '../lib/i18n.ts'
+import { languageId, t } from '../lib/i18n.ts'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useWorkspace } from '../workspace.ts'
 import { child, isSection, put, str } from '../lib/yaml.ts'
@@ -20,7 +20,7 @@ import {
   buttonGroups,
   type EntryGroup,
 } from '../lib/entryGroups.ts'
-import { legacyColors, plain } from '../lib/text.ts'
+import { decorations, legacyColors, nameFormats, plain } from '../lib/text.ts'
 import { entryName } from '../lib/inventory.ts'
 import { fileId, isMenu, isShop } from '../lib/files.ts'
 import { actionNames } from '../lib/catalog.ts'
@@ -28,7 +28,8 @@ import { isBranch } from '../lib/hierarchy.ts'
 import { newRule } from '../lib/formats.ts'
 import OptionIcon from './OptionIcon.vue'
 import RichText from './RichText.vue'
-import { entryLore } from '../lib/game.ts'
+import { displayLore, entryLore, entryTooltip } from '../lib/game.ts'
+import ExpressionDialog from './ExpressionDialog.vue'
 import Icon from './Icon.vue'
 import ItemArt from './ItemArt.vue'
 
@@ -40,25 +41,46 @@ const variants = computed(() => isSection(child(entry.value?.config, 'display-it
 const locked = computed(
   () => !!entry.value?.inherited || !['product', 'button'].includes(entry.value?.kind),
 )
-const display = computed(() =>
-  isSection(entry.value?.config['display-item']) ? entry.value.display : entry.value?.product,
-)
+const palette = ref(false)
 const editingLore = ref(false)
-const lore = computed(() => {
-  const raw = child(display.value, 'component').lore ?? display.value.lore
-  return Array.isArray(raw) ? raw.join('\n') : ''
+const loreTemplate = computed(() => {
+  const { general } = board.value
+  const current = displayLore(entry.value.config, general, editor.config, editor.dictionary)
+  const inherited =
+    current.source === 'product'
+      ? displayLore({}, general, editor.config, editor.dictionary)
+      : current
+  return {
+    value: current.lines.join('\n'),
+    defaults: {
+      text: inherited.lines.join('\n'),
+      local: current.source === 'product',
+      source:
+        inherited.source === 'language'
+          ? 'config.yml → ' + languageId.value + '.yml'
+          : inherited.source,
+    },
+  }
 })
-const previewLore = computed(() =>
-  entryLore(
+const preview = computed(() => {
+  if (editor.presentation === 'inventory') {
+    return entryTooltip(entry.value, board.value, editor.files, editor.config, editor.dictionary, {
+      advanced: editor.advancedTooltips,
+      version: editor.componentVersion,
+    })
+  }
+  const lines = entryLore(
     entry.value,
     board.value,
     editor.files,
     editor.config,
     editor.presentation,
     editor.dictionary,
-  ),
-)
+  )
+  return lines.length ? { name: '', lines } : undefined
+})
 watch([() => editor.path, () => editor.index, () => editor.loose], () => {
+  palette.value = false
   editingLore.value = false
 })
 const action = computed(() => {
@@ -167,16 +189,11 @@ async function expand(id: EntryGroup, relative: string[] = [], dir?: Direction) 
   }
 }
 
-const palette = ref(false)
-const nameInput = ref<HTMLInputElement>()
+const mini = ref(false)
+const formats = computed(() => nameFormats(entry.value.name))
+const rgb = computed(() => formats.value.color ?? '#ffffff')
 const amount = computed(() => Number(entry.value.amount))
 const numeric = computed(() => Number.isInteger(amount.value) && amount.value > 0)
-watch(
-  () => editor.index,
-  () => {
-    palette.value = false
-  },
-)
 watch(
   () => editor.expanded,
   async (show, previous) => {
@@ -242,18 +259,53 @@ function changeName(value: string) {
   editor.edit(doc => setDisplay(doc, entry.value, 'name', value || undefined), 'name')
 }
 
-function changeLore(value: string) {
-  editor.edit(
-    doc => setDisplay(doc, entry.value, 'lore', value ? value.split('\n') : undefined),
-    'lore',
+function previewDescription(text: string) {
+  const item = entry.value
+  return entryLore(
+    { ...item, config: { ...item.config, 'add-lore': text ? text.split('\n') : [] } },
+    board.value,
+    editor.files,
+    editor.config,
+    editor.presentation,
+    editor.dictionary,
   )
 }
 
-function colorName(index: number) {
-  const text = nameInput.value?.value ?? ''
-  changeName((index < 0 ? '' : '&' + index.toString(16)) + text.replace(/^[&§][0-9a-f]/i, ''))
-  palette.value = false
-  nameInput.value?.focus()
+function saveDescription(text: string, reset = false) {
+  if (reset || text !== loreTemplate.value.value) {
+    const lines = reset || !text ? undefined : text.split('\n')
+    if (!editor.edit(doc => put(doc, [...entry.value.path, 'add-lore'], lines))) {
+      return
+    }
+  }
+  editingLore.value = false
+}
+
+function togglePalette() {
+  palette.value = !palette.value
+  if (palette.value) {
+    mini.value = !/^[&§]/.test(entry.value.name)
+  }
+}
+
+function colorName(hex: string, index?: number) {
+  const code = index === undefined ? hex : index.toString(16)
+  changeName(formats.value.replace('color', mini.value ? '<' + hex + '>' : '&' + code))
+}
+
+function customColor(event: Event) {
+  const input = event.target as HTMLInputElement
+  const hex = input.value.trim().replace(/^#/, '')
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    colorName('#' + hex.toLowerCase())
+  } else {
+    input.value = rgb.value
+  }
+}
+
+function toggleDecoration({ tag, code }: (typeof decorations)[number]) {
+  const token = mini.value ? '<' + tag + '>' : '&' + code
+  changeName(formats.value.replace(tag, formats.value.prefix.has(tag) ? '' : token))
 }
 
 function changePrice(dir: Direction, event: Event) {
@@ -314,6 +366,7 @@ function changeAction(event: Event) {
 function openPrice(dir: Direction, row: PriceRule) {
   const current = prices.value[dir]
   expand('prices', [current.group, row.key])
+  editor.itemFormat = row.type === 'material' || row.type === 'hook'
 }
 
 function editAction(event: Event) {
@@ -504,67 +557,106 @@ function startMove() {
             <button class="btn" @click="openItem">{{ t('编辑条件外观') }}</button>
           </template>
           <template v-else-if="g.id === 'display'">
-            <div class="prop-field color-field">
+            <div class="prop-field" @keydown.esc.prevent="palette = false">
               <label for="display-name">{{ t('显示名称') }}</label>
               <div class="field-with-icon">
                 <input
                   id="display-name"
-                  :value="str(display.name)"
-                  :placeholder="entry.item.name"
-                  ref="nameInput"
+                  :value="entry.namePath ? entry.name : ''"
+                  :placeholder="entry.name"
                   @input="changeName(($event.target as HTMLInputElement).value)"
                 />
                 <button
                   class="icon-btn color-btn"
                   :title="t('文字颜色')"
                   :aria-label="t('文字颜色')"
-                  @click="palette = !palette"
+                  :aria-expanded="palette"
+                  @click="togglePalette"
                 >
                   <span></span>
                 </button>
               </div>
-              <div v-if="palette" class="color-picker" @keydown.esc.prevent="palette = false">
+              <div v-if="palette" class="color-picker">
+                <div class="name-preview"><RichText :text="entry.name" /></div>
                 <button
                   v-for="(hex, n) of legacyColors"
                   :key="hex"
+                  class="swatch"
                   :style="{ background: hex }"
                   :title="'&' + n.toString(16)"
-                  @click="colorName(n)"
+                  :aria-label="t('颜色 &{0}', n.toString(16))"
+                  :aria-pressed="formats.color === hex"
+                  @click="colorName(hex, n)"
                 ></button>
-                <button class="link" @click="colorName(-1)">{{ t('清除颜色') }}</button>
+                <div class="rgb-row">
+                  <input
+                    type="color"
+                    :value="rgb"
+                    :aria-label="t('自定义颜色')"
+                    @change="customColor"
+                  />
+                  <input
+                    :value="rgb"
+                    aria-label="RGB HEX"
+                    spellcheck="false"
+                    maxlength="7"
+                    @change="customColor"
+                    @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
+                  />
+                  <button
+                    class="link"
+                    :disabled="!formats.color"
+                    @click="changeName(formats.replace('color', ''))"
+                  >
+                    {{ t('清除颜色') }}
+                  </button>
+                </div>
+                <div class="format-row">
+                  <button
+                    v-for="d of decorations"
+                    :key="d.tag"
+                    :class="d.tag"
+                    :aria-label="t(d.label)"
+                    :title="t(d.label)"
+                    :aria-pressed="formats.prefix.has(d.tag)"
+                    @click="toggleDecoration(d)"
+                  >
+                    {{ d.symbol }}
+                  </button>
+                  <label class="toggle-label">
+                    MiniMessage
+                    <input v-model="mini" type="checkbox" class="switch" />
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div class="prop-field">
-              <div class="lore-heading">
-                <span>{{ previewLore.length ? t('描述预览') : t('物品描述') }}</span>
-                <button
-                  class="link"
-                  :aria-expanded="editingLore"
-                  @click="editingLore = !editingLore"
-                >
-                  <Icon :name="editingLore ? 'chevron-down' : 'pencil'" :size="14" />
-                  {{ editingLore ? t('收起') : t('编辑原文') }}
+            <div v-if="preview || product" class="prop-field">
+              <div class="row-spread">
+                <span v-if="preview">{{ t('描述预览') }}</span>
+                <button v-if="product" class="link edit-description" @click="editingLore = true">
+                  <Icon name="pencil" :size="14" />
+                  {{ t('编辑展示描述') }}
                 </button>
               </div>
-              <textarea
-                v-if="editingLore"
-                :aria-label="t('物品描述')"
-                :value="lore"
-                :placeholder="t('每行一条描述，可使用颜色代码')"
-                rows="2"
-                @input="changeLore(($event.target as HTMLTextAreaElement).value)"
-              ></textarea>
               <div
-                v-if="previewLore.length"
+                v-if="preview"
                 class="game-tooltip lore-preview"
                 role="group"
                 :aria-label="t('描述预览')"
               >
-                <div class="game-lore" v-for="(line, index) of previewLore" :key="index">
+                <RichText v-if="preview.name" :text="preview.name" />
+                <div class="game-lore" v-for="(line, index) of preview.lines" :key="index">
                   <RichText :text="line" />
                 </div>
               </div>
+              <label
+                v-if="preview && editor.presentation === 'inventory'"
+                class="toggle-label tooltip-toggle"
+              >
+                <input v-model="editor.advancedTooltips" type="checkbox" class="switch" />
+                {{ t('高级提示框') }}
+              </label>
             </div>
             <label v-if="!product" class="prop-field">
               {{ t('展示数量') }}
@@ -696,4 +788,18 @@ function startMove() {
       </template>
     </div>
   </aside>
+  <ExpressionDialog
+    v-if="editingLore && product"
+    :title="t('编辑展示描述')"
+    :value="loreTemplate.value"
+    :defaults="loreTemplate.defaults"
+    @save="saveDescription"
+    @close="editingLore = false"
+  >
+    <template #preview="{ value }">
+      <div v-for="(line, i) in previewDescription(value)" :key="i" class="game-lore">
+        <RichText :text="line" />
+      </div>
+    </template>
+  </ExpressionDialog>
 </template>
