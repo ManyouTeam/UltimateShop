@@ -1,45 +1,42 @@
 error:
   stock-unavailable: '&#98FB98[UltimateShop] &cGlobal stock is unavailable. Please try again.'
-  product-not-found: "&#98FB98[UltimateShop] &cCan not found product {product}!"
-  shop-not-found: "&#98FB98[UltimateShop] &cCan not found shop {shop}!"
-  player-not-found: "&#98FB98[UltimateShop] &cWe can't find player {player}!"
-  item-not-found: "&#98FB98[UltimateShop] &cWe can't find sell tick {item}!"
-  save-item-not-found: "&#98FB98[UltimateShop] &cWe can't find this save item called {item}!"
-  args: "&#98FB98[UltimateShop] &cWrong command usage, if you need help, use /shop help!"
-  in-game: "&#98FB98[UltimateShop] &cYou have to use this command in game!"
-  miss-permission: "&#98FB98[UltimateShop] &cYou don't have permission to use this command!"
-  menu-not-found: "&#98FB98[UltimateShop] &cWe can't find menu: {menu}!"
-  buy-more-menu-direct-open: "&#98FB98[UltimateShop] &cThis menu is buy more menu and can not open directly!"
-  shop-menu-not-found: "&#98FB98[UltimateShop] &cWe can't find shop {shop}'s menu: {menu}!"
-  shop-does-not-have-menu: "&#98FB98[UltimateShop] &cShop {shop} does not have valid menu!"
-  random-placeholder-not-found: "&#98FB98[UltimateShop] &cWe can't find random placeholder: {placeholder}!"
-  custom-placeholder-not-found: "&#98FB98[UltimateShop] &cWe can't find custom placeholder: {placeholder}!"
-  custom-placeholder-invalid-number: "&#98FB98[UltimateShop] &cCustom placeholder value must be a number: {value}!"
-  custom-placeholder-player-arg-required: "&#98FB98[UltimateShop] &cCustom placeholder {placeholder} is per player data, you need specific a player!"
-  random-placeholder-player-arg-required: "&#98FB98[UltimateShop] &cRandom placeholder {placeholder} is per player data, you need specific a player!"
-  result-empty: "&#98FB98[UltimateShop] &cThis item seems does not exist in shop!"
-  favourite-empty: "&#98FB98[UltimateShop] &cThis favourite menu does not contain any products yet!"
-  favourite-not-allowed: "&#98FB98[UltimateShop] &cProduct {item} can not be added into favourites."
+  product-not-found: "&#98FB98[UltimateShop] &cProduct not found: {product}."
+  shop-not-found: "&#98FB98[UltimateShop] &cShop not found: {shop}."
+  player-not-found: "&#98FB98[UltimateShop] &cPlayer not found: {player}."
+  item-not-found: "&#98FB98[UltimateShop] &cItem not found: {item}."
+  save-item-not-found: "&#98FB98[UltimateShop] &cSaved item not found: {item}."
+  args: "&#98FB98[UltimateShop] &cInvalid command. Use /shop help for usage instructions."
+  in-game: "&#98FB98[UltimateShop] &cThis command is only available in game."
+  miss-permission: "&#98FB98[UltimateShop] &cYou do not have permission to use this command."
+  menu-not-found: "&#98FB98[UltimateShop] &cMenu not found: {menu}."
+  buy-more-menu-direct-open: "&#98FB98[UltimateShop] &cThe quantity menu cannot be opened directly."
+  shop-menu-not-found: "&#98FB98[UltimateShop] &cMenu {menu} was not found for shop {shop}."
+  shop-does-not-have-menu: "&#98FB98[UltimateShop] &cShop {shop} has no valid menu."
+  random-placeholder-not-found: "&#98FB98[UltimateShop] &cRandom placeholder not found: {placeholder}."
+  custom-placeholder-not-found: "&#98FB98[UltimateShop] &cCustom placeholder not found: {placeholder}."
+  custom-placeholder-invalid-number: "&#98FB98[UltimateShop] &cThe custom placeholder requires a number. Received: {value}."
+  custom-placeholder-player-arg-required: "&#98FB98[UltimateShop] &cCustom placeholder {placeholder} stores a separate value for each player. Specify a player."
+  random-placeholder-player-arg-required: "&#98FB98[UltimateShop] &cRandom placeholder {placeholder} stores a separate value for each player. Specify a player."
+  result-empty: "&#98FB98[UltimateShop] &cThis item is not available in the shop."
+  favourite-empty: "&#98FB98[UltimateShop] &cNo products have been added to this favourites menu."
+  favourite-not-allowed: "&#98FB98[UltimateShop] &cProduct {item} cannot be added to favourites."
   favourite-limit-reached: "&#98FB98[UltimateShop] &cFavourite menu {menu} is full. Limit: {limit}."
 
 plugin:
   search: |
-    &#98FB98&lUltimateShop &7Search Result
-    &fTarget Item: {item-name} in shop {shop} &7(/shop menu {shop})
+    &#98FB98&lUltimateShop &7Search Results
+    &fItem: {item-name} in {shop} &7(/shop menu {shop})
     &fBuy Price: {buy-price}
     &fSell Price: {sell-price}
-  search-gui-name-input: "&fType the item name you want to search in chat. Type {value} to remove the name filter."
+  search-gui-name-input: "&fEnter an item name in chat to search. Enter {value} to clear the name filter."
   search-gui-name-empty: "None"
   item-sell-no-price: "&cNothing sellable"
   item-sell-nothing: "&#98FB98[UltimateShop] &cThere are no sellable items in this menu."
-  reloading: "&#98FB98[UltimateShop] &fTrying reload the plugin, server may have TPS
-    drop or even crash if you have much shop products and online players because we are trying save
-    their data in server main thread. We recommend you restart the server instead of reload plugin
-    to keep the data save."
-  reloaded: "&#98FB98[UltimateShop] &fPlugin reloaded!"
-  reload-close-gui: "&#98FB98[UltimateShop] &fYour GUI has been closed because the server admin is trying reload the plugin!"
-  saved: "&#98FB98[UltimateShop] &fItem Saved!"
-  generated: "&#98FB98[UltimateShop] &fGenerated hold item's item format at plugin config folder, please copy them into your menu or shop configs!"
+  reloading: "&#98FB98[UltimateShop] &fReloading the plugin and saving player data on the main thread. On busy servers or with large shops this can cause lag or a crash. Restart the server instead when possible."
+  reloaded: "&#98FB98[UltimateShop] &fPlugin reloaded."
+  reload-close-gui: "&#98FB98[UltimateShop] &fThe menu closed because the plugin is reloading."
+  saved: "&#98FB98[UltimateShop] &fItem saved."
+  generated: "&#98FB98[UltimateShop] &fItemFormat for the held item was saved in the plugin folder. Copy it into a menu or shop configuration."
 
 placeholderapi:
   unknown-shop: "Unknown Shop"
@@ -49,85 +46,86 @@ command-tab:
   unknown-shop: "[Unknown Shop]"
   unknown-random-placeholder: "[Unknown Random Placeholder]"
   unknown-custom-placeholder: "[Unknown Custom Placeholder]"
-  type-item-id: "[Type Item ID you want]"
+  type-item-id: "[Item ID]"
 
 # All messages also support multi lines, just do it like this!
 help:
   main: |
     &#98FB98&lUltimateShop &7Made by @PQguanfang
-    &f/shop help &7- View help.
-    &f/shop menu <menuName> &7- Open specified common menu.
-    &f/shop menu <shopName> &7- Open specified shop menu.
-    &f/shop searchgui &7- Open item search GUI.
-    &f/shop sellhand &7- Sell the entire stack in your main hand only.
-    &f/shop sellall &7- Open sell all menu.
+    &f/shop help &7- Show command help.
+    &f/shop menu <menuName> &7- Open a menu.
+    &f/shop menu <shopName> &7- Open a shop.
+    &f/shop searchgui &7- Open the product search menu.
+    &f/shop sellhand &7- Sell the stack in your main hand.
+    &f/shop sellall &7- Open the Sell All menu.
   main-admin: |
     &#98FB98&lUltimateShop &7Made by @PQguanfang
-    &f/shop help &7- View help.
-    &f/shop menu <menuName> &7- Open specified common menu.
-    &f/shop menu <shopName> &7- Open specified shop menu.
-    &f/shop searchgui &7- Open item search GUI.
-    &f/shop sellhand &7- Sell the entire stack in your main hand only.
-    &f/shop quickbuy <shopName> <itemName> &7- Quick purchase specified item without open menu.
-    &f/shop quicksell <shopName> <itemName> &7- Quick sell specified item without open menu.
+    &f/shop help &7- Show command help.
+    &f/shop menu <menuName> &7- Open a menu.
+    &f/shop menu <shopName> &7- Open a shop.
+    &f/shop searchgui &7- Open the product search menu.
+    &f/shop sellhand &7- Sell the stack in your main hand.
+    &f/shop quickbuy <shopName> <itemName> &7- Buy a product without opening the shop.
+    &f/shop quicksell <shopName> <itemName> &7- Sell a product without opening the shop.
     &f/shop reload &7- Reload the plugin.
-    &f/shop sellall &7 - Open sell all menu.
-    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- Set buy times.
-    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- Set sell times.
-    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Add buy times.
-    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Add sell times.
-    &f/shop resetrandomplaceholder <placeholderID> &7- Reset random placeholder value. &c(Premium)
-    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set random placeholder value. &c(Premium)
-    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- Set custom placeholder value. &c(Premium)
-    &f/shop getplaceholdervalue <text> &7- Parse input text. &c(Premium)
-    &f/shop saveitem <itemID> &7- Save hold item.
-    &f/shop generateitemformat &7- Parse hold item into ItemFormat.
-    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give sell stick item. &c(Premium)
+    &f/shop sellall &7- Open the Sell All menu.
+    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- Set the purchase count.
+    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- Set the sale count.
+    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Increase the purchase count.
+    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Increase the sale count.
+    &f/shop resetrandomplaceholder <placeholderID> &7- Reset a random placeholder. &c(Premium)
+    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set the value of a random placeholder. &c(Premium)
+    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- Set the value of a custom placeholder. &c(Premium)
+    &f/shop getplaceholdervalue <text> &7- Resolve placeholders in the text. &c(Premium)
+    &f/shop saveitem <itemID> &7- Save the item in your main hand.
+    &f/shop generateitemformat &7- Generate ItemFormat for the item in your main hand.
+    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give a player a sell stick. &c(Premium)
   main-console: |
     &#98FB98&lUltimateShop &7Made by @PQguanfang
-    &f/shop help &7- View help.
-    &f/shop menu <menuName> <playerName> &7- Force open specified common menu.
-    &f/shop menu <shopName> <playerName> &7- Force open specified shop menu.
+    &f/shop help &7- Show command help.
+    &f/shop menu <menuName> <playerName> &7- Open a menu for a player.
+    &f/shop menu <shopName> <playerName> &7- Open a shop for a player.
     &f/shop reload &7- Reload the plugin.
-    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- Set buy times.
-    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- Set sell times.
-    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Add buy times.
-    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Add sell times.
-    &f/shop resetrandomplaceholder <placeholderID> &7- Reset random placeholder value. &c(Premium)
-    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set random placeholder value. &c(Premium)
-    &f/shop getplaceholdervalue <text> &7- Parse input text. &c(Premium)
-    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give sell stick item. &c(Premium)
+    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- Set the purchase count.
+    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- Set the sale count.
+    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Increase the purchase count.
+    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Increase the sale count.
+    &f/shop resetrandomplaceholder <placeholderID> &7- Reset a random placeholder. &c(Premium)
+    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set the value of a random placeholder. &c(Premium)
+    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- Set the value of a custom placeholder. &c(Premium)
+    &f/shop getplaceholdervalue <text> &7- Resolve placeholders in the text. &c(Premium)
+    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give a player a sell stick. &c(Premium)
 
-inventory-full: "&#98FB98[UltimateShop] &fYou can not finish this transaction because your inventory will full after that!"
-start-sell-all: "&#98FB98[UltimateShop] &fAll your {amount}x sellable items have been sold, you earned {reward} for this!"
-start-sell-stick: "&#98FB98[UltimateShop] &fAll your sellable items in this container have been sold, you earned {reward} with multiplier {multiplier} for this!"
-give-sell-stick: "&#98FB98[UltimateShop] &fGave {player} sell stick {item} x{amount}!"
-give-save-item: "&#98FB98[UltimateShop] &fGive {player} save item {item} x{amount}!"
-add-times: "&#98FB98[UltimateShop] &fAdd {times} to {player}'s {item} use times!"
-set-times: "&#98FB98[UltimateShop] &fSet {player}'s {item} use times to {times}!"
-add-times-shop: "&#98FB98[UltimateShop] &fAdd {times} to {player}'s all {shop}'s product use times!"
-set-times-shop: "&#98FB98[UltimateShop] &fSet {player}'s all {shop}'s product use times to {times}!"
-success-buy: "&#98FB98[UltimateShop] &fSuccessfully purchased {item}&fx{amount}, cost {price}&f!"
-success-sell: "&#98FB98[UltimateShop] &fSuccessfully sold {item}&fx{amount}, gain {price} &fwith multiplier &cx{multiplier}!"
-menu-condition-not-meet: "&#98FB98[UltimateShop] &cYou didn't meet the condition that open this menu!"
-buy-condition-not-meet: "&#98FB98[UltimateShop] &cYou didn't meet the condition that buy this product!"
-sell-condition-not-meet: "&#98FB98[UltimateShop] &cYou didn't meet the condition that sell this product!"
-limit-reached-buy-player: "&#98FB98[UltimateShop] &cYou can no longer purchase item {item}, you purchase this item {times} times, and its stock is {limit} for you, next refresh time: {refresh}."
-limit-reached-sell-player: "&#98FB98[UltimateShop] &cYou can no longer sell item {item}, you purchase this item {times} times, and its stock is {limit} for you, next refresh time: {refresh}."
-limit-reached-buy-server: "&#98FB98[UltimateShop] &cYou can no longer purchase item {item}, all players buy this item {times} times, and its stock is {limit}, next refresh time: {refresh}."
-limit-reached-sell-server: "&#98FB98[UltimateShop] &cYou can no longer sell item {item}, all players sell this item {times} times, and its stock is {limit}, next refresh time: {refresh}."
-buy-price-not-enough: "&#98FB98[UltimateShop] &cYou do not have enough money to purchase {item}. Required price: {price}."
-sell-products-not-enough: "&#98FB98[UltimateShop] &cYou do not have enough {item} to sell."
-parsed-value: "&#98FB98[UltimateShop] &fParsed Value: {text}"
-reset-random-placeholder: "&#98FB98[UltimateShop] &fSuccessfully reset random placeholder {placeholder} and it's new value is {value}."
-set-random-placeholder: "&#98FB98[UltimateShop] &fSuccessfully set random placeholder {placeholder}'s new value to: {value}. Please note that the refresh time does not be reset!"
-set-custom-placeholder: "&#98FB98[UltimateShop] &fSuccessfully set custom placeholder {placeholder}'s new value to: {value}."
-gui-updated: "&#98FB98[UltimateShop] &fGUI updated for player {player}!"
-gui-not-opened: "&#98FB98[UltimateShop] &c{player} didn't open any GUI!"
-dupe-removed: "&#98FB98[UltimateShop] &fA illegal item from your inventory has been removed!"
+inventory-full: "&#98FB98[UltimateShop] &fNot enough inventory space to complete this trade."
+start-sell-all: "&#98FB98[UltimateShop] &fSold {amount} items for {reward}."
+start-sell-stick: "&#98FB98[UltimateShop] &fSold all eligible items in the container for {reward} (multiplier: {multiplier})."
+give-sell-stick: "&#98FB98[UltimateShop] &fGave {player} {amount} × {item} sell stick(s)."
+give-save-item: "&#98FB98[UltimateShop] &fGave {player} {amount} × {item}."
+add-times: "&#98FB98[UltimateShop] &fIncreased the trade count for {player} and product {item} by {times}."
+set-times: "&#98FB98[UltimateShop] &fSet the trade count for {player} and product {item} to {times}."
+add-times-shop: "&#98FB98[UltimateShop] &fIncreased the trade count for each product in {shop} by {times} for {player}."
+set-times-shop: "&#98FB98[UltimateShop] &fSet the trade count for each product in {shop} to {times} for {player}."
+success-buy: "&#98FB98[UltimateShop] &fBought {item}&f ×{amount} for {price}&f."
+success-sell: "&#98FB98[UltimateShop] &fSold {item}&f ×{amount} for {price}&f (multiplier: &c{multiplier}&f)."
+menu-condition-not-meet: "&#98FB98[UltimateShop] &cYou do not meet the requirements to open this menu."
+buy-condition-not-meet: "&#98FB98[UltimateShop] &cYou do not meet the requirements to buy this product."
+sell-condition-not-meet: "&#98FB98[UltimateShop] &cYou do not meet the requirements to sell this product."
+limit-reached-buy-player: "&#98FB98[UltimateShop] &cPersonal purchase limit reached for {item}&c ({times}/{limit}). Resets: {refresh}."
+limit-reached-sell-player: "&#98FB98[UltimateShop] &cPersonal sale limit reached for {item}&c ({times}/{limit}). Resets: {refresh}."
+limit-reached-buy-server: "&#98FB98[UltimateShop] &cServer purchase limit reached for {item}&c ({times}/{limit}). Resets: {refresh}."
+limit-reached-sell-server: "&#98FB98[UltimateShop] &cServer sale limit reached for {item}&c ({times}/{limit}). Resets: {refresh}."
+buy-price-not-enough: "&#98FB98[UltimateShop] &cYou cannot afford {item}&c. Required: {price}."
+sell-products-not-enough: "&#98FB98[UltimateShop] &cNot enough {item}&c to sell."
+parsed-value: "&#98FB98[UltimateShop] &fResult: {text}"
+reset-random-placeholder: "&#98FB98[UltimateShop] &fReset random placeholder {placeholder} to {value}."
+set-random-placeholder: "&#98FB98[UltimateShop] &fSet random placeholder {placeholder} to {value}. The next refresh time is unchanged."
+set-custom-placeholder: "&#98FB98[UltimateShop] &fSet custom placeholder {placeholder} to {value}."
+gui-updated: "&#98FB98[UltimateShop] &fUpdated the menu for {player}."
+gui-not-opened: "&#98FB98[UltimateShop] &c{player} has no menu open."
+dupe-removed: "&#98FB98[UltimateShop] &fAn invalid item was removed from your inventory."
 
-favourite-added: "&#98FB98[UltimateShop] &fAdded {item} into favourite menu {menu}."
-favourite-removed: "&#98FB98[UltimateShop] &fRemoved {item} from favourite menu {menu}."
+favourite-added: "&#98FB98[UltimateShop] &fAdded {item} to favourites in {menu}."
+favourite-removed: "&#98FB98[UltimateShop] &fRemoved {item} from favourites in {menu}."
 
 override-lang:
   price-coins: '&6{amount} Coins'
@@ -386,21 +384,21 @@ override-lang:
       replace-new-line-symbol: ', '
       unknown: "Unknown"
       unknown-price-type: "Unknown Price Type"
-      empty: "Price is empty!"
+      empty: "No price set"
     click:
-      buy: '&#FFFACDLeft-click to buy!'
-      sell: '&#FFFACDRight-click to sell!'
-      buy-with-no-sell: '&#FFFACDClick to buy!'
-      sell-with-no-buy: '&#FFFACDClick to sell!'
-      buy-max-limit-player: '&#ff3300You can not buy more!'
-      buy-max-limit-server: '&#ff3300SOLD OUT!'
-      sell-max-limit-player: '&#ff3300Can not sell more!'
-      sell-max-limit-server: '&#ff3300THIS ITEM CAN NOT BE SOLD!'
-      buy-price-not-enough: '&#ff3300Do not have enough money to buy!'
-      sell-price-not-enough: '&#ff3300Do not have enough item to sell!'
-      error: '&#ff3300Error!'
-      buy-condition-not-meet: '&#ff3300Not meet the buy condition!'
-      sell-condition-not-meet: '&#ff3300Not meet the sell condition!'
+      buy: '&#FFFACDLeft-click to buy'
+      sell: '&#FFFACDRight-click to sell'
+      buy-with-no-sell: '&#FFFACDClick to buy'
+      sell-with-no-buy: '&#FFFACDClick to sell'
+      buy-max-limit-player: '&#ff3300Personal purchase limit reached'
+      buy-max-limit-server: '&#ff3300Sold out'
+      sell-max-limit-player: '&#ff3300Personal sale limit reached'
+      sell-max-limit-server: '&#ff3300Server sale limit reached'
+      buy-price-not-enough: '&#ff3300Insufficient funds'
+      sell-price-not-enough: '&#ff3300Not enough items to sell'
+      error: '&#ff3300Trade failed'
+      buy-condition-not-meet: '&#ff3300Purchase requirements not met'
+      sell-condition-not-meet: '&#ff3300Sale requirements not met'
     sell-stick:
       infinite: "&cInfinite"
   display-item:
@@ -410,41 +408,41 @@ override-lang:
       - '@b(@z[rich])&eSell: {sell-price}'
       - '@b@z[rich]&eSell: {sell-price} &8(Tax:&c -10%&8)'
       - '@b@z[vip]&6VIP Bonus:&a +10%'
-      - '@r[vault-sell]&75h sell quota used: &e{custom_sell_5h}/2000'
-      - '@r[vault-sell]&7Daily sell quota used: &e{custom_sell_daily}/10000'
-      - '@r[vault-sell]&7Weekly sell quota used: &e{custom_sell_weekly}/50000'
-      - '@c&#FF7777Player Buy Stock: {buy-times-player}/{buy-limit-player}'
-      - '@d&#FF7777Server Buy Stock: {buy-times-server}/{buy-limit-server}'
-      - '@e&#FF7777Player Sell Limit: {sell-times-player}/{sell-limit-player}'
-      - '@f&#FF7777Server Sell Limit: {sell-times-server}/{sell-limit-server}'
+      - '@r[vault-sell]&75-hour sales quota used: &e{custom_sell_5h}/2000'
+      - '@r[vault-sell]&7Daily sales quota used: &e{custom_sell_daily}/10000'
+      - '@r[vault-sell]&7Weekly sales quota used: &e{custom_sell_weekly}/50000'
+      - '@c&#FF7777Personal purchases: {buy-times-player}/{buy-limit-player}'
+      - '@d&#FF7777Server purchases: {buy-times-server}/{buy-limit-server}'
+      - '@e&#FF7777Personal sales: {sell-times-player}/{sell-limit-player}'
+      - '@f&#FF7777Server sales: {sell-times-server}/{sell-limit-server}'
       - '@g '
-      - '@g&#ff3300cCan not buy more!'
-      - '@g&8Refresh Time: {buy-refresh-player}'
+      - '@g&#ff3300Personal purchase limit reached'
+      - '@g&8Resets: {buy-refresh-player}'
       - '@i '
-      - '@i&#ff3300Sold Out!'
-      - '@i&8Refresh Time: {buy-refresh-server}'
+      - '@i&#ff3300Sold out'
+      - '@i&8Resets: {buy-refresh-server}'
       - '@h '
-      - '@h&#ff3300Can not sell more!'
-      - '@h&8Refresh Time: {sell-refresh-player}'
+      - '@h&#ff3300Personal sale limit reached'
+      - '@h&8Resets: {sell-refresh-player}'
       - '@j'
-      - '@j&#ff3300Can not sell more for server!'
-      - '@j&8Refresh Time: {sell-refresh-server}'
+      - '@j&#ff3300Server sale limit reached'
+      - '@j&8Resets: {sell-refresh-server}'
       - '@t[inventory]@n@y '
       - '@t[inventory]@a@u@y{buy-click}'
       - '@t[inventory]@b@v@y{sell-click}'
-      - '@t[inventory]@k@q@y&#FFFACDRight-Shift click to pick amount!'
-      - '@t[inventory]@l(@o)@y(@w)&#FFFACDSwap hand (F Key) to add favourite!'
-      - '@t[inventory]@m@v@y(@w)&#FFFACDDrop (Q key) to sell all!'
-      - '(@n)&c&l:( Can not do this'
-      - '(@a)@u@p&cThis item can not be purchased'
-      - '(@b)@v@p&cThis item can not be sold'
+      - '@t[inventory]@k@q@y&#FFFACDShift + right-click to select a quantity'
+      - '@t[inventory]@l(@o)@y(@w)&#FFFACDPress F to add to favourites'
+      - '@t[inventory]@m@v@y(@w)&#FFFACDPress Q to sell all'
+      - '(@n)&c&lThis action is not available'
+      - '(@a)@u@p&cThis item cannot be purchased'
+      - '(@b)@v@p&cThis item cannot be sold'
 
 editor:
   scope:
     shop: 'Shop'
     menu: 'Menu'
     shop_menu_template: 'Shop Menu Template'
-    buy_more_menu: 'Buy More Menu'
+    buy_more_menu: 'Quantity Menu'
     favourite_menu: 'Favourite Menu'
     search_menu: 'Search Menu'
     item_sell_menu: 'Item Sell Menu'
@@ -455,7 +453,7 @@ editor:
     random_placeholder: 'Random Placeholders'
     conditional_placeholder: 'Conditional Placeholders'
     custom_placeholder: 'Custom Placeholders'
-    shared_use_times: 'Shared Use Times'
+    shared_use_times: 'Shared Trade Counts'
     sell_stick: 'Sell Sticks'
     sell_chest: 'Sell Chests'
   common:
@@ -480,18 +478,18 @@ editor:
       desc: '&7Go to the next page'
   action:
     exact-number: '&aPress Q to enter an exact value'
-    increase-row: '&aLeft click to add a row'
-    decrease-row: '&cRight click to remove a row'
-    open: '&aLeft click to open'
-    edit: '&aLeft click to edit'
-    delete: '&cRight click to delete'
-    toggle: '&aLeft click to toggle'
-    cycle: '&aLeft click to cycle'
+    increase-row: '&aLeft-click to add a row'
+    decrease-row: '&cRight-click to remove a row'
+    open: '&aLeft-click to open'
+    edit: '&aLeft-click to edit'
+    delete: '&cRight-click to delete'
+    toggle: '&aLeft-click to toggle'
+    cycle: '&aLeft-click to cycle'
     cycle-back: '&aShift-left to cycle backwards'
-    cycle-action: '&aLeft click to cycle action type'
-    cycle-condition: '&aLeft click to cycle condition type'
-    increase-ten: '&aLeft click to add 10'
-    decrease-ten: '&cRight click to subtract 10'
+    cycle-action: '&aLeft-click to cycle action type'
+    cycle-condition: '&aLeft-click to cycle condition type'
+    increase-ten: '&aLeft-click to add 10'
+    decrease-ten: '&cRight-click to subtract 10'
     increase-one: '&aShift-left to add 1'
     decrease-one: '&cShift-right to subtract 1'
     middle-clear: '&eMiddle click to clear'
@@ -535,25 +533,25 @@ editor:
     title: 'UltimateShop Editor'
     shops:
       name: '&eEdit Shops'
-      desc: '&7Open shop yml files under &f/shops'
+      desc: '&7Open shop YAML files under &f/shops'
     menus:
       name: '&eEdit Menus'
-      desc: '&7Open menu yml files under &f/menus/common_menus'
+      desc: '&7Open menu YAML files under &f/menus/common_menus'
     shop-menu-templates:
       name: '&eEdit Shop Menu Templates'
-      desc: '&7Open menu yml files under &f/menus/shop_menu_templates'
+      desc: '&7Open menu YAML files under &f/menus/shop_menu_templates'
     buy-more-menus:
       name: '&eEdit Buy More Menus'
-      desc: '&7Open menu yml files under &f/menus/buy_more_menus'
+      desc: '&7Open menu YAML files under &f/menus/buy_more_menus'
     favourite-menus:
       name: '&eEdit Favourite Menus'
-      desc: '&7Open menu yml files under &f/menus/favourite_menus'
+      desc: '&7Open menu YAML files under &f/menus/favourite_menus'
     search-menus:
       name: '&eEdit Search Menus'
-      desc: '&7Open menu yml files under &f/menus/search_menus'
+      desc: '&7Open menu YAML files under &f/menus/search_menus'
     item-sell-menus:
       name: '&eEdit Item Sell Menus'
-      desc: '&7Open menu yml files under &f/menus/item_sell_menus'
+      desc: '&7Open menu YAML files under &f/menus/item_sell_menus'
     close:
       name: '&cClose'
       desc: '&7Close the editor'
@@ -573,13 +571,13 @@ editor:
       desc: '&f{value}'
     reload:
       line-1: '&7Changes are already written to disk.'
-      line-2: '&7Use this to rebuild live shop/menu objects.'
+      line-2: '&7Refresh the shops and menus on the server.'
     add-child:
       name: '&eAdd Child'
       numbered: '&7Add a new numbered entry'
       named: '&7Create a new named section entry'
       generic: '&7Add a new child node under this section'
-      value-mode: '&7After the key, input the value directly. Use &fsection &7or &f{} &7to create a section.'
+      value-mode: '&7Enter a key, then its value. Use &fsection &7or &f{} &7to create a section.'
       thing-item: '&aLeft click: add item template'
       thing-economy: '&eRight click: add economy template'
   preset:
@@ -600,7 +598,7 @@ editor:
     slot:
       name: '&eItemFormat Slot'
       line-1: '&7Put the target item into slot 13.'
-      line-2: '&7Then click save to DebuildItem into yaml.'
+      line-2: '&7Select Save to write the item properties as YAML.'
     apply:
       name: '&aApply Item'
       desc: '&7Serialize slot 13 into the current section'
@@ -635,70 +633,70 @@ editor:
     back:
       desc: '&7Return to the parent section'
   thing-item:
-    title: 'Thing ItemFormat: {path}'
+    title: 'Item entry: {path}'
     slot:
       name: '&eInline ItemFormat'
       line-1: '&7Put the item in slot 13.'
-      line-2: '&7This only refreshes item-format fields.'
-      line-3: '&7Common single thing options are preserved.'
+      line-2: '&7Only item properties will change.'
+      line-3: '&7Conditions, actions and other settings are preserved.'
     apply:
       name: '&aApply ItemFormat'
-      desc: '&7Update item data inside this single thing'
+      desc: '&7Update the item properties for this entry'
     apply-conditions:
       name: '&eApply Conditions'
-      desc: '&7Open apply-conditions for this single thing'
+      desc: '&7Edit the conditions for including this entry'
     require-conditions:
       name: '&eRequire Conditions'
-      desc: '&7Open require-conditions for this single thing'
+      desc: '&7Edit requirements for completing a trade'
     give-actions:
       name: '&eGive Actions'
-      desc: '&7Open give-actions for this single thing'
+      desc: '&7Edit actions triggered when the item is given'
     take-actions:
       name: '&eTake Actions'
-      desc: '&7Open take-actions for this single thing'
+      desc: '&7Edit actions triggered when the item is taken'
     preset:
       name: '&ePreset Editor'
-      desc: '&7Return to the single thing preset editor'
+      desc: '&7Return to the preset editor for this entry'
     raw:
       name: '&eRaw Section'
-      desc: '&7Open all keys inside this single thing'
+      desc: '&7Edit all fields in this entry'
     clear:
       name: '&cClear Item Fields'
       desc: '&7Remove material / hook-item / item-format fields only'
     back:
       desc: '&7Return to the preset editor'
   thing-economy:
-    title: 'Thing EconomyFormat: {path}'
+    title: 'Currency entry: {path}'
     provider:
       name: '&eProvider'
-      desc: '&7Switch this single thing to a vanilla or hooked economy format.'
+      desc: '&7Select vanilla experience or a currency provided by a plugin.'
     currency:
       name: '&eCurrency Type'
-      desc: '&7Currency id used by the selected economy provider.'
+      desc: '&7Currency ID used by the selected provider.'
     placeholder:
       name: '&ePlaceholder'
-      desc: '&7Display text used for this single thing price or product.'
+      desc: '&7Text shown for this currency in prices or products.'
     apply-conditions:
       name: '&eApply Conditions'
-      desc: '&7Open apply-conditions for this single thing'
+      desc: '&7Edit the conditions for including this entry'
     require-conditions:
       name: '&eRequire Conditions'
-      desc: '&7Open require-conditions for this single thing'
+      desc: '&7Edit requirements for completing a trade'
     give-actions:
       name: '&eGive Actions'
-      desc: '&7Open give-actions for this single thing'
+      desc: '&7Edit actions triggered when currency is credited'
     take-actions:
       name: '&eTake Actions'
-      desc: '&7Open take-actions for this single thing'
+      desc: '&7Edit actions triggered when currency is deducted'
     preset:
       name: '&ePreset Editor'
-      desc: '&7Return to the single thing preset editor'
+      desc: '&7Return to the preset editor for this entry'
     raw:
       name: '&eRaw Section'
-      desc: '&7Open all keys inside this single thing'
+      desc: '&7Edit all fields in this entry'
     apply:
       name: '&aApply EconomyFormat'
-      desc: '&7Convert this single thing to economy format and keep common control fields'
+      desc: '&7Convert to currency and keep conditions, actions and other settings'
     clear:
       name: '&cClear Economy Fields'
       desc: '&7Remove economy-plugin / economy-type fields only'
@@ -708,26 +706,26 @@ editor:
     description: '&#98FB98[UltimateShop] &f{value}'
     cancel-keyword: 'cancel'
     cancel-tip: '&#98FB98[UltimateShop] &7Type &f{value} &7to abort this edit.'
-    new-entry-id: 'Input the new entry id'
-    new-condition-id: 'Input the new condition group id'
-    string: 'Input the new string for &f{path}'
-    integer: 'Input the new integer for &f{path}'
-    double: 'Input the new number for &f{path}'
-    string-list: 'Input the new list for &f{path} &7(use &f;; &7as separator)'
-    string-list-entry: 'Input the new list entry for &f{path}'
-    string-list-entry-edit: 'Input the new value for list entry &f#{index}'
-    integer-list: 'Input the new integer list for &f{path} &7(use &f;; &7as separator)'
-    integer-list-entry: 'Input the new integer list entry for &f{path}'
-    integer-list-entry-edit: 'Input the new integer for list entry &f#{index}'
-    new-child: 'Input the key name for the new child'
-    new-child-value: 'Input the value for &f{path}&7. Use &fsection &7or &f{} &7to create a section. Use &f;; &7for lists.'
+    new-entry-id: 'Enter the new entry ID'
+    new-condition-id: 'Enter the new condition group ID'
+    string: 'Enter the new string for &f{path}'
+    integer: 'Enter the new integer for &f{path}'
+    double: 'Enter the new number for &f{path}'
+    string-list: 'Enter the new list for &f{path} &7(use &f;; &7as separator)'
+    string-list-entry: 'Enter the new list entry for &f{path}'
+    string-list-entry-edit: 'Enter the new value for list entry &f#{index}'
+    integer-list: 'Enter the new integer list for &f{path} &7(use &f;; &7as separator)'
+    integer-list-entry: 'Enter the new integer list entry for &f{path}'
+    integer-list-entry-edit: 'Enter the new integer for list entry &f#{index}'
+    new-child: 'Enter the key name for the new child'
+    new-child-value: 'Enter the value for &f{path}&7. Use &fsection &7or &f{} &7to create a section. Use &f;; &7for lists.'
   message:
     invalid-field: '&c{path} requires {requirement}.'
     invalid-choice: '&cChoose one of: &f{values}'
     target-not-found: '&#98FB98[UltimateShop] &cTarget file not found.'
-    saved: '&#98FB98[UltimateShop] &aSaved &f{value}&a, don''t forget to reload the plugin after completing the editing to make your modifications take effect!'
+    saved: '&#98FB98[UltimateShop] &aSaved &f{value}&a. Reload the plugin after editing to apply your changes.'
     save-failed: '&#98FB98[UltimateShop] &cFailed to save file: {value}'
-    empty-id: '&#98FB98[UltimateShop] &cEntry id cannot be empty.'
+    empty-id: '&#98FB98[UltimateShop] &cThe entry ID cannot be empty.'
     disabled: '&#98FB98[UltimateShop] &cSet &feditor.enabled &cto true in &fconfig.yml &cand reload the plugin to enable the editor.'
     backup-required: '&#98FB98[UltimateShop] &7Back up the plugin configuration before every use of the editor.'
     unknown-type: '&#98FB98[UltimateShop] &cUnknown type. Use section/string/int/double/boolean/list/int-list.'
@@ -802,7 +800,7 @@ editor:
     mode:
       name: '&eCurrent Mode'
       value: '&7Mode: &f{value}'
-      desc: '&7This editor changes behavior based on the selected reset mode.'
+      desc: '&7The input format depends on the reset mode.'
     add:
       name: '&eAdd Time'
       desc: '&7Add a new reset time entry'
@@ -813,8 +811,8 @@ editor:
     never:
       name: '&eNo Reset Time Needed'
       desc: '&7This reset mode does not use a time value.'
-    prompt-add: 'Input the new reset time for &f{path}'
-    prompt-edit: 'Input the new reset time for entry &f#{index}'
+    prompt-add: 'Enter the new reset time for &f{path}'
+    prompt-edit: 'Enter the new reset time for entry &f#{index}'
     timer-format: '&7Enter &fHH:mm:ss &7with an optional month or day prefix. Example: &f00:15:00'
     timed-format: '&7Enter &fHH:mm:ss &7with an optional month or day prefix. Example: &f19:00:00'
   presets:
@@ -824,13 +822,13 @@ editor:
         settings:
           menu:
             name: 'Menu File'
-            desc: 'Bind this shop to a menu file id.'
+            desc: 'Menu template ID used by the shop.'
           menu-settings:
             name: 'Inline Menu Settings'
             desc: 'Override part of the menu settings only for this shop.'
             buy-more:
-              name: 'Default Buy More'
-              desc: 'Whether products in this shop open the buy-more menu by default.'
+              name: 'Allow Quantity Selection by Default'
+              desc: 'Allow players to select a quantity before trading in this shop.'
             allow-favourite:
               name: 'Allow Favourite'
               desc: 'Allow products from this shop to be added into favourite menus.'
@@ -890,17 +888,17 @@ editor:
             name: Grid Column
             desc: Zero-based grid column.
           x:
-            name: Placement X
-            desc: Edit placement.x in this UI section.
+            name: Horizontal Position
+            desc: Horizontal offset from the left edge of the assigned area.
           y:
-            name: Placement Y
-            desc: Edit placement.y in this UI section.
+            name: Vertical Position
+            desc: Vertical offset from the top edge of the assigned area.
           width:
-            name: Placement Width
-            desc: Edit placement.width in this UI section.
+            name: Button Width
+            desc: Width of the button in its layout area.
           height:
-            name: Placement Height
-            desc: Edit placement.height in this UI section.
+            name: Button Height
+            desc: Height of the button in its layout area.
         card:
           name: Product Card Style
           desc: Shared card sizes, fonts and button spacing.
@@ -916,9 +914,9 @@ editor:
           desc: Edit primary, extra (auto or a list), and labels; these are not numbered actions.
           primary:
             name: Actions Primary
-            desc: Edit actions.primary in this UI section.
+            desc: Choose the primary actions shown on each product card.
         visible-in:
-          name: Visible Presentations
+          name: Visible Interfaces
           desc: List inventory, form, dialog, ore or arcmenu. Empty hides everywhere.
         show-sprite:
           name: Show Sprite
@@ -928,10 +926,10 @@ editor:
           desc: Graphical card or button appearance.
         font-size:
           name: Font Size
-          desc: Edit font-size in this UI section.
+          desc: Scale of the text in the graphical menu.
         text-align:
           name: Text Align
-          desc: Edit text-align in this UI section.
+          desc: Align text to the left, centre or right.
         mode:
           java:
             name: Java Presentation
@@ -942,11 +940,11 @@ editor:
         layout:
           canvas:
             width:
-              name: Layout Canvas Width
-              desc: Edit layout.canvas.width in this UI section.
+              name: Canvas Width
+              desc: Total width available to the graphical menu.
             height:
-              name: Layout Canvas Height
-              desc: Edit layout.canvas.height in this UI section.
+              name: Canvas Height
+              desc: Total height available to the graphical menu.
           header:
             name: Layout Headers
             desc: Named text entries using title and content placeholders.
@@ -954,73 +952,73 @@ editor:
             name: Layout Areas
             desc: Named grid, stack and free areas. Keep entries inside the canvas.
           pagination:
-            name: Layout Pagination
-            desc: Edit layout.pagination in this UI section.
+            name: Pagination
+            desc: Set the page controls and page number position.
         products:
           name: Product Defaults
           desc: Placement, card style, price formats and product actions.
         theme:
           name: Theme
-          desc: Edit theme in this UI section.
+          desc: Set the colour scheme and appearance of controls.
         text:
           name: Text
-          desc: Edit text in this UI section.
+          desc: Set the default text formatting for this interface.
         renderers:
           inventory:
-            name: Renderers Inventory
-            desc: Edit renderers.inventory in this UI section.
+            name: Inventory
+            desc: Configure the chest menu.
           form:
-            name: Renderers Form
-            desc: Edit renderers.form in this UI section.
+            name: Bedrock Form
+            desc: Configure how the Bedrock form appears.
           dialog:
-            name: Renderers Dialog
-            desc: Edit renderers.dialog in this UI section.
+            name: Java Dialog
+            desc: Configure the layout and controls of the Java dialog.
             layout:
               name: Renderers Dialog Layout
-              desc: Edit renderers.dialog.layout in this UI section.
+              desc: Select an action grid, an item action list or an Ore interface.
             button-width:
               name: Renderers Dialog Button Width
-              desc: Edit renderers.dialog.button-width in this UI section.
+              desc: Width of each action button in a native dialog.
             columns:
               name: Renderers Dialog Columns
-              desc: Edit renderers.dialog.columns in this UI section.
+              desc: Number of action buttons in each row of a native dialog.
           ore:
-            name: Renderers Ore
-            desc: Edit renderers.ore in this UI section.
+            name: Ore Interface
+            desc: Configure how Ore renders this menu.
           arcmenu:
             right-click-action:
               name: ArcMenu Right-click Action
               desc: Default select-amount opens product details. Custom product actions are supported.
             screen-scale:
-              name: Renderers Arcmenu Screen Scale
-              desc: Edit renderers.arcmenu.screen-scale in this UI section.
+              name: ArcMenu Scale
+              desc: Set the size of the menu relative to the screen.
             update-interval:
-              name: Renderers Arcmenu Update Interval
-              desc: Edit renderers.arcmenu.update-interval in this UI section.
+              name: ArcMenu Update Interval
+              desc: Time between menu content updates.
             animation:
               enabled:
-                name: Renderers Arcmenu Animation Enabled
-                desc: Edit renderers.arcmenu.animation.enabled in this UI section.
+                name: Enable ArcMenu Animations
+                desc: Play animations during menu transitions.
               duration:
-                name: Renderers Arcmenu Animation Duration
-                desc: Edit renderers.arcmenu.animation.duration in this UI section.
+                name: ArcMenu Animation Duration
+                desc: Duration of each menu animation.
             more-menu:
               columns:
-                name: Renderers Arcmenu More Menu Columns
-                desc: Edit renderers.arcmenu.more-menu.columns in this UI section.
+                name: More Actions Columns
+                desc: Number of buttons per row in the additional actions menu.
             tooltip:
               enabled:
-                name: Renderers Arcmenu Tooltip Enabled
-                desc: Edit renderers.arcmenu.tooltip.enabled in this UI section.
+                name: Enable Tooltips
+                desc: Show details when the pointer hovers over an entry in ArcMenu.
               width:
-                name: Renderers Arcmenu Tooltip Width
-                desc: Edit renderers.arcmenu.tooltip.width in this UI section.
+                name: Tooltip Width
+                desc: Text wraps at the edges of the tooltip.
               font-size:
-                name: Renderers Arcmenu Tooltip Font Size
-                desc: Edit renderers.arcmenu.tooltip.font-size in this UI section.
+                name: Tooltip Font Size
+                desc: Text scale inside the tooltip.
               padding:
-                name: Renderers Arcmenu Tooltip Padding
-                desc: Edit renderers.arcmenu.tooltip.padding in this UI section.
+                name: Tooltip Padding
+                desc: Space between the text and the edge of the tooltip.
         style:
           name: 'UI style'
           desc: 'Choose the shared UI style for this menu.'
@@ -1101,7 +1099,7 @@ editor:
           desc: 'Rebuild the layout every time the menu opens.'
         bedrock:
           name: 'Bedrock Settings'
-          desc: 'Bedrock specific display and compatibility settings.'
+          desc: 'Bedrock-specific display and compatibility settings.'
           enabled:
             name: 'Enabled'
             desc: 'Whether this menu should use Bedrock-specific support.'
@@ -1213,25 +1211,25 @@ editor:
           desc: 'Logical display name of this product.'
         display-item:
           name: 'Display Item'
-          desc: 'The GUI item players see in the menu.'
+          desc: 'The item shown in the menu. Changing it does not change the items traded.'
         add-lore:
           name: 'Add Lore'
           desc: 'Extra lore lines appended to the display item.'
         price-mode:
           name: 'Price Mode'
-          desc: 'How multiple prices are combined for payment.'
+          desc: 'Determines which costs or rewards apply and how bulk trades are priced.'
         product-mode:
           name: 'Product Mode'
-          desc: 'How multiple products are combined for reward delivery.'
+          desc: 'Determines which product entries are included in each trade.'
         products:
-          name: 'Products'
-          desc: 'Single thing entries the player receives or pays as products.'
+          name: 'Product Contents'
+          desc: 'Items or currencies the player receives when buying and provides when selling.'
         buy-prices:
           name: 'Buy Prices'
-          desc: 'Single thing entries consumed when buying.'
+          desc: 'Costs paid by the player for each purchase.'
         sell-prices:
           name: 'Sell Prices'
-          desc: 'Single thing entries given when selling.'
+          desc: 'Rewards the player receives for each sale.'
         conditions:
           name: 'Shared Conditions'
           desc: 'Legacy shared conditions for both buy and sell.'
@@ -1246,10 +1244,10 @@ editor:
           desc: 'Conditions that decide whether this product is shown.'
         buy-actions:
           name: 'Buy Actions'
-          desc: 'Actions executed after a successful buy.'
+          desc: 'Actions triggered after a successful purchase.'
         sell-actions:
           name: 'Sell Actions'
-          desc: 'Actions executed after a successful sell.'
+          desc: 'Actions triggered after a successful sale.'
         fail-actions:
           name: 'Fail Actions'
           desc: 'Actions executed when a trade fails.'
@@ -1257,11 +1255,11 @@ editor:
           name: 'Click Event'
           desc: 'Custom click rules for this product button.'
         buy-more:
-          name: 'Buy More'
-          desc: 'Whether this product can open the amount selection GUI.'
+          name: 'Allow Quantity Selection'
+          desc: 'Let players choose how many units to trade.'
         buy-more-menu:
-          name: 'Buy More Menu'
-          desc: 'Dedicated buy-more menu for this product.'
+          name: 'Quantity Menu'
+          desc: 'The quantity selection menu for this product.'
           menu:
             name: 'Menu File'
             desc: 'Quantity menu file; ArcMenu select-amount opens product details instead.'
@@ -1270,29 +1268,29 @@ editor:
             desc: 'Maximum selectable quantity, including ArcMenu product details.'
           hide-message:
             name: 'Hide Message'
-            desc: 'Hide this product success message.'
+            desc: 'Hide the default success message for this product.'
           allow-favourite:
             name: 'Allow Favourite'
-            desc: 'Allow this product to be added into favourite menus.'
+            desc: 'Let players add the product to favourites.'
           sell-all:
             name: 'Enable Sell All'
-            desc: 'Allow this product to be handled by sell-all.'
+            desc: 'Include this product in Sell All.'
         as-sub-button:
           name: 'As Sub Button'
-          desc: 'Show this product as a sub button of another product.'
+          desc: 'Use this slot as another entry point for a product.'
         default-buy-amount:
           name: 'Default Buy Amount'
-          desc: 'Direct buy trade count (1-9999), default 1. Unset sub buttons inherit the target product.'
+          desc: 'Units bought in a direct purchase (1–9999, default 1). Sub-buttons inherit the target quantity if unset.'
         dialog:
           show-sprite:
             name: 'Show Sprite'
             desc: 'Show or hide label sprites; unset uses automatic visibility.'
         default-sell-amount:
           name: 'Default Sell Amount'
-          desc: 'Direct sell trade count (1-9999), default 1. Unset sub buttons inherit the target product.'
+          desc: 'Units sold in a direct sale (1–9999, default 1). Sub-buttons inherit the target quantity if unset.'
         bedrock:
           name: 'Bedrock Settings'
-          desc: 'Bedrock specific display settings for this product.'
+          desc: 'Product appearance and interactions in Bedrock forms.'
           click-event:
             name: 'Bedrock Click Action'
             desc: 'Action executed directly when Bedrock players tap a product, e.g. select-amount. LEFT only.'
@@ -1301,58 +1299,58 @@ editor:
             desc: 'Whether this product should be hidden on Bedrock.'
           icon:
             name: 'Icon'
-            desc: 'Bedrock icon value or url for this product.'
+            desc: 'Texture path or image URL for the product in Bedrock.'
         limits:
           name: 'Shared Limits'
-          desc: 'Shared stock and usage limits for buy and sell.'
+          desc: 'Shared stock or trade limits for purchases and sales.'
         limits-conditions:
           name: 'Shared Limit Groups'
           desc: 'Named condition groups used by the shared limit section.'
         buy-limits:
           name: 'Buy Limits'
-          desc: 'Stock or times limits applied to buying.'
+          desc: 'Stock or trade limits applied to purchases.'
         buy-limits-conditions:
           name: 'Buy Limit Groups'
           desc: 'Named condition groups used by the buy limit section.'
         sell-limits:
           name: 'Sell Limits'
-          desc: 'Stock or times limits applied to selling.'
+          desc: 'Stock or trade limits applied to sales.'
         sell-limits-conditions:
           name: 'Sell Limit Groups'
           desc: 'Named condition groups used by the sell limit section.'
         buy-times-reset-mode:
           name: 'Buy Reset Mode'
-          desc: 'How the buy times counter resets.'
+          desc: 'Rule for resetting the purchase count.'
         buy-times-reset-time:
           name: 'Buy Reset Time'
-          desc: 'When the buy times counter resets.'
+          desc: 'Time or interval for resetting the purchase count.'
         buy-times-reset-time-format:
           name: 'Buy Reset Time Format'
           desc: 'Time format used to parse the buy reset time value.'
         buy-times-reset-value:
           name: 'Buy Reset Value'
-          desc: 'Value applied when the buy times counter resets.'
+          desc: 'Purchase count after a reset.'
         buy-times-max-value:
           name: 'Buy Max Value'
-          desc: 'Maximum buy times value allowed before reset.'
+          desc: 'Maximum purchase count before a reset.'
         shared-use-times:
           name: 'Shared Use Times Group'
-          desc: 'Products with the same group id will share buy/sell times and cooldown data.'
+          desc: 'Products with the same group ID share purchase counts, sale counts and cooldowns.'
         sell-times-reset-mode:
           name: 'Sell Reset Mode'
-          desc: 'How the sell times counter resets.'
+          desc: 'Rule for resetting the sale count.'
         sell-times-reset-time:
           name: 'Sell Reset Time'
-          desc: 'When the sell times counter resets.'
+          desc: 'Time or interval for resetting the sale count.'
         sell-times-reset-time-format:
           name: 'Sell Reset Time Format'
           desc: 'Time format used to parse the sell reset time value.'
         sell-times-reset-value:
           name: 'Sell Reset Value'
-          desc: 'Value applied when the sell times counter resets.'
+          desc: 'Sale count after a reset.'
         sell-times-max-value:
           name: 'Sell Max Value'
-          desc: 'Maximum sell times value allowed before reset.'
+          desc: 'Maximum sale count before a reset.'
         allow-favourite:
           name: 'Allow favourites'
           desc: 'Allow players to add this product to favourites.'
@@ -1424,17 +1422,17 @@ editor:
           name: 'Global Limit'
           desc: 'Global shared limit applied to the whole server for this product.'
     single_thing:
-      title: 'Single Thing Preset'
+      title: 'Trade Entry Preset'
       fields:
         display:
-          name: 'Detected Thing Type'
-          desc: 'The plugin detects the single thing type from the fields that currently exist.'
+          name: 'Detected Entry Type'
+          desc: 'Existing fields determine the type of this entry.'
         inline-item:
           name: 'ItemFormat'
-          desc: 'Drag an item here to refresh item-format fields while keeping common control fields.'
+          desc: 'Update the item properties without changing conditions or actions.'
         inline-economy:
           name: 'EconomyFormat'
-          desc: 'Switch this single thing to economy format while keeping amount, actions and condition fields.'
+          desc: 'Switch to currency without changing the amount, actions or conditions.'
         amount:
           name: 'Amount'
           desc: 'Amount value. Supports fixed numbers, formulas or placeholders depending on context.'
@@ -1443,10 +1441,10 @@ editor:
           desc: 'Base material for a vanilla item format.'
         hook-plugin:
           name: 'Hook Item Plugin'
-          desc: 'External item plugin name used by this single thing.'
+          desc: 'Plugin that provides the custom item.'
         hook-item:
           name: 'Hook Item ID'
-          desc: 'External item id from the hooked plugin.'
+          desc: 'Item ID in the external plugin.'
         match-item:
           name: 'Match Item'
           desc: 'Use match rules instead of an exact item stack.'
@@ -1458,7 +1456,7 @@ editor:
           desc: 'Economy provider plugin used by this price entry.'
         economy-type:
           name: 'Economy Type'
-          desc: 'Currency type, exp, levels, or multi-currency id.'
+          desc: 'Use exp for experience, levels for experience levels or a currency ID from the external plugin.'
         placeholder:
           name: 'Display Placeholder'
           desc: 'Display text used in lore and price placeholders.'
@@ -1469,32 +1467,32 @@ editor:
           name: 'Max Amount'
           desc: 'Maximum amount when the amount is dynamic.'
         start-apply:
-          name: 'Start Apply'
+          name: 'First Trade'
           desc: 'Start applying from this transaction count.'
         end-apply:
-          name: 'End Apply'
+          name: 'Last Trade'
           desc: 'Stop applying after this transaction count.'
         apply:
-          name: 'Apply List'
+          name: 'Specific Trades'
           desc: 'Only apply on these transaction counts.'
         apply-conditions:
           name: 'Apply Conditions'
-          desc: 'Conditions that decide whether this single thing joins the current trade.'
+          desc: 'Include the entry only when these conditions are met.'
         require-conditions:
           name: 'Require Conditions'
-          desc: 'Conditions that must pass after this single thing is selected.'
+          desc: 'Requirements that must be met to complete the trade once this entry is selected.'
         give-actions:
           name: 'Give Actions'
-          desc: 'Actions executed when this single thing is given.'
+          desc: 'Actions triggered when the item or currency is given.'
         take-actions:
           name: 'Take Actions'
-          desc: 'Actions executed when this single thing is taken.'
+          desc: 'Actions triggered when the item or currency is taken.'
         give-item:
           name: 'Give Item'
           desc: 'If disabled, only give-actions run and the item itself is not given.'
         take:
           name: 'Take'
-          desc: 'If disabled, only check ownership instead of actually taking it.'
+          desc: 'If disabled, check the amount or balance without deducting it.'
         shared-price:
           name: 'Shared price'
           desc: 'Choose a template from the shared_prices folder.'
@@ -1511,20 +1509,20 @@ editor:
           name: 'Type'
           desc: 'Action type to execute.'
         start-apply:
-          name: 'Start Apply'
+          name: 'First Trade'
           desc: 'Start executing from this transaction count.'
         end-apply:
-          name: 'End Apply'
+          name: 'Last Trade'
           desc: 'Stop executing after this transaction count.'
         apply:
-          name: 'Apply List'
+          name: 'Specific Trades'
           desc: 'Only execute on these transaction counts.'
         multi-once:
-          name: 'Multi Once'
-          desc: 'Only execute once during multi-buy or multi-sell.'
+          name: 'Once per Bulk Trade'
+          desc: 'Run the action only once when buying or selling multiple units.'
         sell-all-once:
-          name: 'Sell All Once'
-          desc: 'Only execute once during sell-all.'
+          name: 'Once per Sell All'
+          desc: 'Run the action only once during Sell All.'
         open-once:
           name: 'Open Once'
           desc: 'Do not execute again when the menu reopens.'
@@ -1560,13 +1558,13 @@ editor:
           desc: 'Fade out time in ticks.'
         sound:
           name: 'Sound'
-          desc: 'Sound id to play.'
+          desc: 'Sound ID to play.'
         volume:
           name: 'Volume'
           desc: 'Volume value.'
         particle:
           name: 'Particle'
-          desc: 'Particle id to spawn.'
+          desc: 'Particle ID to spawn.'
         count:
           name: 'Count'
           desc: 'Number of particles to spawn.'
@@ -1587,13 +1585,13 @@ editor:
           desc: 'Command executed by this action.'
         shop:
           name: 'Shop'
-          desc: 'Target shop id used by this action.'
+          desc: 'Target shop ID used by this action.'
         menu:
           name: 'Menu'
-          desc: 'Target menu id used by this action.'
+          desc: 'Target menu ID used by this action.'
         item:
           name: 'Item'
-          desc: 'Target product or item id used by this action.'
+          desc: 'Target product or item ID used by this action.'
         amount:
           name: 'Amount'
           desc: 'Amount or count used by this action.'
@@ -1614,7 +1612,7 @@ editor:
           desc: 'Target server name.'
         potion:
           name: 'Potion'
-          desc: 'Potion effect id.'
+          desc: 'Potion effect ID.'
         duration:
           name: 'Duration'
           desc: 'Duration in ticks.'
@@ -1632,7 +1630,7 @@ editor:
           desc: 'Whether the effect shows an icon.'
         entity:
           name: 'Entity'
-          desc: 'Entity or MythicMob id to spawn.'
+          desc: 'Entity or MythicMob ID to spawn.'
         world:
           name: 'World'
           desc: 'World name used by this action.'
@@ -1673,13 +1671,13 @@ editor:
           name: 'Type'
           desc: 'Condition type to check.'
         start-apply:
-          name: 'Start Apply'
+          name: 'First Trade'
           desc: 'Start checking from this transaction count.'
         end-apply:
-          name: 'End Apply'
+          name: 'Last Trade'
           desc: 'Stop checking after this transaction count.'
         apply:
-          name: 'Apply List'
+          name: 'Specific Trades'
           desc: 'Only check on these transaction counts.'
         click-type:
           name: 'Click Type'
@@ -1710,7 +1708,7 @@ editor:
           desc: 'Target value used for comparison.'
         menu:
           name: 'Menu'
-          desc: 'Required currently opened menu id.'
+          desc: 'ID of the menu the player must have open.'
         menu-type:
           name: 'Menu Type'
           desc: 'Required currently opened menu type such as Favourite or Search.'

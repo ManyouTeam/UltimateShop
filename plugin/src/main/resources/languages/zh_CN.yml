@@ -1,38 +1,43 @@
 error:
   stock-unavailable: '&#98FB98[UltimateShop] &c暂时无法确认全服库存，请稍后再试。'
-  product-not-found: '&#98FB98[UltimateShop] &c找不到商品 {product}!'
-  shop-not-found: '&#98FB98[UltimateShop] &c找不到商店 {shop}!'
-  player-not-found: '&#98FB98[UltimateShop] &c找不到玩家 {player}!'
-  item-not-found: '&#98FB98[UltimateShop] &c找不到物品 {item}!'
-  save-item-not-found: "&#98FB98[UltimateShop] &c找不到保存物品 {item}!"
-  args: '&#98FB98[UltimateShop] &c命令用法错误，请使用/shop help获取帮助!'
-  in-game: '&#98FB98[UltimateShop] &c你必须在游戏中使用该命令!'
-  miss-permission: '&#98FB98[UltimateShop] &c你没有权限使用该命令!'
-  menu-not-found: '&#98FB98[UltimateShop] &c找不到菜单：{menu}!'
-  buy-more-menu-direct-open: "&#98FB98[UltimateShop] &c这是增量购买菜单，无法直接打开!"
-  shop-menu-not-found: '&#98FB98[UltimateShop] &c找不到商店{shop}的菜单：{menu}!'
-  shop-does-not-have-menu: '&#98FB98[UltimateShop] &c商店{shop}没有有效的菜单!'
-  random-placeholder-not-found: "&#98FB98[UltimateShop] &c找不到随机变量符: {placeholder}!"
-  custom-placeholder-not-found: "&#98FB98[UltimateShop] &c找不到自定义变量符: {placeholder}!"
-  custom-placeholder-invalid-number: "&#98FB98[UltimateShop] &c自定义变量符的值必须是数字: {value}!"
-  custom-placeholder-player-arg-required: "&#98FB98[UltimateShop] &c自定义变量符 {placeholder} 是分玩家输出值的，你需要指定一名玩家!"
-  random-placeholder-player-arg-required: "&#98FB98[UltimateShop] &c随机变量符 {placeholder} 是分玩家输出值的，因此你必须指定一名玩家!"
-  result-empty: "&#98FB98[UltimateShop] &c该物品在商店中不存在!"
+  product-not-found: '&#98FB98[UltimateShop] &c未找到商品 {product}。'
+  shop-not-found: '&#98FB98[UltimateShop] &c未找到商店 {shop}。'
+  player-not-found: '&#98FB98[UltimateShop] &c未找到玩家 {player}。'
+  item-not-found: '&#98FB98[UltimateShop] &c未找到物品 {item}。'
+  save-item-not-found: "&#98FB98[UltimateShop] &c未找到已保存的物品 {item}。"
+  args: '&#98FB98[UltimateShop] &c命令格式有误。输入 /shop help 查看用法。'
+  in-game: '&#98FB98[UltimateShop] &c此命令仅限在游戏中使用。'
+  miss-permission: '&#98FB98[UltimateShop] &c无权使用此命令。'
+  menu-not-found: '&#98FB98[UltimateShop] &c未找到菜单 {menu}。'
+  buy-more-menu-direct-open: "&#98FB98[UltimateShop] &c数量选择菜单不能直接打开。"
+  shop-menu-not-found: '&#98FB98[UltimateShop] &c未找到商店 {shop} 的菜单 {menu}。'
+  shop-does-not-have-menu: '&#98FB98[UltimateShop] &c商店 {shop} 尚未配置有效的菜单。'
+  random-placeholder-not-found: "&#98FB98[UltimateShop] &c未找到随机占位符 {placeholder}。"
+  custom-placeholder-not-found: "&#98FB98[UltimateShop] &c未找到自定义占位符 {placeholder}。"
+  custom-placeholder-invalid-number: "&#98FB98[UltimateShop] &c自定义占位符的值必须为数字。当前值：{value}。"
+  custom-placeholder-player-arg-required: "&#98FB98[UltimateShop] &c自定义占位符 {placeholder} 按玩家分别保存，请指定玩家。"
+  random-placeholder-player-arg-required: "&#98FB98[UltimateShop] &c随机占位符 {placeholder} 按玩家分别保存，请指定玩家。"
+  result-empty: "&#98FB98[UltimateShop] &c商店中不存在该商品。"
 
-  favourite-empty: "&#98FB98[UltimateShop] &c这个收藏菜单里还没有商品。"
+  favourite-empty: "&#98FB98[UltimateShop] &c收藏夹中暂无商品。"
   favourite-not-allowed: "&#98FB98[UltimateShop] &c商品 {item} 不允许加入收藏。"
   favourite-limit-reached: "&#98FB98[UltimateShop] &c收藏菜单 {menu} 已满，上限为 {limit} 个商品。"
 
 plugin:
-  search-gui-name-input: "&f请在聊天栏输入要搜索的物品名称，输入 {value} 可清空名称筛选。"
+  search: |
+    &#98FB98&lUltimateShop &7搜索结果
+    &f商品：{item-name}，所属商店：{shop} &7(/shop menu {shop})
+    &f购买价格：{buy-price}
+    &f出售价格：{sell-price}
+  search-gui-name-input: "&f请在聊天栏输入要搜索的物品名称。输入 {value} 可清除名称筛选。"
   search-gui-name-empty: "无"
   item-sell-no-price: "&c没有可出售物品"
   item-sell-nothing: "&#98FB98[UltimateShop] &c该菜单中没有可出售物品。"
-  reloading: "&#98FB98[UltimateShop] &f插件重启中，您的服务器可会有卡顿. 除非特殊情况，我们建议您重启服务器，而不是重启插件，这样能保证数据储存安全."
-  reloaded: '&#98FB98[UltimateShop] &f插件已重启!'
-  saved: '&#98FB98[UltimateShop] &f物品已保存!'
-  reload-close-gui: '&#98FB98[UltimateShop] &f插件正在重启中，您打开的GUI已强制关闭!'
-  generated: '&#98FB98[UltimateShop] &f已在插件根目录下生成手持物品的物品格式文件!'
+  reloading: "&#98FB98[UltimateShop] &f正在重载插件并保存数据。商品或在线玩家较多时，服务器可能卡顿或停止响应。建议通过重启服务器加载新配置。"
+  reloaded: '&#98FB98[UltimateShop] &f插件已重载。'
+  saved: '&#98FB98[UltimateShop] &f物品已保存。'
+  reload-close-gui: '&#98FB98[UltimateShop] &f插件正在重载，当前菜单已关闭。'
+  generated: '&#98FB98[UltimateShop] &f已在插件目录生成主手物品的 ItemFormat 配置。'
 
 placeholderapi:
   unknown-shop: 未知商店
@@ -40,86 +45,85 @@ placeholderapi:
 
 command-tab:
   unknown-shop: "[未知商店]"
-  type-item-id: '[输入想要设置的物品ID]'
-  unknown-random-placeholder: "[未知随机变量符]"
-  unknown-custom-placeholder: "[未知自定义变量符]"
+  type-item-id: '[物品 ID]'
+  unknown-random-placeholder: "[未知随机占位符]"
+  unknown-custom-placeholder: "[未知自定义占位符]"
 
 # All messages also support multi lines, just do it like this!
 help:
   main: |
-    &#98FB98&lUltimateShop &7作者： @PQguanfang
-    &f/shop help &7- 查看帮助.
-    &f/shop menu <menuName> &7- 打开普通菜单.
-    &f/shop menu <shopName> &7- 打开商店菜单.
-    &f/shop sellhand &7- 仅出售主手这一组物品.
-    &f/shop sellall &7- 打开一键回收菜单.
+    &#98FB98&lUltimateShop &7作者：@PQguanfang
+    &f/shop help &7- 查看命令帮助。
+    &f/shop menu <menuName> &7- 打开普通菜单。
+    &f/shop menu <shopName> &7- 打开商店菜单。
+    &f/shop searchgui &7- 打开商品搜索菜单。
+    &f/shop sellhand &7- 出售主手中的整组物品。
+    &f/shop sellall &7- 打开批量出售菜单。
   main-admin: |
     &#98FB98&lUltimateShop &7作者：@PQguanfang
-    &f/shop help &7- 查看帮助.
-    &f/shop menu <menuName> &7- 打开普通菜单.
-    &f/shop menu <shopName> &7- 打开商店菜单.
-    &f/shop sellhand &7- 仅出售主手这一组物品.
-    &f/shop quickbuy <shopName> <itemName> &7- 快速购买指定商品，无需打开商店菜单.
-    &f/shop quicksell <shopName> <itemName> &7- 快速回收指定商品，无需打开商店菜单.
-    &f/shop reload &7- 重启插件.
-    &f/shop sellall &7- 打开一键回收菜单.
-    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- 设置购买次数.
-    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- 设置回收次数.
-    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Add buy times.
-    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Add sell times.
-    &f/shop resetrandomplaceholder <placeholderID> &7- Reset random placeholder value. &c(Premium)
-    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set random placeholder value. &c(Premium)
-    &f/shop getplaceholdervalue <text> &7- Parse input text. &c(Premium)
-    &f/shop saveitem <itemID> &7- Save hold item.
-    &f/shop generateitemformat &7- Parse hold item into ItemFormat.
-    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give sell stick item. &c(Premium)
+    &f/shop help &7- 查看命令帮助。
+    &f/shop menu <menuName> &7- 打开普通菜单。
+    &f/shop menu <shopName> &7- 打开商店菜单。
+    &f/shop searchgui &7- 打开商品搜索菜单。
+    &f/shop sellhand &7- 出售主手中的整组物品。
+    &f/shop quickbuy <shopName> <itemName> &7- 直接购买指定商品。
+    &f/shop quicksell <shopName> <itemName> &7- 直接出售指定商品。
+    &f/shop reload &7- 重载插件。
+    &f/shop sellall &7- 打开批量出售菜单。
+    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- 设置购买次数。
+    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- 设置出售次数。
+    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- 增加购买次数。
+    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- 增加出售次数。
+    &f/shop resetrandomplaceholder <placeholderID> &7- 重置随机占位符。 &c（付费版）
+    &f/shop setrandomplaceholder <placeholderID> [element] &7- 设置随机占位符的值。 &c（付费版）
+    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- 设置自定义占位符的值。 &c（付费版）
+    &f/shop getplaceholdervalue <text> &7- 解析文本中的占位符。 &c（付费版）
+    &f/shop saveitem <itemID> &7- 保存主手物品。
+    &f/shop generateitemformat &7- 为主手物品生成 ItemFormat 配置。
+    &f/shop givesellstick <itemID> <playerID> [amount] &7- 向玩家发放出售棒。 &c（付费版）
   main-console: |
     &#98FB98&lUltimateShop &7作者：@PQguanfang
-    &f/shop help &7- 查看帮助.
-    &f/shop menu <menuName> <playerName> &7- 强制指定玩家打开普通菜单.
-    &f/shop menu <shopName> <playerName> &7- 强制指定玩家打开商店菜单.
-    &f/shop reload &7- 重启插件.
-    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- 设置购买次数.
-    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- 设置回收次数.
-    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- Add buy times.
-    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- Add sell times.
-    &f/shop resetrandomplaceholder <placeholderID> &7- Reset random placeholder value. &c(Premium)
-    &f/shop setrandomplaceholder <placeholderID> [element] &7- Set random placeholder value. &c(Premium)
-    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- Set custom placeholder value. &c(Premium)
-    &f/shop getplaceholdervalue <text> &7- Parse input text. &c(Premium)
-    &f/shop givesellstick <itemID> <playerID> [amount] &7- Give sell stick item. &c(Premium)
+    &f/shop help &7- 查看命令帮助。
+    &f/shop menu <menuName> <playerName> &7- 为指定玩家打开普通菜单。
+    &f/shop menu <shopName> <playerName> &7- 为指定玩家打开商店菜单。
+    &f/shop reload &7- 重载插件。
+    &f/shop setbuytimes <shopName> <itemName> <playerName> [amount] &7- 设置购买次数。
+    &f/shop setselltimes <shopName> <itemName> <playerName> [amount] &7- 设置出售次数。
+    &f/shop addbuytimes <shopName> <itemName> <playerName> <amount> &7- 增加购买次数。
+    &f/shop addselltimes <shopName> <itemName> <playerName> <amount> &7- 增加出售次数。
+    &f/shop resetrandomplaceholder <placeholderID> &7- 重置随机占位符。 &c（付费版）
+    &f/shop setrandomplaceholder <placeholderID> [element] &7- 设置随机占位符的值。 &c（付费版）
+    &f/shop setcustomplaceholder <placeholderID> <value> [playerName] &7- 设置自定义占位符的值。 &c（付费版）
+    &f/shop getplaceholdervalue <text> &7- 解析文本中的占位符。 &c（付费版）
+    &f/shop givesellstick <itemID> <playerID> [amount] &7- 向玩家发放出售棒。 &c（付费版）
 
-inventory-full: "&#98FB98[UltimateShop] &f这次交易未能成功完成，因为在交易完成后，您的背包将会满掉!"
-start-sell-all: '&#98FB98[UltimateShop] &f您的所有 {amount}x 件物品已经回收，获得了 {reward}!'
-start-sell-stick: '&#98FB98[UltimateShop] &f您的所有可回收物品都已回收，获得了 {reward}，倍率 {multiplier}!'
-give-sell-stick: '&#98FB98[UltimateShop] &f给予 {player} 回收棒 {item} x{amount}!'
-give-save-item: "&#98FB98[UltimateShop] &f给予 {player} 保存物品 {item} x{amount}!"
-add-times: "&#98FB98[UltimateShop] &f添加 {times} 次数到玩家 {player} 的 {item} 商品!"
-set-times: '&#98FB98[UltimateShop] &f设置 {player} 的 {item} 次数为 {times}!'
-add-times-shop: "&#98FB98[UltimateShop] &f添加 {times} 次数到玩家 {player} 在商店 {shop} 中所有商品!"
-set-times-shop: "&#98FB98[UltimateShop] &f设置玩家 {player} 在 {shop} 商店中所有商品的次数为 {times}!"
-success-buy: '&#98FB98[UltimateShop] &f成功购买 {item}&f x{amount}，&f花费 {price}&f!'
-success-sell: '&#98FB98[UltimateShop] &f成功以倍率 &cx{multiplier} &f出售 {item}&f x{amount}，&f获得 {price}&f!'
-menu-condition-not-meet: '&#98FB98[UltimateShop] &c你目前不能打开该菜单!'
-buy-condition-not-meet: '&#98FB98[UltimateShop] &c你目前不能购买该商品!'
-sell-condition-not-meet: '&#98FB98[UltimateShop] &c你目前不能回收该商品!'
-limit-reached-buy-player: '&#98FB98[UltimateShop] &c您无法再购买物品 {item}&c，您今天购买此物品 {times}
-  次，其每日库存为 {limit}，下次刷新时间为 {refresh}.'
-limit-reached-sell-player: '&#98FB98[UltimateShop] &c您无法再出售物品 {item}&c，您今天出售此物品 {times}
-  次，其每日库存为 {limit}，下次刷新时间为 {refresh}.'
-limit-reached-buy-server: '&#98FB98[UltimateShop] &c您无法再购买物品 {item}&c，所有玩家今天购买此物品
-  {times} 次，其每日库存为 {limit}，下次刷新时间为 {refresh}.'
-limit-reached-sell-server: '&#98FB98[UltimateShop] &c您无法再出售物品 {item}&c，所有玩家今天出售此物品
-  {times} 次，其每日库存为 {limit}，下次刷新时间为 {refresh}.'
-buy-price-not-enough: '&#98FB98[UltimateShop] &c您没有足够的钱购买{item}. &c所需价格：{price}.'
-sell-products-not-enough: '&#98FB98[UltimateShop] &c您没有足够的 {item} &c可以出售.'
-parsed-value: "&#98FB98[UltimateShop] &f解析后的文本: {text}"
-reset-random-placeholder: "&#98FB98[UltimateShop] &f成功重置随机变量符 {placeholder}，其新的值是 {value}."
-set-random-placeholder: "&#98FB98[UltimateShop] &f成功设置随机变量符 {placeholder} 新的值为 {value}，请注意，变量符的刷新时间并未重置."
-set-custom-placeholder: "&#98FB98[UltimateShop] &f成功设置自定义变量符 {placeholder} 新的值为 {value}."
-gui-updated: "&#98FB98[UltimateShop] &f已为玩家 {player} 刷新GUI!"
-gui-not-opened: "&#98FB98[UltimateShop] &c{player} 没有打开任何的GUI!"
-dupe-removed: "&#98FB98[UltimateShop] &f你的背包的一件非法物品已被移除!"
+inventory-full: "&#98FB98[UltimateShop] &f背包空间不足，无法完成交易。"
+start-sell-all: '&#98FB98[UltimateShop] &f已出售 {amount} 件物品，获得 {reward}。'
+start-sell-stick: '&#98FB98[UltimateShop] &f已出售容器内所有可出售的物品，获得 {reward}，收益倍率为 {multiplier}。'
+give-sell-stick: '&#98FB98[UltimateShop] &f已向玩家 {player} 发放出售棒 {item} ×{amount}。'
+give-save-item: "&#98FB98[UltimateShop] &f已向玩家 {player} 发放已保存的物品 {item} ×{amount}。"
+add-times: "&#98FB98[UltimateShop] &f已将玩家 {player} 对商品 {item} 的交易次数增加 {times} 次。"
+set-times: '&#98FB98[UltimateShop] &f已将玩家 {player} 对商品 {item} 的交易次数设为 {times} 次。'
+add-times-shop: "&#98FB98[UltimateShop] &f已将玩家 {player} 在商店 {shop} 中每件商品的交易次数增加 {times} 次。"
+set-times-shop: "&#98FB98[UltimateShop] &f已将玩家 {player} 在商店 {shop} 中每件商品的交易次数设为 {times} 次。"
+success-buy: '&#98FB98[UltimateShop] &f已购买 {item}&f ×{amount}，支付 {price}&f。'
+success-sell: '&#98FB98[UltimateShop] &f已出售 {item}&f ×{amount}，获得 {price}&f，收益倍率为 &c{multiplier}&f。'
+menu-condition-not-meet: '&#98FB98[UltimateShop] &c未满足菜单开启条件。'
+buy-condition-not-meet: '&#98FB98[UltimateShop] &c未满足商品购买条件。'
+sell-condition-not-meet: '&#98FB98[UltimateShop] &c未满足商品出售条件。'
+limit-reached-buy-player: '&#98FB98[UltimateShop] &c{item}&c 的个人购买次数已达上限（{times}/{limit}）。重置时间：{refresh}。'
+limit-reached-sell-player: '&#98FB98[UltimateShop] &c{item}&c 的个人出售次数已达上限（{times}/{limit}）。重置时间：{refresh}。'
+limit-reached-buy-server: '&#98FB98[UltimateShop] &c{item}&c 的全服购买次数已达上限（{times}/{limit}）。重置时间：{refresh}。'
+limit-reached-sell-server: '&#98FB98[UltimateShop] &c{item}&c 的全服出售次数已达上限（{times}/{limit}）。重置时间：{refresh}。'
+buy-price-not-enough: '&#98FB98[UltimateShop] &c无法支付 {item}&c 的购买费用。所需费用：{price}。'
+sell-products-not-enough: '&#98FB98[UltimateShop] &c{item}&c 数量不足，无法出售。'
+parsed-value: "&#98FB98[UltimateShop] &f解析结果：{text}"
+reset-random-placeholder: "&#98FB98[UltimateShop] &f已重置随机占位符 {placeholder}，当前值为 {value}。"
+set-random-placeholder: "&#98FB98[UltimateShop] &f已将随机占位符 {placeholder} 设为 {value}，下次刷新时间不变。"
+set-custom-placeholder: "&#98FB98[UltimateShop] &f已将自定义占位符 {placeholder} 设为 {value}。"
+gui-updated: "&#98FB98[UltimateShop] &f已刷新玩家 {player} 的菜单。"
+gui-not-opened: "&#98FB98[UltimateShop] &c玩家 {player} 当前未打开菜单。"
+dupe-removed: "&#98FB98[UltimateShop] &f已从背包中移除一件非法物品。"
 
 favourite-added: "&#98FB98[UltimateShop] &f已将 {item} 加入收藏菜单 {menu}。"
 favourite-removed: "&#98FB98[UltimateShop] &f已从收藏菜单 {menu} 移除 {item}。"
@@ -128,9 +132,9 @@ override-lang:
   price-coins: '&6{amount} 金币'
   shared-prices:
     vault-sell:
-      limit-5h: '&c本次回收超过了 5 小时收入上限 2000 金币。剩余额度：{math_max(0, 2000 - {custom_sell_5h})} 金币。重置时间：{custom-times_sell_5h}。'
-      limit-daily: '&c本次回收超过了每日收入上限 10000 金币。剩余额度：{math_max(0, 10000 - {custom_sell_daily})} 金币。重置时间：{custom-times_sell_daily}。'
-      limit-weekly: '&c本次回收超过了每周收入上限 50000 金币。剩余额度：{math_max(0, 50000 - {custom_sell_weekly})} 金币。重置时间：{custom-times_sell_weekly}。'
+      limit-5h: '&c本次出售超过了 5 小时收入上限 2000 金币。剩余额度：{math_max(0, 2000 - {custom_sell_5h})} 金币。重置时间：{custom-times_sell_5h}。'
+      limit-daily: '&c本次出售超过了每日收入上限 10000 金币。剩余额度：{math_max(0, 10000 - {custom_sell_daily})} 金币。重置时间：{custom-times_sell_daily}。'
+      limit-weekly: '&c本次出售超过了每周收入上限 50000 金币。剩余额度：{math_max(0, 50000 - {custom_sell_weekly})} 金币。重置时间：{custom-times_sell_weekly}。'
   auto-save:
     message: |-
       
@@ -138,56 +142,56 @@ override-lang:
       &#98FB98[UltimateShop] &f如果自动保存导致服务器 TPS 下降，可以在 config.yml 中关闭自动保存。
   item-sell-title: '出售物品'
   item-sell-confirm-name: '&a确认出售'
-  item-sell-confirm-price: '&7预计价格: &f{price}'
-  item-sell-confirm-original-price: '&7原始价格: &f{original-price}'
-  item-sell-confirm-multiplier: '&7最终倍率: &fx{multiplier}'
-  item-sell-confirm-amount: '&7可出售数量: &f{item-amount}'
-  item-sell-confirm-unsellable: '&7不可出售数量: &f{unsellable-amount}'
+  item-sell-confirm-price: '&7预计价格：&f{price}'
+  item-sell-confirm-original-price: '&7原始价格：&f{original-price}'
+  item-sell-confirm-multiplier: '&7最终倍率：&fx{multiplier}'
+  item-sell-confirm-amount: '&7可出售数量：&f{item-amount}'
+  item-sell-confirm-unsellable: '&7不可出售数量：&f{unsellable-amount}'
   item-sell-confirm-click: '&a点击出售上方物品。'
   favourite-empty-name: '&7空收藏槽位'
-  favourite-empty-line-1: '&7把常用商品保存到这里。'
-  favourite-empty-line-2: '&7可通过编辑模式排序或移除。'
-  favourite-result-shop: '&8商店: &f{shop}'
-  favourite-result-product: '&8商品ID: &f{product}'
-  favourite-result-click: '&7点击后可直接交易该商品。'
-  favourite-result-enter-edit: '&7使用下方按钮进入编辑模式。'
-  favourite-result-edit-forward: '&7左键: 将该商品前移。'
-  favourite-result-edit-backward: '&7右键: 将该商品后移。'
-  favourite-result-edit-remove: '&7按 Q: 将该商品移除。'
+  favourite-empty-line-1: '&7收藏的商品将在此显示。'
+  favourite-empty-line-2: '&7编辑模式支持排序和移除。'
+  favourite-result-shop: '&8商店：&f{shop}'
+  favourite-result-product: '&8商品 ID：&f{product}'
+  favourite-result-click: '&7点击进入商品交易界面。'
+  favourite-result-enter-edit: '&7点击下方按钮进入编辑模式。'
+  favourite-result-edit-forward: '&7左键：前移商品。'
+  favourite-result-edit-backward: '&7右键：后移商品。'
+  favourite-result-edit-remove: '&7Q 键：移除商品。'
   edit-mode-enable-name: '&e开启编辑模式'
-  edit-mode-enable-line-1: '&7可对收藏商品排序或移除。'
+  edit-mode-enable-line-1: '&7调整收藏顺序或移除商品。'
   edit-mode-disable-name: '&a退出编辑模式'
-  edit-mode-disable-line-1: '&7恢复普通点击并继续交易。'
+  edit-mode-disable-line-1: '&7返回交易模式。'
   add-favourite-action: '加入收藏'
   search-menu-button-name: '&b商品搜索'
-  search-menu-button-line-1: '&7按物品或名称快速查找。'
-  search-menu-button-line-2: '&7大型商店也能很快定位。'
+  search-menu-button-line-1: '&7按物品或商品名称'
+  search-menu-button-line-2: '&7搜索各商店的商品。'
   favourite-menu-button-name: '&d收藏夹'
-  favourite-menu-button-line-1: '&7把常买的商品'
-  favourite-menu-button-line-2: '&7集中到一个快捷菜单。'
-  sell-all-menu-button-name: '&6一键回收'
-  sell-all-menu-button-line-1: '&7打开批量回收菜单'
-  sell-all-menu-button-line-2: '&7快速处理当前背包物品。'
+  favourite-menu-button-line-1: '&7集中查看已收藏的商品，'
+  favourite-menu-button-line-2: '&7可直接进入交易界面。'
+  sell-all-menu-button-name: '&6批量出售'
+  sell-all-menu-button-line-1: '&7打开批量出售菜单，'
+  sell-all-menu-button-line-2: '&7出售背包中的物品。'
   search-gui-guide-name: '&e搜索筛选'
-  search-gui-guide-line-1: '&7把物品放入下方筛选槽位'
-  search-gui-guide-line-2: '&7或直接在聊天栏输入名称。'
-  search-gui-guide-line-3: '&7这个菜单可以快速定位'
-  search-gui-guide-line-4: '&7各个商店中的匹配商品。'
+  search-gui-guide-line-1: '&7可在下方筛选槽放入物品，'
+  search-gui-guide-line-2: '&7或在聊天栏输入商品名称。'
+  search-gui-guide-line-3: '&7搜索范围包括'
+  search-gui-guide-line-4: '&7所有可用商店的商品。'
   search-gui-clear-name: '&c重置搜索'
-  search-gui-clear-line-1: '&7返还筛选物品并清空名称搜索。'
+  search-gui-clear-line-1: '&7返还筛选物品并清除名称筛选。'
   search-gui-empty-name: '&e开始搜索'
-  search-gui-empty-line-1: '&7先把物品放入下方筛选槽位。'
-  search-gui-empty-line-2: '&7或点击上方漏斗按名称搜索。'
+  search-gui-empty-line-1: '&7请在下方筛选槽放入物品，'
+  search-gui-empty-line-2: '&7或点击漏斗按名称搜索。'
   search-gui-state-name: '&a搜索概览'
-  search-gui-state-line-1: '&7匹配商品数: &f{result-amount}'
-  search-gui-state-line-2: '&7当前显示 &f{showing-amount} &7个结果，来自 &f{input-amount} &7个筛选条件。'
-  search-gui-state-line-3: '&7名称筛选: &f{name-keyword}'
+  search-gui-state-line-1: '&7匹配商品数：&f{result-amount}'
+  search-gui-state-line-2: '&7共 &f{input-amount} &7项筛选条件，当前显示 &f{showing-amount} &7项结果。'
+  search-gui-state-line-3: '&7名称筛选：&f{name-keyword}'
   search-gui-no-result-name: '&c没有匹配商品'
-  search-gui-no-result-line-1: '&7默认商店中没有商品匹配当前'
-  search-gui-no-result-line-2: '&7物品筛选或名称关键词。'
-  search-gui-result-shop: '&8商店: &f{shop}'
-  search-gui-result-product: '&8商品ID: &f{product}'
-  search-gui-result-click: '&7点击即可直接交易该商品'
+  search-gui-no-result-line-1: '&7当前商店中没有符合'
+  search-gui-no-result-line-2: '&7物品或名称筛选条件的商品。'
+  search-gui-result-shop: '&8商店：&f{shop}'
+  search-gui-result-product: '&8商品 ID：&f{product}'
+  search-gui-result-click: '&7点击进入商品交易界面。'
   shop-title: '服务器市场'
   buy-more-title: '选择数量'
   buy-more-add-1: '&7数量增加 1。'
@@ -198,38 +202,38 @@ override-lang:
   buy-more-reduce-32: '&7数量减少 32。'
   buy-more-buy-button: '&a确认购买'
   buy-more-sell-button: '&c确认出售'
-  buy-more-buy-button-lore-1: '&7按照当前选择的数量'
-  buy-more-buy-button-lore-2: '&7完成这次交易。'
-  buy-more-sell-button-lore-1: '&7按照当前选择的数量'
-  buy-more-sell-button-lore-2: '&7完成这次交易。'
+  buy-more-buy-button-lore-1: '&7按所选数量'
+  buy-more-buy-button-lore-2: '&7购买商品。'
+  buy-more-sell-button-lore-1: '&7按所选数量'
+  buy-more-sell-button-lore-2: '&7出售商品。'
   back-button: '&c返回'
   close-button: '&c关闭'
   next-page-button: '&e下一页 >'
   previous-page-button: '&e< 上一页'
-  welcome-message: '&7选择分类、搜索商品，或打开你的收藏夹。'
+  welcome-message: '&7选择商店分类、搜索商品或查看收藏夹。'
   farming-name: '&a&l农作物'
-  farming-lore-1: '&7种子、作物和收获类商品。'
-  farming-lore-2: '&7适合作为生存前期市场。'
+  farming-lore-1: '&7种子、作物及农产品。'
+  farming-lore-2: '&7适合生存初期的种植和交易。'
   drops-name: '&b&l掉落物'
   drops-lore-1: '&7骨头、末影珍珠、史莱姆球等'
   drops-lore-2: '&7常见怪物掉落资源。'
   concretes-name: '&6&l混凝土'
-  concretes-lore-1: '&7全部颜色的混凝土方块'
-  concretes-lore-2: '&7适合大面积装饰建造。'
+  concretes-lore-1: '&7各色混凝土方块。'
+  concretes-lore-2: '&7适合大面积墙面和地面装饰。'
   flowers-name: '&d&l花卉'
-  flowers-lore-1: '&7自然装饰和染料相关植物。'
-  flowers-lore-2: '&7花园、小路和景观都好用。'
+  flowers-lore-1: '&7可用于制作染料的花卉。'
+  flowers-lore-2: '&7适合庭院和道路两侧的绿化。'
   logs-name: '&6&l原木与树苗'
-  logs-lore-1: '&7常用木材和对应树苗'
-  logs-lore-2: '&7方便建造和补种。'
+  logs-lore-1: '&7各类原木及对应的树苗。'
+  logs-lore-2: '&7可用于建造和林地补种。'
   minerals-name: '&b&l矿物'
   minerals-lore-1: '&7矿石、宝石与精炼资源。'
-  minerals-lore-2: '&7适合中后期经济循环。'
+  minerals-lore-2: '&7可用于制作工具和装备。'
   blocks-name: '&e&l方块'
-  blocks-lore-1: '&7常用建筑方块和自然材料。'
-  blocks-lore-2: '&7日常搭建最常用的一类。'
+  blocks-lore-1: '&7石材、泥土等常用建筑材料。'
+  blocks-lore-2: '&7适合房屋建造和地形修整。'
   terracotta-name: '&6&l陶瓦'
-  terracotta-lore-1: '&7全部颜色的陶瓦方块'
+  terracotta-lore-1: '&7各色陶瓦方块。'
   terracotta-lore-2: '&7适合复古与暖色建筑。'
   glass-name: '&f&l玻璃'
   glass-lore-1: '&7玻璃、彩色玻璃与窗饰方块。'
@@ -238,14 +242,14 @@ override-lang:
   wool-lore-1: '&7全部颜色的羊毛方块。'
   wool-lore-2: '&7适合像素画与软装搭配。'
   special-items-name: '&d&l特殊物品'
-  special-items-lore-1: '&7少见或用途特殊的商品。'
-  special-items-lore-2: '&7适合功能型或收藏型玩法。'
+  special-items-lore-1: '&7稀有物品和特殊用途的道具。'
+  special-items-lore-2: '&7可按用途选购或收藏。'
   redstone-name: '&c&l红石'
-  redstone-lore-1: '&7自动化常用元件与机关部件。'
-  redstone-lore-2: '&7技术向建筑的核心分类。'
+  redstone-lore-1: '&7红石元件和机械部件。'
+  redstone-lore-2: '&7可用于搭建电路和自动化装置。'
   fish-name: '&9&l鱼类'
   fish-lore-1: '&7生鱼、熟鱼与少量稀有鱼类。'
-  fish-lore-2: '&7适合作为食物和收藏来源。'
+  fish-lore-2: '&7可供食用或收藏。'
   transports-name: '&6&l运输'
   transports-lore-1: '&7铁轨、矿车和运输相关物品。'
   transports-lore-2: '&7适合矿道和物流线路建设。'
@@ -262,7 +266,7 @@ override-lang:
   special-items-shop-name: '特殊物品商店'
   terracotta-shop-name: '陶瓦商店'
   wools-shop-name: '羊毛商店'
-  daily-shop-name: '每日商店（需要高级版）'
+  daily-shop-name: '每日商店（付费版）'
   transport-shop-name: '运输商店'
   sell:
     sell-chest:
@@ -271,14 +275,14 @@ override-lang:
     prompt:
       cancel-keyword: '取消'
     sell-all:
-      title: '&f一键回收菜单 &7- 按下ESC开始回收!'
+      title: '&f批量出售 &7- 按 Esc 键开始出售'
     search-gui:
       title: '&8商品搜索'
       prompt:
         clear-keyword: '清除'
     favourite:
       title: '&8收藏夹'
-      content: '&7把常交易的商品保存下来，之后随时快速打开。'
+      content: '&7收藏商品后，可从收藏夹直接进入交易界面。'
     arcmenu:
       cancel: 取消
       amount-input: 输入数量
@@ -311,21 +315,21 @@ override-lang:
         buttons:
           search: '搜索'
       buy-more:
-        title: '选择物品数量: {item-name}'
-        input: '数量'
+        title: '选择交易份数：{item-name}'
+        input: '交易份数'
         buttons:
           confirm: '确认'
       info:
-        title: '物品信息: {item-name} x{amount}'
+        title: '商品详情：{item-name} ×{amount}'
         buttons:
           buy: '购买'
-          sell: '回收'
+          sell: '出售'
           buy-more: '选择数量'
-          sell-all: '回收全部'
+          sell-all: '全部出售'
           back: '&c返回'
       favourite-edit:
-        title: '编辑收藏: {item-name}'
-        content: '&7请选择如何编辑第 {index} 个收藏商品。'
+        title: '编辑收藏：{item-name}'
+        content: '&7请选择第 {index} 件收藏商品的编辑操作。'
         buttons:
           forward: '&e前移'
           backward: '&e后移'
@@ -337,30 +341,30 @@ override-lang:
         buttons:
           search: '搜索'
       price-extra-line:
-        default: '&6购买: {buy-price} &6| 回收: {sell-price}'
-        only-buy: '&6购买: {buy-price}'
-        only-sell: '&6回收: {sell-price}'
+        default: '&6购买：{buy-price} &6| 出售：{sell-price}'
+        only-buy: '&6购买：{buy-price}'
+        only-sell: '&6出售：{sell-price}'
       favourite-edit:
-        title: '编辑收藏: {item-name}'
-        content: '&7请选择如何编辑第 {index} 个收藏商品。'
+        title: '编辑收藏：{item-name}'
+        content: '&7请选择第 {index} 件收藏商品的编辑操作。'
         buttons:
           forward: '&e前移'
           backward: '&e后移'
           remove: '&c移除'
           back: '&7返回'
       buy-or-sell:
-        title: '选择物品数量: {item-name}'
+        title: '选择交易份数：{item-name}'
         buttons:
           amount:
-            name: '数量'
-            tip: '在这里输入数量!'
+            name: '交易份数'
+            tip: '请输入交易份数'
       info:
-        title: '物品信息: {item-name} x{amount}'
+        title: '商品详情：{item-name} ×{amount}'
         buttons:
           buy: '购买'
-          sell: '回收'
+          sell: '出售'
           buy-more: '选择数量'
-          sell-all: '回收全部'
+          sell-all: '全部出售'
           back: '&c返回'
   placeholder:
     compare:
@@ -382,56 +386,56 @@ override-lang:
       replace-new-line-symbol: ', '
       unknown: "未知"
       unknown-price-type: "未知价格类型"
-      empty: "价格为空!"
+      empty: "未设置价格"
     click:
-      buy: '&#FFFACD左键点击购买!'
-      sell: '&#FFFACD右键点击出售!'
-      buy-with-no-sell: '&#FFFACD点击购买!'
-      sell-with-no-buy: '&#FFFACD点击出售!'
-      buy-max-limit-player: '&#ff3300你不能再买更多了!'
-      buy-max-limit-server: '&#ff3300已售罄!'
-      sell-max-limit-player: '&#ff3300不能再出售更多了!'
-      sell-max-limit-server: '&#ff3300该物品不可出手!'
-      buy-price-not-enough: '&#ff3300你没有足够的钱!'
-      sell-price-not-enough: '&#ff3300你没有足够的物品!'
-      error: '&#ff3300错误!'
-      buy-condition-not-meet: '&#ff3300未达到购买条件!'
-      sell-condition-not-meet: '&#ff3300未达到出售条件!'
+      buy: '&#FFFACD左键购买'
+      sell: '&#FFFACD右键出售'
+      buy-with-no-sell: '&#FFFACD点击购买'
+      sell-with-no-buy: '&#FFFACD点击出售'
+      buy-max-limit-player: '&#ff3300个人购买次数已达上限'
+      buy-max-limit-server: '&#ff3300已售罄'
+      sell-max-limit-player: '&#ff3300个人出售次数已达上限'
+      sell-max-limit-server: '&#ff3300全服出售次数已达上限'
+      buy-price-not-enough: '&#ff3300购买费用不足'
+      sell-price-not-enough: '&#ff3300可出售物品数量不足'
+      error: '&#ff3300交易失败'
+      buy-condition-not-meet: '&#ff3300未满足购买条件'
+      sell-condition-not-meet: '&#ff3300未满足出售条件'
     sell-stick:
       infinite: "&c无限"
   display-item:
     add-lore:
       - '@n@y '
-      - '@a&e买价: {buy-price}'
-      - '@b(@z[rich])&e卖价: {sell-price}'
-      - '@b@z[rich]&e卖价: {sell-price} &8（税：&c-10%&8)'
-      - '@b@z[vip]&6VIP额外增益：&a+10%'
-      - '@r[vault-sell]&75h回收已用: &e{custom_sell_5h}/2000'
-      - '@r[vault-sell]&7每日回收已用: &e{custom_sell_daily}/10000'
-      - '@r[vault-sell]&7每周回收已用: &e{custom_sell_weekly}/50000'
-      - '@c&#FF7777玩家购买余量: {buy-times-player}/{buy-limit-player}'
-      - '@d&#FF7777全服购买余量: {buy-times-server}/{buy-limit-server}'
-      - '@e&#FF7777玩家出售限量: {sell-times-player}/{sell-limit-player}'
-      - '@f&#FF7777全服出售限量: {sell-times-server}/{sell-limit-server}'
+      - '@a&e购买价格：{buy-price}'
+      - '@b(@z[rich])&e出售价格：{sell-price}'
+      - '@b@z[rich]&e出售价格：{sell-price} &8（税：&c-10%&8）'
+      - '@b@z[vip]&6VIP 收益加成：&a+10%'
+      - '@r[vault-sell]&75 小时出售收入：&e{custom_sell_5h}/2000'
+      - '@r[vault-sell]&7每日出售收入：&e{custom_sell_daily}/10000'
+      - '@r[vault-sell]&7每周出售收入：&e{custom_sell_weekly}/50000'
+      - '@c&#FF7777个人购买次数：{buy-times-player}/{buy-limit-player}'
+      - '@d&#FF7777全服购买次数：{buy-times-server}/{buy-limit-server}'
+      - '@e&#FF7777个人出售次数：{sell-times-player}/{sell-limit-player}'
+      - '@f&#FF7777全服出售次数：{sell-times-server}/{sell-limit-server}'
       - '@g '
-      - '@g&#ff3300不能再买更多了!'
-      - '@g&8补货时间: {buy-refresh-player}'
+      - '@g&#ff3300个人购买次数已达上限'
+      - '@g&8重置时间：{buy-refresh-player}'
       - '@i '
-      - '@i&#ff3300已售罄!'
-      - '@i&8补货时间: {buy-refresh-server}'
+      - '@i&#ff3300已售罄'
+      - '@i&8重置时间：{buy-refresh-server}'
       - '@h '
-      - '@h&#ff3300不能再卖更多了!'
-      - '@h&8补货时间: {sell-refresh-player}'
+      - '@h&#ff3300个人出售次数已达上限'
+      - '@h&8重置时间：{sell-refresh-player}'
       - '@j'
-      - '@j&#ff3300不能再向服务器出售了!'
-      - '@j&8补货时间: {sell-refresh-server}'
+      - '@j&#ff3300全服出售次数已达上限'
+      - '@j&8重置时间：{sell-refresh-server}'
       - '@t[inventory]@n@y '
       - '@t[inventory]@a@u@y{buy-click}'
       - '@t[inventory]@b@v@y{sell-click}'
-      - '@t[inventory]@k@q@y&#FFFACDShift + 鼠标右键选择数量！'
-      - '@t[inventory]@l(@o)@y(@w)&#FFFACD键盘 F 键收藏该商品!'
-      - '@t[inventory]@m@v@y(@w)&#FFFACD键盘 Q 键出售全部！'
-      - '(@n)&c&l:( 不能这么做'
+      - '@t[inventory]@k@q@y&#FFFACDShift + 右键选择数量'
+      - '@t[inventory]@l(@o)@y(@w)&#FFFACDF 键收藏商品'
+      - '@t[inventory]@m@v@y(@w)&#FFFACDQ 键全部出售'
+      - '(@n)&c&l无法完成此操作'
       - '(@a)@u@p&c物品无法购买'
       - '(@b)@v@p&c物品无法出售'
 editor:
@@ -439,7 +443,7 @@ editor:
     shop: '商店'
     menu: '菜单'
     shop_menu_template: '商店菜单模板'
-    buy_more_menu: '批量购买菜单'
+    buy_more_menu: '数量选择菜单'
     favourite_menu: '收藏菜单'
     search_menu: '搜索菜单'
     item_sell_menu: '物品出售菜单'
@@ -450,17 +454,17 @@ editor:
     random_placeholder: '随机占位符'
     conditional_placeholder: '条件占位符'
     custom_placeholder: '自定义占位符'
-    shared_use_times: '共享限购次数'
+    shared_use_times: '共享交易次数'
     sell_stick: '出售棒'
     sell_chest: '出售箱'
   common:
     root: '根节点'
     back:
       name: '&e返回'
-      desc: '&7返回上一层界面'
+      desc: '&7返回上一级'
     clear:
       name: '&c清除'
-      desc: '&7移除这个值'
+      desc: '&7清除当前值'
     refresh:
       name: '&e刷新'
     reload:
@@ -490,30 +494,30 @@ editor:
     increase-one: '&aShift + 左键增加 1'
     decrease-one: '&cShift + 右键减少 1'
     middle-clear: '&e中键清除'
-    read-only: '&7这里只显示摘要，不能直接修改'
+    read-only: '&7仅供查看，无法直接编辑'
   summary:
     thing:
       unset: '尚未设置'
-      hook-item: '其他插件提供的物品'
+      hook-item: '第三方插件物品'
       match-item: '按条件匹配物品'
       match-placeholder: '按占位符匹配'
-      hook-economy: '其他插件提供的货币'
-      vanilla-economy: '游戏经验'
+      hook-economy: '第三方插件货币'
+      vanilla-economy: '经验值'
       vanilla-item: '原版物品'
-    type: '&7当前类型: &f{value}'
-    section: '配置节点'
+    type: '&7当前类型：&f{value}'
+    section: '配置节'
     list: '列表'
-    keys: '&7子键数量: &f{value}'
-    size: '&7当前长度: &f{value}'
-    value: '&7当前值: &f{value}'
+    keys: '&7子键数量：&f{value}'
+    size: '&7当前长度：&f{value}'
+    value: '&7当前值：&f{value}'
   lore:
-    path: '&7路径: &f{value}'
-    kind: '&7值类型: &f{value}'
-    description: '&7作用: &f{value}'
-    not-set: '&7当前值: &f<未设置>'
+    path: '&7路径：&f{value}'
+    kind: '&7值类型：&f{value}'
+    description: '&7用途：&f{value}'
+    not-set: '&7当前值：&f<未设置>'
   value-kind:
-    item_section: '物品节点'
-    economy_section: '经济节点'
+    item_section: '物品配置'
+    economy_section: '货币配置'
     action_collection: '动作列表'
     condition_collection: '条件列表'
     action_type: '动作类型'
@@ -524,7 +528,7 @@ editor:
     string: '字符串'
     string_list: '字符串列表'
     integer_list: '整数列表'
-    section: '配置节点'
+    section: '配置节'
     unknown: '未知'
   root:
     title: 'UltimateShop 编辑器'
@@ -534,32 +538,32 @@ editor:
       desc: '&7打开全局设置、共享样式和其他配置文件'
     shops:
       name: '&e编辑商店'
-      desc: '&7打开 &f/shops &7目录下的商店 yml 文件'
+      desc: '&7打开 &f/shops &7目录下的商店 YAML 文件'
     menus:
       name: '&e编辑菜单'
-      desc: '&7打开 &f/menus/common_menus &7目录下的菜单 yml 文件'
+      desc: '&7打开 &f/menus/common_menus &7目录下的菜单 YAML 文件'
     shop-menu-templates:
       name: '&e编辑商店菜单模板'
-      desc: '&7打开 &f/menus/shop_menu_templates &7目录下的菜单 yml 文件'
+      desc: '&7打开 &f/menus/shop_menu_templates &7目录下的菜单 YAML 文件'
     buy-more-menus:
-      name: '&e编辑批量购买菜单'
-      desc: '&7打开 &f/menus/buy_more_menus &7目录下的菜单 yml 文件'
+      name: '&e编辑数量选择菜单'
+      desc: '&7打开 &f/menus/buy_more_menus &7目录下的菜单 YAML 文件'
     favourite-menus:
       name: '&e编辑收藏菜单'
-      desc: '&7打开 &f/menus/favourite_menus &7目录下的菜单 yml 文件'
+      desc: '&7打开 &f/menus/favourite_menus &7目录下的菜单 YAML 文件'
     search-menus:
       name: '&e编辑搜索菜单'
-      desc: '&7打开 &f/menus/search_menus &7目录下的菜单 yml 文件'
+      desc: '&7打开 &f/menus/search_menus &7目录下的菜单 YAML 文件'
     item-sell-menus:
       name: '&e编辑物品出售菜单'
-      desc: '&7打开 &f/menus/item_sell_menus &7目录下的菜单 yml 文件'
+      desc: '&7打开 &f/menus/item_sell_menus &7目录下的菜单 YAML 文件'
     close:
       name: '&c关闭'
       desc: '&7关闭编辑器'
   file-list:
     title: '{scope} 编辑器'
-    type: '&7类型: &f{value}'
-    file: '&7文件: &f{value}'
+    type: '&7类型：&f{value}'
+    file: '&7文件：&f{value}'
     back: '&7返回编辑器首页'
     refresh: '&7重新加载文件列表'
   section:
@@ -567,144 +571,144 @@ editor:
       name: '&e当前路径'
       desc: '&f{value}'
     reload:
-      line-1: '&7修改已经写入磁盘。'
-      line-2: '&7点击这里可重建实时商店/菜单对象。'
+      line-1: '&7更改已保存到文件。'
+      line-2: '&7点击刷新服务器中的商店和菜单。'
     add-child:
-      name: '&e新增子节点'
-      numbered: '&7新增一个自动编号的条目'
-      named: '&7新增一个需要自定义 id 的条目'
-      generic: '&7在当前节点下新增一个子键'
-      value-mode: '&7输入键名后会直接输入值。输入 &fsection &7或 &f{} &7可创建子 section。'
+      name: '&e添加子项'
+      numbered: '&7添加自动编号的条目'
+      named: '&7添加自定义 ID 的条目'
+      generic: '&7在当前配置节中添加字段'
+      value-mode: '&7输入键名后填写对应值。输入 &fsection &7或 &f{} &7可创建配置节。'
       thing-item: '&a左键：新增物品模板'
       thing-economy: '&e右键：新增经济模板'
   preset:
-    custom-limit-description: '玩家符合这组条件时，使用这里设置的限额。'
-    custom-click-description: '选择触发这个自定义动作的点击方式。'
+    custom-limit-description: '玩家满足该组条件时，使用对应的交易限额。'
+    custom-click-description: '选择触发自定义动作的点击方式。'
     choices: '&7可选值：&f{values}'
     no-choices: '&7当前没有可选值。'
     add-limit-group:
       name: '&e新增条件组'
-      desc: '&7创建一个新的限制条件组，并同步建立对应限制值。'
+      desc: '&7创建条件组及对应的交易限额。'
     raw:
-      name: '&e原始节点'
-      desc: '&7打开原始 section 兜底编辑器'
+      name: '&e原始配置'
+      desc: '&7编辑当前配置节的全部字段'
     reload:
-      desc: '&7把修改应用到当前在线对象'
+      desc: '&7应用更改并刷新商店和菜单'
   item:
-    title: '物品编辑器: {path}'
+    title: '物品编辑器：{path}'
     slot:
       name: '&eItemFormat 槽位'
-      line-1: '&7把目标物品放进 13 号槽位。'
-      line-2: '&7然后点击保存，把它 DebuildItem 成 yaml。'
+      line-1: '&7请将物品放入 13 号槽位。'
+      line-2: '&7点击保存后，物品属性将以 YAML 格式写入配置。'
     apply:
       name: '&a应用物品'
-      desc: '&7把 13 号槽位序列化到当前节点'
+      desc: '&7将 13 号槽位的物品属性写入当前配置节'
     raw:
-      name: '&e原始节点'
-      desc: '&7打开这个物品节点下的全部键值'
+      name: '&e原始配置'
+      desc: '&7编辑物品的全部字段'
     clear:
-      name: '&c清空节点'
-      desc: '&7删除整个物品节点'
+      name: '&c清空物品配置'
+      desc: '&7删除整个物品配置节'
     back:
-      desc: '&7返回父节点'
+      desc: '&7返回上一级'
   economy:
-    title: '经济编辑器: {path}'
-    current: '&7当前值: &f{value}'
+    title: '货币编辑器：{path}'
+    current: '&7当前值：&f{value}'
     provider:
-      name: '&e经济来源'
+      name: '&e货币来源'
     currency:
       name: '&e货币类型'
     amount:
       name: '&e数量'
     placeholder:
-      name: '&e显示占位符'
+      name: '&e显示格式'
     conditions:
       name: '&e条件'
-      desc: '&7打开这个经济节点下的条件列表'
+      desc: '&7编辑货币条目的使用条件'
     raw:
-      name: '&e原始节点'
-      desc: '&7查看这个经济节点中的全部键'
+      name: '&e原始配置'
+      desc: '&7编辑货币条目的全部字段'
     delete:
       name: '&c删除节点'
-      desc: '&7删除整个经济格式节点'
+      desc: '&7删除整个货币配置节'
     back:
-      desc: '&7返回父节点'
+      desc: '&7返回上一级'
   thing-item:
-    title: 'Thing ItemFormat: {path}'
+    title: '物品条目：{path}'
     slot:
-      name: '&e内联 ItemFormat'
-      line-1: '&7把物品放进 13 号槽位。'
-      line-2: '&7这里只会刷新 item-format 相关字段。'
-      line-3: '&7通用的 single thing 控制字段会被保留。'
+      name: '&e物品属性'
+      line-1: '&7请将物品放入 13 号槽位。'
+      line-2: '&7应用后仅更新物品属性，'
+      line-3: '&7条件、动作等通用设置保持不变。'
     apply:
       name: '&a应用 ItemFormat'
-      desc: '&7更新这个 single thing 内部的物品数据'
+      desc: '&7更新当前条目的物品属性'
     apply-conditions:
-      name: '&e参与条件'
-      desc: '&7打开这个 single thing 的 apply-conditions'
+      name: '&e适用条件'
+      desc: '&7设置条目参与交易的条件'
     require-conditions:
-      name: '&e要求条件'
-      desc: '&7打开这个 single thing 的 require-conditions'
+      name: '&e必要条件'
+      desc: '&7设置交易必须满足的条件'
     give-actions:
-      name: '&e给予动作'
-      desc: '&7打开这个 single thing 的 give-actions'
+      name: '&e发放动作'
+      desc: '&7设置发放物品时执行的动作'
     take-actions:
       name: '&e扣除动作'
-      desc: '&7打开这个 single thing 的 take-actions'
+      desc: '&7设置扣除物品时执行的动作'
     preset:
       name: '&e预设编辑器'
-      desc: '&7返回这个 single thing 的预设编辑器'
+      desc: '&7返回当前条目的预设编辑器'
     raw:
-      name: '&e原始节点'
-      desc: '&7打开这个 single thing 下的全部键值'
+      name: '&e原始配置'
+      desc: '&7编辑当前条目的全部字段'
     clear:
       name: '&c清空物品字段'
-      desc: '&7只移除 material / hook-item / item-format 相关字段'
+      desc: '&7仅移除 material、hook-item 和物品属性字段'
     back:
       desc: '&7返回预设编辑器'
   thing-economy:
-    title: 'Thing EconomyFormat: {path}'
+    title: '货币条目：{path}'
     provider:
-      name: '&e经济提供者'
-      desc: '&7把这个 single thing 切换成原版经济或挂钩经济格式。'
+      name: '&e货币来源'
+      desc: '&7选择原版经验或第三方插件货币。'
     currency:
       name: '&e货币类型'
-      desc: '&7当前经济提供者使用的货币 id。'
+      desc: '&7货币插件使用的货币 ID。'
     placeholder:
-      name: '&e显示占位文本'
-      desc: '&7这个 single thing 在价格或产物显示中使用的文本。'
+      name: '&e显示格式'
+      desc: '&7价格或商品内容中显示的货币文本。'
     apply-conditions:
-      name: '&e参与条件'
-      desc: '&7打开这个 single thing 的 apply-conditions'
+      name: '&e适用条件'
+      desc: '&7设置条目参与交易的条件'
     require-conditions:
-      name: '&e要求条件'
-      desc: '&7打开这个 single thing 的 require-conditions'
+      name: '&e必要条件'
+      desc: '&7设置交易必须满足的条件'
     give-actions:
-      name: '&e给予动作'
-      desc: '&7打开这个 single thing 的 give-actions'
+      name: '&e发放动作'
+      desc: '&7设置发放货币时执行的动作'
     take-actions:
       name: '&e扣除动作'
-      desc: '&7打开这个 single thing 的 take-actions'
+      desc: '&7设置扣除货币时执行的动作'
     preset:
       name: '&e预设编辑器'
-      desc: '&7返回这个 single thing 的预设编辑器'
+      desc: '&7返回当前条目的预设编辑器'
     raw:
-      name: '&e原始节点'
-      desc: '&7打开这个 single thing 下的全部键值'
+      name: '&e原始配置'
+      desc: '&7编辑当前条目的全部字段'
     apply:
       name: '&a应用 EconomyFormat'
-      desc: '&7把这个 single thing 转成经济格式，并保留通用控制字段'
+      desc: '&7转为货币条目，保留条件、动作等通用设置'
     clear:
-      name: '&c清空经济字段'
-      desc: '&7只移除 economy-plugin / economy-type 字段'
+      name: '&c清空货币字段'
+      desc: '&7仅移除 economy-plugin 和 economy-type 字段'
     back:
       desc: '&7返回预设编辑器'
   prompt:
     description: '&#98FB98[UltimateShop] &f{value}'
     cancel-keyword: '取消'
-    cancel-tip: '&#98FB98[UltimateShop] &7输入 &f{value} &7可取消这次编辑。'
-    new-entry-id: '请输入新的条目 id'
-    new-condition-id: '请输入新的条件组 id'
+    cancel-tip: '&#98FB98[UltimateShop] &7输入 &f{value} &7可取消本次编辑。'
+    new-entry-id: '请输入新的条目 ID'
+    new-condition-id: '请输入新的条件组 ID'
     string: '请输入 &f{path} &7的新字符串值'
     integer: '请输入 &f{path} &7的新整数值'
     double: '请输入 &f{path} &7的新数字值'
@@ -714,102 +718,102 @@ editor:
     integer-list: '请输入 &f{path} &7的新整数列表，使用 &f;; &7分隔'
     integer-list-entry: '请输入 &f{path} &7的新整数列表项'
     integer-list-entry-edit: '请输入列表项 &f#{index} &7的新整数值'
-    new-child: '请输入新子节点的键名'
-    new-child-value: '请输入 &f{path} &7的值。输入 &fsection &7或 &f{} &7可创建 section，输入 &f;; &7可创建列表。'
+    new-child: '请输入新字段的键名'
+    new-child-value: '请输入 &f{path} &7的值。输入 &fsection &7或 &f{} &7可创建配置节，使用 &f;; &7分隔列表项。'
   message:
-    invalid-field: '&c{path} 需要填写{requirement}。'
+    invalid-field: '&c{path} 的值应为{requirement}。'
     invalid-choice: '&c请选择以下值之一：&f{values}'
-    target-not-found: '&#98FB98[UltimateShop] &c找不到目标文件。'
-    saved: '&#98FB98[UltimateShop] &a已保存 &f{value}&a，不要忘记在完成编辑后重启插件以让你的修改生效！'
-    save-failed: '&#98FB98[UltimateShop] &c保存文件失败: {value}'
-    empty-id: '&#98FB98[UltimateShop] &c条目 id 不能为空。'
+    target-not-found: '&#98FB98[UltimateShop] &c未找到目标文件。'
+    saved: '&#98FB98[UltimateShop] &a已保存 &f{value}&a。编辑完成后，请重载插件使更改生效。'
+    save-failed: '&#98FB98[UltimateShop] &c保存文件失败：{value}'
+    empty-id: '&#98FB98[UltimateShop] &c条目 ID 不能为空。'
     disabled: '&#98FB98[UltimateShop] &c请在 &fconfig.yml &c中将 &feditor.enabled &c设为 true 并重载插件以启用编辑器。'
-    backup-required: '&#98FB98[UltimateShop] &7每次使用编辑器前都需要备份插件配置。'
-    unknown-type: '&#98FB98[UltimateShop] &c未知类型。可用类型: section/string/int/double/boolean/list/int-list。'
-    invalid-integer: '&#98FB98[UltimateShop] &c这不是有效的整数。'
-    invalid-number: '&#98FB98[UltimateShop] &c这不是有效的数字。'
-    invalid-new-child-value: '&#98FB98[UltimateShop] &c无效值。可使用 section/{}, 布尔值, 数字, 列表 (;;), 或普通文本。'
-    invalid-integer-list: '&#98FB98[UltimateShop] &c列表里有某个值不是整数。'
-    child-format: '&#98FB98[UltimateShop] &c请输入: 键名 类型'
+    backup-required: '&#98FB98[UltimateShop] &7使用编辑器前，请先备份插件配置。'
+    unknown-type: '&#98FB98[UltimateShop] &c未知类型。可用类型：section/string/int/double/boolean/list/int-list。'
+    invalid-integer: '&#98FB98[UltimateShop] &c请输入有效的整数。'
+    invalid-number: '&#98FB98[UltimateShop] &c请输入有效的数字。'
+    invalid-new-child-value: '&#98FB98[UltimateShop] &c值无效。支持配置节（section 或 {}）、布尔值、数字、列表（以 ;; 分隔）和文本。'
+    invalid-integer-list: '&#98FB98[UltimateShop] &c列表项必须全部为整数。'
+    child-format: '&#98FB98[UltimateShop] &c请输入：键名 类型'
     command-usage: '&c使用 /shop editor <分类> <ID>。按 Tab 查看分类。'
-    target-missing: '&#98FB98[UltimateShop] &c找不到{scope}: {id}'
+    target-missing: '&#98FB98[UltimateShop] &c未找到{scope}：{id}'
   validation:
     date-format: '有效的 Java 日期时间格式，例如 yyyy-MM-dd HH:mm:ss'
     trade-amount: '1 到 9999 的整数'
-    inventory-size: '9 到 54 之间且为 9 的倍数的物品栏大小'
+    inventory-size: '9 至 54 之间的 9 的倍数'
     layout-list: '由字符串组成的布局列表'
-    layout-token: '成对的反引号，且其中包含有效的非空布局标记'
+    layout-token: '由成对反引号包围的非空布局标记'
     layout-capacity: '不超过物品栏大小的布局'
     reset-value: '字符串格式的重置时间'
     random-placeholder: '已存在的随机占位符 ID'
     papi-placeholder: '完整的 PlaceholderAPI 占位符，例如 %example_time%'
-    timer-reset: '单个 HH:mm:ss 时长，也可以加日或月前缀'
-    timed-reset: '有效的 HH:mm:ss 时间，也可以加日或月前缀，多项用双分号分隔'
+    timer-reset: '单个 HH:mm:ss 时长，可包含月或日前缀'
+    timed-reset: 'HH:mm:ss 格式的时间，可包含月或日前缀，多项之间以 ;; 分隔'
     particle-name: '服务器支持的粒子名称'
     potion-key: '有效格式的药水效果 ID，例如 minecraft:speed'
     sound-key: '有效格式的声音 ID，例如 minecraft:block.note_block.pling'
     finite-number: '有限数字'
     hex-color: '十六进制颜色，例如 #RRGGBB 或 #AARRGGBB'
   list:
-    title: '列表编辑器: {path}'
-    current: '&7当前值: &f{value}'
+    title: '列表编辑器：{path}'
+    current: '&7当前值：&f{value}'
     add:
       name: '&e新增一行'
-      desc: '&7向这个列表添加一行'
+      desc: '&7在列表末尾添加一项'
     clear:
       name: '&c清空列表'
-      desc: '&7删除这个列表中的全部条目'
-    move-up: '&eShift+左键上移'
-    move-down: '&eShift+右键下移'
+      desc: '&7移除列表中的全部条目'
+    move-up: '&eShift + 左键上移'
+    move-down: '&eShift + 右键下移'
   sub-button:
-    title: '子按钮: {path}'
-    current: '&7当前值: &f{value}'
+    title: '子按钮：{path}'
+    current: '&7当前值：&f{value}'
     not-set: '<未设置>'
     same-shop:
-      name: '&e当前商店商品'
+      name: '&e当前商店的商品'
     cross-shop:
       name: '&e目标商店'
     cross-product:
       name: '&e目标商品'
     preview:
       name: '&e预览'
-    same-preview: '&7同商店: &f{value}'
-    cross-preview: '&7跨商店: &f{value}'
+    same-preview: '&7当前商店：&f{value}'
+    cross-preview: '&7跨商店：&f{value}'
     apply-same:
-      name: '&a使用当前商店目标'
+      name: '&a引用当前商店的商品'
       desc: '&7保存为 &fProductID'
     apply-cross:
-      name: '&a使用跨商店目标'
+      name: '&a引用其他商店的商品'
       desc: '&7保存为 &fShopID;;ProductID'
     clear:
       name: '&c清除'
-      desc: '&7删除 as-sub-button 的值'
+      desc: '&7清除 as-sub-button 引用'
   click-binding:
-    title: '点击类型: {path}'
-    state: '&7已选中: &f{value}'
+    title: '点击方式：{path}'
+    state: '&7已选中：&f{value}'
   reset-time:
     custom-format: '&7输入完整的 PlaceholderAPI 占位符。'
-    custom-pattern: '&7在 &f重置时间格式 &7里填写与返回值匹配的格式。'
+    custom-pattern: '&7重置时间格式需与占位符的返回值一致。'
     random-format: '&7选择一个已有的随机占位符。'
-    never-format: '&7这个模式不用填重置时间。'
-    title: '重置时间: {path}'
+    never-format: '&7当前模式无需设置重置时间。'
+    title: '重置时间：{path}'
     timer-format: '&7格式 &fHH:mm:ss &7，可加月或日前缀。例如 &f00:15:00'
     timed-format: '&7格式 &fHH:mm:ss &7，可加月或日前缀。例如 &f19:00:00'
-    current: '&7当前值: &f{value}'
+    current: '&7当前值：&f{value}'
     mode:
       name: '&e当前模式'
-      value: '&7模式: &f{value}'
-      desc: '&7这个编辑器会根据当前选择的重置模式自动切换行为。'
+      value: '&7模式：&f{value}'
+      desc: '&7输入方式随重置模式自动调整。'
     add:
       name: '&e新增时间'
-      desc: '&7添加一个新的重置时间条目'
+      desc: '&7添加重置时间'
     random:
-      name: '&e随机变量符'
+      name: '&e随机占位符'
     manual:
       name: '&e编辑值'
     never:
       name: '&e无需重置时间'
-      desc: '&7这个重置模式不需要填写时间值。'
+      desc: '&7当前重置模式无需指定时间。'
     prompt-add: '请输入 &f{path} &7的新重置时间'
     prompt-edit: '请输入条目 &f#{index} &7的新重置时间'
   presets:
@@ -819,59 +823,59 @@ editor:
         settings:
           menu:
             name: '菜单文件'
-            desc: '绑定这个商店使用的菜单文件 id。'
+            desc: '指定商店使用的菜单模板 ID。'
           menu-settings:
             name: '内联菜单设置'
-            desc: '只针对这个商店覆盖部分菜单设置。'
+            desc: '覆盖菜单模板中的部分设置，仅对当前商店生效。'
             buy-more:
-              name: '默认 Buy More'
-              desc: '这个商店里的商品默认是否允许打开数量选择菜单。'
+              name: '默认允许选择数量'
+              desc: '启用后，玩家可在交易前选择交易份数。'
             allow-favourite:
               name: '允许收藏'
-              desc: '是否允许这个商店中的商品被加入收藏菜单。'
+              desc: '允许玩家将本商店的商品加入收藏夹。'
             shop-name:
-              name: '商店显示名'
+              name: '商店显示名称'
               desc: '用于 {shop-name} 等占位符的显示名称。'
           hide-message:
             name: '隐藏成功消息'
-            desc: '是否隐藏这个商店的默认成功提示。'
+            desc: '隐藏交易成功时的默认提示。'
           secret-shop-items:
-            name: '隐藏秘密商品'
-            desc: '当展示条件不满足时，是否直接隐藏商品。'
+            name: '隐藏未满足展示条件的商品'
+            desc: '玩家未满足展示条件时，菜单中不显示对应商品。'
           custom-command:
             name:
               name: '命令名称'
-              desc: '玩家可以用来打开这个商店的指令名。'
+              desc: '玩家打开商店时使用的命令。'
             description:
               name: '命令描述'
-              desc: '这个商店指令显示的描述文本。'
+              desc: '命令帮助中显示的商店说明。'
           allow-favourite:
             name: '允许收藏'
-            desc: '允许玩家收藏这家商店里的商品。'
+            desc: '允许玩家将本商店的商品加入收藏夹。'
           buy-more:
             name: '允许选择数量'
-            desc: '为店里的商品默认启用数量选择。'
+            desc: '默认允许玩家选择交易份数。'
           shop-name:
             name: '商店名称'
             desc: '供消息和占位符使用的商店名称。'
         general-configs:
           name: '通用配置'
-          desc: '对这个商店所有商品生效的默认值。'
+          desc: '本商店所有商品共用的默认设置。'
         items:
           name: '商品列表'
-          desc: '这个商店内所有可编辑商品。'
+          desc: '本商店出售或收购的商品及其交易规则。'
         buttons:
           name: '按钮列表'
-          desc: '这个商店菜单里额外显示的按钮。'
+          desc: '商店菜单中除商品外的其他按钮。'
     ui_section:
-      title: 统一 UI 配置
+      title: 界面配置
       fields:
         placement:
           name: 商品默认布局
-          desc: Ore、ArcMenu 商品的默认布局。
+          desc: Ore 和 ArcMenu 中商品卡片的默认排列方式。
           enabled:
             name: 启用布局
-            desc: 是否在图形菜单中排版此按钮。
+            desc: 控制按钮是否参与图形界面的布局。
           area:
             name: 布局区域
             desc: 填写 ui.layout.areas 中已定义的区域名称。
@@ -880,22 +884,22 @@ editor:
             desc: 此按钮在区域内的排列顺序。
           row:
             name: 网格行
-            desc: 从 0 开始的网格行；删除此值可自动排版。
+            desc: 按钮所在的行，从 0 开始编号。留空时自动排列。
           column:
             name: 网格列
-            desc: 从 0 开始的网格列。
+            desc: 按钮所在的列，从 0 开始编号。
           x:
-            name: Placement X
-            desc: 编辑此 UI 下的 placement.x 配置。
+            name: 水平位置
+            desc: 按钮左边缘相对于所属区域左边缘的水平偏移。
           y:
-            name: Placement Y
-            desc: 编辑此 UI 下的 placement.y 配置。
+            name: 垂直位置
+            desc: 按钮上边缘相对于所属区域上边缘的垂直偏移。
           width:
-            name: Placement Width
-            desc: 编辑此 UI 下的 placement.width 配置。
+            name: 按钮宽度
+            desc: 按钮在布局区域内占用的宽度。
           height:
-            name: Placement Height
-            desc: 编辑此 UI 下的 placement.height 配置。
+            name: 按钮高度
+            desc: 按钮在布局区域内占用的高度。
         card:
           name: 商品卡片样式
           desc: 商品卡片尺寸、字号和按钮间距。
@@ -907,41 +911,41 @@ editor:
             name: 价格格式
             desc: 编辑 both、only-buy、only-sell 的价格格式。
         actions:
-          name: 商品操作显示
-          desc: 编辑 primary、extra（auto 或列表）、labels；此处不是编号动作列表。
+          name: 商品操作
+          desc: 设置主要操作、附加操作及其按钮文字。
           primary:
             name: 商品主要操作
-            desc: 编辑此 UI 下的 actions.primary 配置。
+            desc: 指定商品卡片上优先显示的操作。
         visible-in:
-          name: 显示的菜单类型
-          desc: 填写 inventory、form、dialog、ore、arcmenu；空列表全部隐藏。
+          name: 可见界面
+          desc: 指定显示按钮的界面类型。空列表表示在所有界面中隐藏。
         show-sprite:
           name: 显示图标
-          desc: 覆盖此按钮的原生 Dialog 图标显示。
+          desc: 覆盖 Java 版对话框中按钮图标的默认显示设置。
         appearance:
           name: 显示样式
           desc: 图形界面使用 card 商品卡片或 button 按钮。
         font-size:
-          name: Font Size
-          desc: 编辑此 UI 下的 font-size 配置。
+          name: 字号
+          desc: 设置图形界面中的文字缩放比例。
         text-align:
-          name: Text Align
-          desc: 编辑此 UI 下的 text-align 配置。
+          name: 文字对齐方式
+          desc: 设置文字在显示区域内的水平对齐方式。
         mode:
           java:
             name: Java 菜单类型
             desc: 可选 inherit、inventory、dialog、ore、arcmenu。
           bedrock:
-            name: 基岩菜单类型
+            name: 基岩版菜单类型
             desc: 可选 inherit、inventory、form。
         layout:
           canvas:
             width:
-              name: Layout Canvas Width
-              desc: 编辑此 UI 下的 layout.canvas.width 配置。
+              name: 画布宽度
+              desc: 图形菜单可用区域的总宽度。
             height:
-              name: Layout Canvas Height
-              desc: 编辑此 UI 下的 layout.canvas.height 配置。
+              name: 画布高度
+              desc: 图形菜单可用区域的总高度。
           header:
             name: 菜单标题布局
             desc: 标题文字布局，支持 title、content 占位符。
@@ -949,106 +953,106 @@ editor:
             name: 布局区域定义
             desc: 定义 grid、stack、free 区域；区域必须位于画布内。
           pagination:
-            name: Layout Pagination
-            desc: 编辑此 UI 下的 layout.pagination 配置。
+            name: 分页布局
+            desc: 设置分页方式、翻页按钮及页码的位置。
         products:
           name: 商品默认配置
           desc: 商品默认布局、卡片、价格格式和商品操作。
         theme:
-          name: Theme
-          desc: 编辑此 UI 下的 theme 配置。
+          name: 界面主题
+          desc: 设置图形界面的配色和控件外观。
         text:
-          name: Text
-          desc: 编辑此 UI 下的 text 配置。
+          name: 文本样式
+          desc: 设置图形界面的默认文本格式。
         renderers:
           inventory:
-            name: Renderers Inventory
-            desc: 编辑此 UI 下的 renderers.inventory 配置。
+            name: 箱子菜单
+            desc: 设置物品栏菜单的显示方式。
           form:
-            name: Renderers Form
-            desc: 编辑此 UI 下的 renderers.form 配置。
+            name: 基岩版表单
+            desc: 设置基岩版表单的显示方式。
           dialog:
-            name: Renderers Dialog
-            desc: 编辑此 UI 下的 renderers.dialog 配置。
+            name: Java 版对话框
+            desc: 设置 Java 版对话框的布局和按钮外观。
             layout:
-              name: 原生 Dialog 布局
-              desc: 编辑此 UI 下的 renderers.dialog.layout 配置。
+              name: 对话框布局
+              desc: 选择多按钮网格、物品操作列表或 Ore 图形界面。
             button-width:
-              name: Dialog 按钮宽度
-              desc: 编辑此 UI 下的 renderers.dialog.button-width 配置。
+              name: 对话框按钮宽度
+              desc: 每个原生操作按钮的宽度。
             columns:
-              name: Dialog 按钮列数
-              desc: 编辑此 UI 下的 renderers.dialog.columns 配置。
+              name: 对话框按钮列数
+              desc: 每行显示的原生操作按钮数量。
           ore:
-            name: Renderers Ore
-            desc: 编辑此 UI 下的 renderers.ore 配置。
+            name: Ore 图形界面
+            desc: 设置 Ore 界面的图形渲染方式。
           arcmenu:
             right-click-action:
               name: ArcMenu 右键商品动作
               desc: 默认 select-amount 打开商品详情；支持自定义商品动作。
             screen-scale:
-              name: Renderers Arcmenu Screen Scale
-              desc: 编辑此 UI 下的 renderers.arcmenu.screen-scale 配置。
+              name: ArcMenu 界面缩放
+              desc: 调整整个菜单相对于屏幕的显示比例。
             update-interval:
-              name: Renderers Arcmenu Update Interval
-              desc: 编辑此 UI 下的 renderers.arcmenu.update-interval 配置。
+              name: ArcMenu 刷新间隔
+              desc: 指定两次菜单内容更新之间的间隔。
             animation:
               enabled:
-                name: Renderers Arcmenu Animation Enabled
-                desc: 编辑此 UI 下的 renderers.arcmenu.animation.enabled 配置。
+                name: 启用 ArcMenu 动画
+                desc: 控制菜单切换时是否播放动画。
               duration:
-                name: Renderers Arcmenu Animation Duration
-                desc: 编辑此 UI 下的 renderers.arcmenu.animation.duration 配置。
+                name: ArcMenu 动画时长
+                desc: 指定每次界面动画的持续时间。
             more-menu:
               columns:
-                name: Renderers Arcmenu More Menu Columns
-                desc: 编辑此 UI 下的 renderers.arcmenu.more-menu.columns 配置。
+                name: ArcMenu 附加操作列数
+                desc: 附加操作菜单中每行显示的按钮数量。
             tooltip:
               enabled:
-                name: Renderers Arcmenu Tooltip Enabled
-                desc: 编辑此 UI 下的 renderers.arcmenu.tooltip.enabled 配置。
+                name: 启用 ArcMenu 悬停提示
+                desc: 鼠标指向条目时显示详细说明。
               width:
-                name: Renderers Arcmenu Tooltip Width
-                desc: 编辑此 UI 下的 renderers.arcmenu.tooltip.width 配置。
+                name: 悬停提示宽度
+                desc: 提示框宽度。超过可用宽度的文字将换行。
               font-size:
-                name: Renderers Arcmenu Tooltip Font Size
-                desc: 编辑此 UI 下的 renderers.arcmenu.tooltip.font-size 配置。
+                name: 悬停提示字号
+                desc: 提示框内文字的缩放比例。
               padding:
-                name: Renderers Arcmenu Tooltip Padding
-                desc: 编辑此 UI 下的 renderers.arcmenu.tooltip.padding 配置。
+                name: 悬停提示内边距
+                desc: 提示文字与提示框边缘之间的距离。
         style:
           name: '界面样式'
-          desc: '选择这个菜单使用的共享 UI 样式。'
+          desc: '指定当前菜单使用的共享界面样式。'
     root_menu:
       title: '菜单预设'
       fields:
         shop-items:
           name: '商品槽位标记'
-          desc: '按商店里的商品顺序分配槽位。只填一个标记时，可以在布局里重复使用。'
+          desc: '按商品顺序分配槽位。仅指定一个标记时，可在布局中重复使用。'
         previous-page-item:
           name: '上一页按钮'
-          desc: '用布局字符作为按钮的键，再设置图标和第一页的显示方式。'
+          desc: '以布局标记为键，设置上一页按钮的图标和首页显示方式。'
         next-page-item:
           name: '下一页按钮'
-          desc: '用布局字符作为按钮的键，再设置图标和最后一页的显示方式。'
+          desc: '以布局标记为键，设置下一页按钮的图标和末页显示方式。'
         content:
           name: 菜单正文
-          desc: Form、Dialog 与图形菜单共用的正文。
+          desc: 表单、对话框和图形菜单共用的正文。
         ui:
-          name: 统一菜单 UI
+          name: 菜单界面
           desc: 菜单类型、布局、商品样式和渲染器配置。
         input-item:
           name: 输入槽标识
-          desc: Inventory layout 中用于输入槽的标识。
+          desc: 标记箱子菜单中接收玩家物品的槽位。
         result-item:
           name: 结果槽标识
-          desc: Inventory layout 中用于结果槽的标识。
+          desc: 标记箱子菜单中显示结果的槽位。
         action-items:
           name: 搜索操作按钮
-          desc: 输入关键词、清空搜索等按钮。
+          desc: 用于输入关键词或清除筛选条件的按钮。
         state-items:
           name: 搜索状态按钮
-          desc: 搜索状态显示按钮。
+          desc: 根据当前搜索状态显示提示信息。
         no-result-item:
           name: 无搜索结果
           desc: 没有匹配商品时的显示配置。
@@ -1060,49 +1064,49 @@ editor:
           desc: 收藏编辑模式下的结果商品说明。
         edit-mode-item:
           name: 收藏编辑切换按钮
-          desc: 编辑模式启用前后的按钮显示。
+          desc: 分别设置浏览模式和编辑模式下的按钮外观。
         empty-item:
           name: 空收藏显示
           desc: 尚未使用的收藏结果槽显示。
         amount-items:
           name: 数量按钮
-          desc: Inventory 数量控制按钮；ArcMenu 使用商品详情。
+          desc: 调整箱子菜单中的交易份数。ArcMenu 在商品详情中调整份数。
         display-items:
           name: 商品预览标识
-          desc: Inventory layout 中显示所选商品的标识列表。
+          desc: 标记箱子菜单中展示所选商品的槽位。
         display-items-ui:
-          name: 商品预览 UI
+          name: 商品预览样式
           desc: 支持此功能的图形菜单中的商品预览配置。
         confirm-items:
           name: 数量确认按钮
-          desc: Inventory 数量菜单中的购买和出售确认按钮。
+          desc: 在箱子菜单中确认购买或出售所选数量的商品。
         confirm-item:
           name: 出售确认标识
-          desc: Inventory 出售确认槽使用的标识。
+          desc: 标记箱子菜单中确认出售的槽位。
         confirm-button:
           name: 出售确认按钮
           desc: 物品出售菜单的确认按钮。
         max-sell-amount:
           name: 最大出售数量
-          desc: 此物品出售菜单接受的最大数量。
+          desc: 每次通过物品出售菜单可出售的物品数量上限。
         title:
           name: '标题'
           desc: '所选菜单类型共用的标题。'
         size:
-          name: '大小'
-          desc: '菜单大小，通常是 9 的倍数。'
+          name: '菜单容量'
+          desc: '箱子菜单的槽位总数，取值为 9 至 54 之间的 9 的倍数。'
         dynamic-layout:
           name: '动态布局'
           desc: '是否每次打开菜单都重新解析布局。'
         bedrock:
           name: '基岩版设置'
-          desc: '基岩版显示和兼容相关设置。'
+          desc: '设置基岩版表单的内容和交互方式。'
           enabled:
             name: '启用'
-            desc: '这个菜单是否启用基岩版兼容支持。'
+            desc: '允许基岩版玩家使用表单打开此菜单。'
           content:
-            name: '内容'
-            desc: '这个菜单使用的基岩版内容值。'
+            name: '表单正文'
+            desc: '基岩版表单标题下方的说明文字。'
           click-event:
             name: '基岩版商品点击动作'
             desc: '点击商品时执行的默认动作。'
@@ -1131,28 +1135,28 @@ editor:
           desc: '菜单关闭时执行的动作。'
         buttons:
           name: '按钮列表'
-          desc: '这个菜单中配置的全部按钮。'
+          desc: '当前菜单包含的全部按钮。'
         custom-command:
           name:
             name: '命令名称'
-            desc: '玩家可以用来打开这个菜单的指令名。'
+            desc: '玩家打开菜单时使用的命令。'
           description:
             name: '命令描述'
-            desc: '这个菜单指令显示的描述文本。'
+            desc: '命令帮助中显示的菜单说明。'
         arcmenu:
           enabled:
             name: '启用 ArcMenu'
-            desc: '服务端已启用 ArcMenu 时，用它打开这个菜单。'
+            desc: '全局启用 ArcMenu 后，允许此菜单以图形界面打开。'
           content:
             name: 'ArcMenu 正文'
             desc: '显示在 ArcMenu 标题下方的文字。'
         dialog:
           enabled:
             name: '启用对话框'
-            desc: '服务端已启用对话框时，用对话框打开这个菜单。'
+            desc: '全局启用原生对话框后，允许此菜单以对话框打开。'
           layout:
             name: '对话框布局'
-            desc: '选择对话框里商品和按钮的排列方式。'
+            desc: '设置商品和操作按钮在对话框中的排列方式。'
           content:
             name: '对话框正文'
             desc: '显示在对话框标题下方的文字。'
@@ -1161,10 +1165,10 @@ editor:
             desc: '设置对话框中单个按钮的宽度。'
           columns:
             name: '对话框按钮列数'
-            desc: '设置对话框里每行有几列按钮。'
+            desc: '对话框中每行显示的操作按钮数量。'
           info:
             name: '对话框商品详情'
-            desc: '设置商品详情对话框的标题和按钮等内容。'
+            desc: '设置商品详情对话框的标题、物品和按钮文字。'
           search:
             input:
               name: '对话框搜索输入提示'
@@ -1175,13 +1179,13 @@ editor:
                 desc: '显示在提交搜索关键词的按钮上。'
         display-items-padding-item:
           name: '商品预览填充物'
-          desc: '预览商品未占满槽位时，用这个物品填充。'
+          desc: '商品预览区域内未使用的槽位显示的物品。'
         input-items:
-          name: '多个输入槽标识'
-          desc: '填写布局里可放入物品的槽位标识。'
+          name: '输入槽位标记'
+          desc: '标记布局中允许玩家放入物品的槽位。'
         result-items:
-          name: '多个收藏结果槽标识'
-          desc: '填写布局里用来显示收藏商品的槽位标识。'
+          name: '收藏展示槽位标记'
+          desc: '标记布局中显示已收藏商品的槽位。'
     shop_page_button:
       title: '翻页按钮'
       fields:
@@ -1196,40 +1200,40 @@ editor:
           desc: '开启后，最后一页不显示下一页按钮。'
         hidden-item:
           name: '隐藏时的替代物品'
-          desc: '按钮隐藏时在原位置显示这个物品。留空就空着。'
+          desc: '按钮隐藏时在原槽位显示的物品。未设置时保留空槽。'
     shop_item:
       title: '商品预设'
       fields:
         ui:
-          name: 按钮与商品 UI
+          name: 按钮与商品界面
           desc: 可见性、图标、布局、字体和商品操作显示。
         display-name:
-          name: '显示名'
-          desc: '这个商品的逻辑显示名称。'
+          name: '显示名称'
+          desc: '消息和占位符中使用的商品名称。'
         display-item:
-          name: '显示物品'
-          desc: '菜单里展示给玩家看的物品。'
+          name: '展示物品'
+          desc: '设置商品在菜单中的外观，不影响实际交易的物品。'
         add-lore:
-          name: '追加 Lore'
-          desc: '额外追加到显示物品上的 lore 列表。'
+          name: '追加物品描述'
+          desc: '附加在展示物品原有描述末尾的文本。'
         price-mode:
           name: '价格模式'
-          desc: '多个价格条目如何组合判定。'
+          desc: '购买时决定需支付的费用，出售时决定获得的奖励，以及批量交易的计价方式。'
         product-mode:
-          name: '产物模式'
-          desc: '多个产物条目如何组合发放。'
+          name: '商品模式'
+          desc: '设置每次交易选取的商品条目以及批量交易的组合方式。'
         products:
-          name: '产物列表'
-          desc: '买入后给玩家，或卖出时向玩家收取的 single thing 列表。'
+          name: '商品内容'
+          desc: '玩家购买时获得、出售时交付的物品或货币。'
         buy-prices:
           name: '购买价格'
-          desc: '玩家购买时需要支付的 single thing 列表。'
+          desc: '每份商品所需支付的货币、经验或物品。'
         sell-prices:
           name: '出售价格'
-          desc: '玩家出售后会得到的 single thing 列表。'
+          desc: '每份商品可获得的货币、经验或物品。'
         conditions:
           name: '共享条件'
-          desc: '旧写法下买卖共用的条件。'
+          desc: '购买和出售共用的交易条件。'
         buy-conditions:
           name: '购买条件'
           desc: '只在购买时检查的条件。'
@@ -1237,8 +1241,8 @@ editor:
           name: '出售条件'
           desc: '只在出售时检查的条件。'
         display-conditions:
-          name: '显示条件'
-          desc: '决定这个商品是否展示。'
+          name: '展示条件'
+          desc: '玩家满足条件时，菜单中显示该商品。'
         buy-actions:
           name: '购买动作'
           desc: '购买成功后执行的动作。'
@@ -1250,128 +1254,128 @@ editor:
           desc: '交易失败后执行的动作。'
         click-event:
           name: '点击事件'
-          desc: '这个商品按钮自己的点击规则。'
+          desc: '为当前商品指定鼠标或键盘操作对应的交易动作。'
         buy-more:
-          name: 'Buy More'
-          desc: '是否允许打开数量选择 GUI。'
+          name: '允许选择数量'
+          desc: '允许玩家在交易前选择交易份数。'
         buy-more-menu:
-          name: 'Buy More 菜单'
-          desc: '这个商品专属的数量选择菜单。'
+          name: '数量选择菜单'
+          desc: '指定当前商品使用的数量选择菜单。'
           menu:
             name: '菜单文件'
-            desc: '数量菜单文件；ArcMenu 的 select-amount 直接打开商品详情。'
+            desc: '用于选择交易份数的菜单文件。ArcMenu 直接打开商品详情。'
           max-amount:
-            name: '最大数量'
-            desc: '最大可选数量，也限制 ArcMenu 商品详情中的数量调整。'
+            name: '最大交易份数'
+            desc: '单次交易可选择的最大份数，同时适用于 ArcMenu 商品详情。'
           hide-message:
-            name: '隐藏消息'
-            desc: '是否隐藏这个商品的成功消息。'
+            name: '隐藏交易提示'
+            desc: '隐藏当前商品交易成功时的默认消息。'
           allow-favourite:
             name: '允许收藏'
-            desc: '是否允许这个商品被加入收藏菜单。'
+            desc: '允许玩家将商品加入收藏夹。'
           sell-all:
-            name: '启用 Sell All'
-            desc: '是否允许这个商品参与 sell-all。'
+            name: '允许全部出售'
+            desc: '允许一次出售背包中符合交易要求的全部物品。'
         as-sub-button:
           name: '作为子按钮'
-          desc: '把这个商品作为另一个商品的子按钮显示。'
+          desc: '在当前槽位显示另一件商品的交易入口。'
         default-buy-amount:
-          name: '默认购买数量'
-          desc: '直接购买的份数，范围 1-9999，默认 1；子按钮未设置时继承目标商品。'
+          name: '默认购买份数'
+          desc: '直接购买的份数，范围为 1 至 9999，默认为 1。子按钮未设置时继承目标商品的值。'
         dialog:
           show-sprite:
-            name: '显示 Sprite'
-            desc: '显示或隐藏文字中的 Sprite；未设置时使用自动规则。'
+            name: '显示文字图标'
+            desc: '控制文字中的 Sprite 图标。未设置时遵循全局规则。'
         default-sell-amount:
-          name: '默认回收数量'
-          desc: '直接回收的份数，范围 1-9999，默认 1；子按钮未设置时继承目标商品。'
+          name: '默认出售份数'
+          desc: '直接出售的份数，范围为 1 至 9999，默认为 1。子按钮未设置时继承目标商品的值。'
         bedrock:
           name: '基岩版设置'
-          desc: '这个商品的基岩版专用显示设置。'
+          desc: '设置商品在基岩版表单中的外观和点击行为。'
           click-event:
             name: '基岩版点击动作'
             desc: '基岩版点击商品时直接执行的动作，如 select-amount；仅 LEFT 生效。'
           hide:
             name: '隐藏'
-            desc: '是否在基岩版中隐藏这个商品。'
+            desc: '在基岩版表单中隐藏商品。'
           icon:
             name: '图标'
-            desc: '这个商品的基岩版图标值或 url。'
+            desc: '基岩版表单使用的纹理路径或图片 URL。'
         limits:
           name: '共享限制'
-          desc: '买卖共用的库存/次数限制。'
+          desc: '购买和出售共用的库存或交易次数限制。'
         limits-conditions:
           name: '共享限制条件组'
-          desc: '为共享限制定义可复用的条件组 id。'
+          desc: '指定共享限额所对应的条件组 ID。'
         buy-limits:
           name: '购买限制'
           desc: '购买时使用的库存或次数限制。'
         buy-limits-conditions:
           name: '购买限制条件组'
-          desc: '为购买限制定义可复用的条件组 id。'
+          desc: '指定购买限额所对应的条件组 ID。'
         sell-limits:
           name: '出售限制'
           desc: '出售时使用的库存或次数限制。'
         sell-limits-conditions:
           name: '出售限制条件组'
-          desc: '为出售限制定义可复用的条件组 id。'
+          desc: '指定出售限额所对应的条件组 ID。'
         buy-times-reset-mode:
           name: '购买重置模式'
-          desc: '购买次数按照什么规则重置。'
+          desc: '指定购买次数的重置规则。'
         buy-times-reset-time:
           name: '购买重置时间'
-          desc: '购买次数在什么时间重置。'
+          desc: '购买次数的重置时刻或间隔。'
         buy-times-reset-time-format:
           name: '购买重置时间格式'
           desc: '用于解析购买重置时间的时间格式。'
         buy-times-reset-value:
           name: '购买重置值'
-          desc: '购买次数重置时设置成的值。'
+          desc: '每次重置后的购买次数。'
         buy-times-max-value:
-          name: '购买最大值'
+          name: '购买次数上限'
           desc: '重置前允许达到的购买次数上限。'
         shared-use-times:
-          name: '共享限购组'
-          desc: '填写同一个组 id 的商品会共享 buy/sell times 与冷却数据。'
+          name: '共享交易次数组'
+          desc: '组 ID 相同的商品共用购买次数、出售次数和冷却时间。'
         sell-times-reset-mode:
           name: '出售重置模式'
-          desc: '出售次数按照什么规则重置。'
+          desc: '指定出售次数的重置规则。'
         sell-times-reset-time:
           name: '出售重置时间'
-          desc: '出售次数在什么时间重置。'
+          desc: '出售次数的重置时刻或间隔。'
         sell-times-reset-time-format:
           name: '出售重置时间格式'
           desc: '用于解析出售重置时间的时间格式。'
         sell-times-reset-value:
           name: '出售重置值'
-          desc: '出售次数重置时设置成的值。'
+          desc: '每次重置后的出售次数。'
         sell-times-max-value:
-          name: '出售最大值'
+          name: '出售次数上限'
           desc: '重置前允许达到的出售次数上限。'
         allow-favourite:
           name: '允许收藏'
-          desc: '允许玩家把这个商品加入收藏。'
+          desc: '允许玩家将商品加入收藏夹。'
         buy-prices-conditions:
           name: '购买价格条件'
           desc: '按价格条目 ID 设置使用该价格的条件。'
         display-item-conditions:
           name: '展示物品条件'
-          desc: '决定在什么情况下显示各个版本的展示物品。'
+          desc: '分别指定各展示物品的适用条件。'
         hide-message:
           name: '隐藏交易提示'
-          desc: '开关这个商品的交易提示。'
+          desc: '隐藏当前商品交易成功时的默认消息。'
         menu-visibility:
-          name: '显示在哪些界面'
-          desc: '分别设置商品在各种界面中是否出现。'
+          name: '界面可见性'
+          desc: '分别指定商品在箱子菜单、表单、对话框和图形界面中是否可见。'
         price-modifier:
           name: '启用价格修正'
-          desc: '允许这个商品使用全局配置中的价格修正规则。'
+          desc: '对当前商品应用全局价格修正规则。'
         products-conditions:
-          name: '交付物品条件'
+          name: '商品内容条件'
           desc: '按商品条目 ID 设置使用该条目的条件。'
         sell-all:
           name: '允许全部出售'
-          desc: '允许玩家一次出售背包中能卖给该商品的物品。'
+          desc: '允许一次出售背包中符合交易要求的全部物品。'
         sell-prices-conditions:
           name: '出售价格条件'
           desc: '按价格条目 ID 设置使用该价格的条件。'
@@ -1379,84 +1383,84 @@ editor:
       title: '按钮预设'
       fields:
         ui:
-          name: 按钮与商品 UI
+          name: 按钮与商品界面
           desc: 可见性、图标、布局、字体和商品操作显示。
         dialog:
           show-sprite:
-            name: '显示 Sprite'
-            desc: '显示或隐藏文字中的 Sprite；未设置时使用自动规则。'
+            name: '显示文字图标'
+            desc: '控制文字中的 Sprite 图标。未设置时遵循全局规则。'
           layout:
             name: '对话框显示样式'
-            desc: '给这个按钮指定对话框样式。'
+            desc: '指定按钮在原生对话框中的显示方式。'
         display-item:
-          name: '显示物品'
-          desc: '这个按钮使用的显示物品。'
+          name: '展示物品'
+          desc: '设置按钮在菜单中的图标、名称和描述。'
         actions:
           name: '动作'
-          desc: '点击这个按钮后执行的动作。'
+          desc: '点击按钮后执行的动作。'
         fail-actions:
           name: '失败动作'
           desc: '当按钮条件不满足时执行的动作。'
         conditions:
           name: '条件'
-          desc: '使用这个按钮前必须满足的条件。'
+          desc: '玩家使用按钮前必须满足的条件。'
         display-conditions:
-          name: '显示条件'
-          desc: '决定这个按钮是否显示的条件。'
+          name: '展示条件'
+          desc: '玩家满足条件时，菜单中显示该按钮。'
         display-item-conditions:
           name: '展示物品条件'
-          desc: '决定在什么情况下显示各个版本的展示物品。'
+          desc: '分别指定各展示物品的适用条件。'
         menu-visibility:
-          name: '显示在哪些界面'
-          desc: '分别设置按钮在各种界面中是否出现。'
+          name: '界面可见性'
+          desc: '分别指定按钮在箱子菜单、表单、对话框和图形界面中是否可见。'
     limits_section:
       title: '限制预设'
       fields:
         default:
           name: '默认限制'
-          desc: '当玩家没有匹配任何自定义限制条件组时使用的限制值。'
+          desc: '玩家未满足任何自定义限额条件时使用的默认值。'
         global:
-          name: '全局限制'
-          desc: '对整个服务器共享生效的这个商品限制值。'
+          name: '全服限制'
+          desc: '所有玩家共用的商品交易上限。'
     single_thing:
-      title: 'Single Thing 预设'
+      title: '交易条目预设'
       fields:
         display:
-          name: '识别出的 Thing 类型'
-          desc: '插件会根据当前已有字段自动识别这个 single thing 的类型。'
+          name: '条目类型'
+          desc: '根据已填写的字段自动识别物品、货币或其他条目类型。'
         inline-item:
-          name: 'ItemFormat'
-          desc: '把物品拖进来后刷新 item-format 字段，同时保留通用控制字段。'
+          name: '物品格式'
+          desc: '更新物品属性，保留条件、动作等通用设置。'
         inline-economy:
-          name: 'EconomyFormat'
-          desc: '把这个 single thing 切换成经济格式，同时保留数量、动作和条件字段。'
+          name: '货币格式'
+          desc: '将当前条目转为货币格式，保留数量、动作和条件。'
         amount:
           name: '数量'
-          desc: '数量值。可按场景写固定值、公式或占位符。'
+          desc: '每份商品的物品数量或金额。可使用固定值、公式或占位符。'
         material:
           name: '材质'
-          desc: '普通原版物品格式使用的基础材质。'
+          desc: '原版物品使用的材质 ID。'
         hook-plugin:
-          name: '挂钩物品插件'
-          desc: '这个 single thing 使用的外部物品插件名。'
+          name: '物品来源插件'
+          desc: '提供自定义物品的插件名称。'
         hook-item:
-          name: '挂钩物品 ID'
-          desc: '外部物品插件中的物品 id。'
+          name: '外部物品 ID'
+          desc: '物品在来源插件中的 ID。'
         match-item:
           name: '匹配物品'
-          desc: '使用匹配规则，而不是精确物品堆。'
+          desc: '按指定属性匹配物品，无需所有属性完全一致。'
         match-placeholder:
           name: '匹配占位符'
           desc: '用于读取自定义比较值的占位符。'
         economy-plugin:
           name: '经济插件'
-          desc: '这个价格条目使用的经济提供者插件。'
+          desc: '为当前条目提供货币的插件名称。'
         economy-type:
-          name: '经济类型'
-          desc: '货币类型、经验、等级，或多货币 id。'
+          name: '货币类型'
+          desc: '原版经验值、经验等级或第三方插件中的货币 ID。'
         placeholder:
-          name: '显示占位符'
-          desc: '显示在 lore 和价格占位符里的文本。'
+          name: '显示格式'
+          desc: '物品描述和价格占位符中显示的文本。'
         min-amount:
           name: '最小数量'
           desc: '当 amount 是动态值时允许的最小值。'
@@ -1464,41 +1468,41 @@ editor:
           name: '最大数量'
           desc: '当 amount 是动态值时允许的最大值。'
         start-apply:
-          name: '开始生效'
-          desc: '从第几次交易开始生效。'
+          name: '起始交易次数'
+          desc: '达到指定交易次数后，条目开始生效。'
         end-apply:
-          name: '结束生效'
-          desc: '到第几次交易后停止生效。'
+          name: '截止交易次数'
+          desc: '超出指定交易次数后，条目不再生效。'
         apply:
-          name: '生效列表'
-          desc: '只在这些交易次数上生效。'
+          name: '指定交易次数'
+          desc: '仅在列出的交易次数生效。'
         apply-conditions:
-          name: '参与条件'
-          desc: '决定这个 single thing 是否参与当前交易。'
+          name: '适用条件'
+          desc: '仅在满足条件时将此条目纳入交易。'
         require-conditions:
-          name: '要求条件'
-          desc: '选中这个 single thing 后，交易继续前必须满足的条件。'
+          name: '必要条件'
+          desc: '选用此条目后，玩家必须满足全部必要条件才能完成交易。'
         give-actions:
-          name: '给予动作'
-          desc: '给予这个 single thing 时执行的动作。'
+          name: '发放动作'
+          desc: '发放此条目的物品或货币时执行的动作。'
         take-actions:
           name: '扣除动作'
-          desc: '扣除这个 single thing 时执行的动作。'
+          desc: '扣除此条目的物品或货币时执行的动作。'
         give-item:
-          name: '给予物品'
-          desc: '关闭后如果禁用，就只执行 give-actions 而不真正给物品。'
+          name: '发放物品'
+          desc: '关闭后仅执行 give-actions，不发放物品。'
         take:
-          name: '真正扣除'
-          desc: '关闭后只检查是否拥有，而不真正扣除。'
+          name: '扣除物品或货币'
+          desc: '关闭后仅检查玩家持有的数量或余额，不实际扣除。'
         shared-price:
           name: '共享价格'
           desc: '选择 shared_prices 目录中的价格模板。'
         hook-item-type:
-          name: '物品插件的分类'
-          desc: '在物品插件需要分类时，填写该物品的分类。'
+          name: '外部物品分类'
+          desc: '来源插件用于识别物品的分类名称。'
         sprite:
           name: '物品图标'
-          desc: '设置支持图标的界面中使用的 sprite ID。'
+          desc: '指定支持文字图标的界面使用的 Sprite ID。'
     action_entry:
       title: '动作预设'
       fields:
@@ -1506,26 +1510,26 @@ editor:
           name: '类型'
           desc: '要执行的动作类型。'
         start-apply:
-          name: '开始生效'
-          desc: '从第几次交易开始执行。'
+          name: '起始交易次数'
+          desc: '达到指定交易次数后，动作开始生效。'
         end-apply:
-          name: '结束生效'
-          desc: '到第几次交易后停止执行。'
+          name: '截止交易次数'
+          desc: '超出指定交易次数后，动作不再执行。'
         apply:
-          name: '生效列表'
-          desc: '只在这些交易次数上执行。'
+          name: '指定交易次数'
+          desc: '仅在列出的交易次数执行动作。'
         multi-once:
-          name: '多次交易仅一次'
-          desc: '多买/多卖时只执行一次。'
+          name: '批量交易仅执行一次'
+          desc: '一次购买或出售多份商品时，动作仅执行一次。'
         sell-all-once:
-          name: 'Sell All 仅一次'
-          desc: 'sell-all 时只执行一次。'
+          name: '全部出售仅执行一次'
+          desc: '执行全部出售操作时，动作仅执行一次。'
         open-once:
-          name: '单次打开'
+          name: '仅首次打开时执行'
           desc: '菜单重开时不重复执行。'
         click-type:
           name: '点击类型'
-          desc: '限制这个动作只在指定点击类型下触发。'
+          desc: '仅在玩家使用指定点击方式时执行动作。'
         bedrock-only:
           name: '仅基岩版'
           desc: '只对基岩版玩家执行。'
@@ -1537,31 +1541,31 @@ editor:
           desc: '只在指定失败类型下执行。'
         message:
           name: '消息'
-          desc: '这个动作发送的消息文本。'
+          desc: '发送给玩家的消息内容。'
         main-title:
           name: '主标题'
-          desc: '标题主文本。'
+          desc: '屏幕中央显示的主标题文字。'
         sub-title:
           name: '副标题'
-          desc: '标题副文本。'
+          desc: '主标题下方显示的辅助文字。'
         fade-in:
-          name: '淡入'
-          desc: '淡入时间，单位 ticks。'
+          name: '淡入时长'
+          desc: '标题从透明到完全显示所需的游戏刻数。'
         stay:
-          name: '停留'
-          desc: '停留时间，单位 ticks。'
+          name: '停留时长'
+          desc: '标题保持完全显示的游戏刻数。'
         fade-out:
-          name: '淡出'
-          desc: '淡出时间，单位 ticks。'
+          name: '淡出时长'
+          desc: '标题从完全显示到消失所需的游戏刻数。'
         sound:
           name: '声音'
-          desc: '要播放的声音 id。'
+          desc: '播放的声音 ID。'
         volume:
           name: '音量'
-          desc: '声音音量值。'
+          desc: '调整声音的播放音量。'
         particle:
           name: '粒子'
-          desc: '要生成的粒子 id。'
+          desc: '生成的粒子类型 ID。'
         count:
           name: '数量'
           desc: '要生成的粒子数量。'
@@ -1579,43 +1583,43 @@ editor:
           desc: '粒子速度。'
         command:
           name: '命令'
-          desc: '这个动作执行的命令。'
+          desc: '触发动作时执行的命令。'
         shop:
           name: '商店'
-          desc: '这个动作使用的目标商店 id。'
+          desc: '动作指向的商店 ID。'
         menu:
           name: '菜单'
-          desc: '这个动作使用的目标菜单 id。'
+          desc: '动作指向的菜单 ID。'
         item:
           name: '商品'
-          desc: '这个动作使用的目标商品或物品 id。'
+          desc: '动作指向的商品或物品 ID。'
         amount:
           name: '数量'
-          desc: '这个动作使用的数量值。'
+          desc: '购买或出售操作使用的交易份数。'
         sell-all:
-          name: 'Sell All'
-          desc: '是否处理所有匹配物品。'
+          name: '全部出售'
+          desc: '一次出售所有符合条件的物品。'
         rate:
           name: '概率'
           desc: '成功概率，范围 0 到 100。'
         actions:
           name: '嵌套动作'
-          desc: '这个动作内部继续执行的动作列表。'
+          desc: '触发当前动作后继续执行的动作列表。'
         conditions:
           name: '条件'
-          desc: '这个动作内部使用的条件列表。'
+          desc: '决定后续动作是否执行的条件。'
         server:
           name: '服务器'
           desc: '目标服务器名称。'
         potion:
           name: '药水效果'
-          desc: '药水效果 id。'
+          desc: '应用的药水效果 ID。'
         duration:
           name: '持续时间'
-          desc: '持续时间，单位 ticks。'
+          desc: '药水效果持续的游戏刻数。'
         level:
           name: '等级'
-          desc: '这个动作使用的等级值。'
+          desc: '指定药水效果或生成生物的等级。'
         ambient:
           name: '环境效果'
           desc: '是否作为环境效果显示。'
@@ -1627,10 +1631,10 @@ editor:
           desc: '是否显示状态图标。'
         entity:
           name: '实体'
-          desc: '要生成的实体或 MythicMob id。'
+          desc: '生成的实体类型或 MythicMobs 生物 ID。'
         world:
           name: '世界'
-          desc: '这个动作使用的世界名。'
+          desc: '传送或生成实体的目标世界名称。'
         x:
           name: 'X'
           desc: 'X 坐标。'
@@ -1641,26 +1645,26 @@ editor:
           name: 'Z'
           desc: 'Z 坐标。'
         yaw:
-          name: 'Yaw'
-          desc: '朝向 yaw。'
+          name: '水平朝向'
+          desc: '设置目标位置的水平朝向角度。'
         pitch:
-          name: 'Pitch'
-          desc: '朝向 pitch 或声音音高。'
+          name: '俯仰角或音高'
+          desc: '传送时指定俯仰角，播放声音时指定音高。'
         cancel-actions:
           name: '取消时执行'
-          desc: '玩家取消聊天输入时执行这里的动作。'
+          desc: '玩家取消聊天输入时执行的动作。'
         description:
           name: '聊天输入提示'
-          desc: '让玩家知道需要在聊天栏输入什么。'
+          desc: '提示玩家在聊天栏输入的内容和格式。'
         reopen-on-cancel:
           name: '取消后打开原菜单'
-          desc: '玩家取消输入时回到刚才的菜单。'
+          desc: '玩家取消输入后重新打开原菜单。'
         reopen-on-submit:
           name: '提交后打开原菜单'
-          desc: '玩家提交输入时回到刚才的菜单。'
+          desc: '玩家提交输入后重新打开原菜单。'
         time:
           name: '延迟时间'
-          desc: '等待多少游戏刻再执行动作，20 刻约为 1 秒。'
+          desc: '执行后续动作前的等待时间，单位为游戏刻。正常情况下，20 游戏刻约为 1 秒。'
     condition_entry:
       title: '条件预设'
       fields:
@@ -1668,17 +1672,17 @@ editor:
           name: '类型'
           desc: '要检查的条件类型。'
         start-apply:
-          name: '开始生效'
-          desc: '从第几次交易开始检查。'
+          name: '起始交易次数'
+          desc: '达到指定交易次数后，开始检查条件。'
         end-apply:
-          name: '结束生效'
-          desc: '到第几次交易后停止检查。'
+          name: '截止交易次数'
+          desc: '超出指定交易次数后，停止检查条件。'
         apply:
-          name: '生效列表'
-          desc: '只在这些交易次数上检查。'
+          name: '指定交易次数'
+          desc: '仅在列出的交易次数检查条件。'
         click-type:
           name: '点击类型'
-          desc: '限制这个条件只在指定点击类型下检查。'
+          desc: '仅在玩家使用指定点击方式时检查条件。'
         bedrock-only:
           name: '仅基岩版'
           desc: '只对基岩版玩家检查。'
@@ -1686,17 +1690,17 @@ editor:
           name: '仅 Java 版'
           desc: '只对 Java 版玩家检查。'
         meet-actions:
-          name: '满足动作'
+          name: '条件满足时的动作'
           desc: '条件满足时执行的动作。'
         not-meet-actions:
-          name: '不满足动作'
+          name: '条件未满足时的动作'
           desc: '条件不满足时执行的动作。'
         permission:
           name: '权限'
           desc: '玩家必须拥有的权限节点。'
         placeholder:
           name: '占位符'
-          desc: '这个条件使用的占位符。'
+          desc: '提供待比较值的占位符。'
         rule:
           name: '规则'
           desc: '比较规则，例如 ==、>=、<=。'
@@ -1705,19 +1709,19 @@ editor:
           desc: '用于比较的目标值。'
         menu:
           name: '菜单'
-          desc: '要求玩家当前打开的菜单 id。'
+          desc: '玩家当前打开的菜单必须与该 ID 一致。'
         menu-type:
           name: '菜单类型'
           desc: '要求玩家当前打开的菜单类型，例如 Favourite 或 Search。'
         biome:
           name: '生物群系'
-          desc: '要求所在的生物群系名称。'
+          desc: '玩家所在位置必须符合的生物群系。'
         world:
           name: '世界'
-          desc: '要求所在的世界名称。'
+          desc: '玩家所在的世界必须与该名称一致。'
         conditions:
           name: '嵌套条件'
-          desc: '这个条件内部继续使用的条件列表。'
+          desc: '由当前条件组合判断的子条件列表。'
 
     ui_area:
       title: '布局区域'
@@ -1730,13 +1734,13 @@ editor:
           desc: '选择横向或纵向排列。'
         columns:
           name: '列数'
-          desc: '设置网格每行有几列。'
+          desc: '每行可容纳的条目数量。'
         rows:
           name: '行数'
-          desc: '设置网格有几行。'
+          desc: '网格区域内可用的总行数。'
         gap:
           name: '默认间距'
-          desc: '没有单独设置横向或纵向间距时使用。'
+          desc: '未单独指定横向或纵向间距时使用的默认值。'
         gap-x:
           name: '横向间距'
           desc: '设置相邻两列之间的距离。'
@@ -1744,26 +1748,26 @@ editor:
           name: '纵向间距'
           desc: '设置相邻两行之间的距离。'
         cell-height:
-          name: '网格格子高度'
-          desc: '设置每个网格格子的高度。'
+          name: '单元格高度'
+          desc: '网格中每个单元格占用的高度。'
         item-height:
           name: '堆叠条目高度'
-          desc: '设置堆叠区域里每个条目的高度。'
+          desc: '纵向排列时每个条目占用的高度。'
         item-width:
           name: '堆叠条目宽度'
           desc: '设置横向堆叠时每个条目的宽度。'
         background-enabled:
           name: '显示区域背景'
-          desc: '在 ArcMenu 中为这个区域绘制背景。'
+          desc: '在 ArcMenu 中绘制当前区域的背景。'
         background-padding:
-          name: '背景留边'
+          name: '背景边距'
           desc: '设置区域背景边缘留出的空间。'
         x:
           name: '横向位置'
-          desc: '离左侧有多远。'
+          desc: '区域左边缘相对于画布左边缘的水平偏移。'
         y:
           name: '纵向位置'
-          desc: '离顶部有多远。'
+          desc: '区域上边缘相对于画布上边缘的垂直偏移。'
         width:
           name: '宽度'
           desc: '设置在画布上占用的宽度。'
@@ -1775,25 +1779,25 @@ editor:
       fields:
         enabled:
           name: '显示页眉'
-          desc: '在菜单上显示这条页眉文字。'
+          desc: '控制当前页眉文字是否可见。'
         text:
           name: '页眉文字'
-          desc: '输入要显示的内容，可以使用占位符。'
+          desc: '菜单顶部显示的文字，支持占位符。'
         align:
           name: '文字对齐'
-          desc: '让文字靠左、居中或靠右。'
+          desc: '指定文字左对齐、居中或右对齐。'
         bold:
           name: '加粗'
-          desc: '让这条页眉使用粗体。'
+          desc: '以粗体显示页眉文字。'
         font-size:
           name: '字号'
           desc: '调整页眉文字的大小。'
         x:
           name: '横向位置'
-          desc: '离左侧有多远。'
+          desc: '页眉左边缘相对于画布左边缘的水平偏移。'
         y:
           name: '纵向位置'
-          desc: '离顶部有多远。'
+          desc: '页眉上边缘相对于画布上边缘的垂直偏移。'
         width:
           name: '宽度'
           desc: '设置在画布上占用的宽度。'
@@ -1805,22 +1809,22 @@ editor:
       fields:
         background-enabled:
           name: '显示背景'
-          desc: '开关当前部分的背景绘制。'
+          desc: '控制当前区域是否显示背景。'
         decoration-enabled:
           name: '显示标题装饰'
-          desc: '开关标题周围的装饰。'
+          desc: '控制标题周围是否显示装饰。'
         dividers-enabled:
           name: '显示分隔线'
-          desc: '开关界面里的装饰分隔线。'
+          desc: '控制界面中的装饰分隔线是否可见。'
         enabled:
           name: '启用效果'
-          desc: '开关当前部分的视觉效果。'
+          desc: '控制当前区域是否启用视觉效果。'
         style:
           name: '装饰样式'
-          desc: '选择边框、四角、两者都用或关闭装饰。'
+          desc: '可仅显示边框或四角装饰、同时显示两者，或关闭装饰。'
         bevel:
           name: '立体边缘'
-          desc: '调整用来表现立体感的边缘颜色。'
+          desc: '通过边缘的明暗差异呈现立体效果。'
         button:
           name: '普通按钮'
           desc: '设置普通按钮的颜色。'
@@ -1847,49 +1851,49 @@ editor:
           desc: '设置鼠标指向商品时出现的提示框颜色。'
         accent:
           name: '强调色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         background:
           name: '背景色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         border:
           name: '边框色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         bottom:
           name: '底边色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         card:
           name: '商品卡片颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         color:
           name: '装饰颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         corner-color:
           name: '四角装饰颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         hover:
           name: '悬停颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         left:
           name: '左边缘颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         shadow:
           name: '阴影色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         sidebar:
           name: '侧栏颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         text:
           name: '文字颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
         top:
           name: '上边缘颜色'
-          desc: '输入 #RRGGBB 颜色。需要透明度时，用 #AARRGGBB。'
+          desc: '颜色格式为 #RRGGBB。包含透明度时使用 #AARRGGBB。'
     visibility_section:
-      title: '显示在哪些界面'
+      title: '界面可见性'
       fields:
         inventory:
-          name: '物品栏菜单'
-          desc: '在物品栏菜单中显示。'
+          name: '箱子菜单'
+          desc: '在箱子菜单中显示此条目。'
         form:
           name: '基岩版表单'
           desc: '在基岩版表单中显示。'
@@ -1910,40 +1914,40 @@ editor:
       fields:
         display-item:
           name: '按钮图标'
-          desc: '设置物品栏里显示的图标和文字。'
+          desc: '设置箱子菜单中显示的图标和文字。'
         add-amount:
-          name: '加减数量'
-          desc: '点击时增加多少。要减少就填负数。'
+          name: '份数增减量'
+          desc: '每次点击增加的交易份数。负数表示减少。'
         set-amount:
-          name: '设为指定数量'
-          desc: '点击时把数量设为这个值。将加减数量留空或设为 0。'
+          name: '固定交易份数'
+          desc: '点击时将交易份数设为指定值。仅在增减量为空或为 0 时生效。'
     buy_more_confirm:
       title: '交易确认按钮'
       fields:
         click-action:
-          name: '点击后执行'
+          name: '确认操作'
           desc: '选择确认时执行的购买、出售或自定义动作。'
         display-item:
           name: '按钮图标'
-          desc: '设置物品栏里显示的图标和文字。'
+          desc: '设置箱子菜单中显示的图标和文字。'
         modify-lore:
-          name: '在图标说明里显示交易信息'
-          desc: '用所选交易数量和价格更新按钮说明。'
+          name: '显示交易信息'
+          desc: '根据所选交易份数和价格更新按钮描述。'
     search_action:
       title: '搜索按钮'
       fields:
         action-type:
-          name: '点击后执行'
+          name: '搜索操作'
           desc: '选择打开关键词输入框、清空搜索或不执行动作。'
         display-item:
           name: '按钮图标'
-          desc: '设置物品栏里显示的图标和文字。'
+          desc: '设置箱子菜单中显示的图标和文字。'
     global_use_times:
       title: '全局交易次数设置'
       fields:
         default-max-value:
           name: '默认累计上限'
-          desc: '设置交易次数可累计到的默认上限。'
+          desc: '未自定义交易次数上限时使用的累计上限。'
         default-reset-mode:
           name: '默认重置模式'
           desc: '设置商品没有指定重置模式时的默认值。'
@@ -1952,7 +1956,7 @@ editor:
           desc: '按默认重置模式填写时长、时间点或占位符。'
         default-reset-time-format:
           name: '默认时间格式'
-          desc: '用 Java 日期时间格式来读取占位符返回的时间。'
+          desc: '解析占位符返回值时使用的 Java 日期时间格式。'
         default-reset-value:
           name: '默认重置值'
           desc: '设置触发重置时使用的默认次数。'
@@ -1964,43 +1968,43 @@ editor:
           desc: '设置该共享组的默认、全服或指定条件组限额。'
         buy-limits-conditions:
           name: '购买限制条件'
-          desc: '设置玩家归入哪个限额组的条件。'
+          desc: '根据玩家满足的条件分配对应的交易限额。'
         buy-times-max-value:
           name: '购买累计上限'
-          desc: '设置这个共享组可累计的最高次数。'
+          desc: '当前组内所有商品共用的购买次数累计上限。'
         buy-times-reset-mode:
           name: '购买次数重置模式'
-          desc: '选择共享次数什么时候重置。'
+          desc: '指定共享购买次数的重置规则。'
         buy-times-reset-time:
           name: '购买次数重置时间'
           desc: '按所选模式填写时长、时间点或占位符。'
         buy-times-reset-time-format:
           name: '购买重置时间格式'
-          desc: '用 Java 日期时间格式来读取占位符返回的时间。'
+          desc: '解析占位符返回值时使用的 Java 日期时间格式。'
         buy-times-reset-value:
           name: '购买次数重置值'
-          desc: '设置触发重置时使用的次数。'
+          desc: '重置后使用的交易次数。'
         sell-limits:
           name: '出售次数限制'
           desc: '设置该共享组的默认、全服或指定条件组限额。'
         sell-limits-conditions:
           name: '出售限制条件'
-          desc: '设置玩家归入哪个限额组的条件。'
+          desc: '根据玩家满足的条件分配对应的交易限额。'
         sell-times-max-value:
           name: '出售累计上限'
-          desc: '设置这个共享组可累计的最高次数。'
+          desc: '当前组内所有商品共用的出售次数累计上限。'
         sell-times-reset-mode:
           name: '出售次数重置模式'
-          desc: '选择共享次数什么时候重置。'
+          desc: '指定共享出售次数的重置规则。'
         sell-times-reset-time:
           name: '出售次数重置时间'
           desc: '按所选模式填写时长、时间点或占位符。'
         sell-times-reset-time-format:
           name: '出售重置时间格式'
-          desc: '用 Java 日期时间格式来读取占位符返回的时间。'
+          desc: '解析占位符返回值时使用的 Java 日期时间格式。'
         sell-times-reset-value:
           name: '出售次数重置值'
-          desc: '设置触发重置时使用的次数。'
+          desc: '重置后使用的交易次数。'
     click_event_section:
       title: '商品点击绑定'
       fields:
@@ -2018,4 +2022,4 @@ editor:
           desc: '选择一次出售所有匹配物品的点击方式。'
         select-amount:
           name: '选择数量'
-          desc: '选择打开数量菜单的点击方式。在 ArcMenu 中会打开商品详情。'
+          desc: '选择打开数量选择菜单的点击方式。ArcMenu 将打开商品详情。'

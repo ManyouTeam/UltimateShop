@@ -972,10 +972,6 @@ editor:
           name: 'Dynamické Rozloženie'
           desc: 'Znova zostaviť daný rozloženie pri každom čas daný ponuka otvorí.'
         bedrock:
-      search:
-        input: 'Vyhľadávanie'
-        buttons:
-          search: 'Vyhľadávanie'
           name: 'Bedrock Nastavenia'
           desc: 'Bedrock konkrétny zobrazenie a kompatibilita nastavenia.'
           enabled:
@@ -984,6 +980,12 @@ editor:
           content:
             name: 'Obsah'
             desc: 'Bedrock-konkrétny obsah hodnota pre tento ponuka.'
+          search:
+            input:
+              name: 'Vyhľadávanie'
+            buttons:
+              search:
+                name: 'Vyhľadávanie'
         layout:
           name: 'Rozloženie'
           desc: 'Rozloženie text zoznam použitá do umiestniť tlačidlá a produkty.'

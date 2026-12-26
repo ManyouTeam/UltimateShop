@@ -974,10 +974,6 @@ editor:
           name: 'Dinámico Diseño'
           desc: 'Reconstruir el diseño cada tiempo el menú abre.'
         bedrock:
-      search:
-        input: 'Búsqueda'
-        buttons:
-          search: 'Búsqueda'
           name: 'Bedrock Ajustes'
           desc: 'Bedrock específico visualización y compatibilidad ajustes.'
           enabled:
@@ -986,6 +982,12 @@ editor:
           content:
             name: 'Contenido'
             desc: 'Bedrock-específico contenido valor para este menú.'
+          search:
+            input:
+              name: 'Búsqueda'
+            buttons:
+              search:
+                name: 'Búsqueda'
         layout:
           name: 'Diseño'
           desc: 'Diseño texto lista usado a colocar botones y productos.'

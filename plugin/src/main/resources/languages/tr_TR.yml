@@ -973,10 +973,6 @@ editor:
           name: 'Dinamik Düzen'
           desc: 'Yeniden oluştur bu düzen her zaman bu menü açar.'
         bedrock:
-      search:
-        input: 'Arama'
-        buttons:
-          search: 'Arama'
           name: 'Bedrock Ayarlar'
           desc: 'Bedrock belirli gösterim ve uyumluluk ayarlar.'
           enabled:
@@ -985,6 +981,12 @@ editor:
           content:
             name: 'Içerik'
             desc: 'Bedrock-belirli içerik değer için bu menü.'
+          search:
+            input:
+              name: 'Arama'
+            buttons:
+              search:
+                name: 'Arama'
         layout:
           name: 'Düzen'
           desc: 'Düzen metin liste kullanılan için yerleştir düğmeler ve ürünler.'

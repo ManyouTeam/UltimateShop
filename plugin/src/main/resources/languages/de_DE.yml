@@ -973,10 +973,6 @@ editor:
           name: 'Dynamisch Layout'
           desc: 'Neu erstellen der Layout jedes Zeit der Menü öffnet.'
         bedrock:
-      search:
-        input: 'Suche'
-        buttons:
-          search: 'Suche'
           name: 'Bedrock Einstellungen'
           desc: 'Bedrock bestimmt Anzeige und Kompatibilität Einstellungen.'
           enabled:
@@ -985,6 +981,12 @@ editor:
           content:
             name: 'Inhalt'
             desc: 'Bedrock-bestimmt Inhalt Wert für dieser Menü.'
+          search:
+            input:
+              name: 'Suche'
+            buttons:
+              search:
+                name: 'Suche'
         layout:
           name: 'Layout'
           desc: 'Layout Text Liste verwendet zu platzieren Schaltflächen und Produkte.'

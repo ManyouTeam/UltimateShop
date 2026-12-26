@@ -972,10 +972,6 @@ editor:
           name: 'Dinâmico Layout'
           desc: 'Reconstruir o layout cada tempo o menu abre.'
         bedrock:
-      search:
-        input: 'Pesquisa'
-        buttons:
-          search: 'Pesquisa'
           name: 'Bedrock Configurações'
           desc: 'Bedrock específico exibição e compatibilidade configurações.'
           enabled:
@@ -984,6 +980,12 @@ editor:
           content:
             name: 'Conteúdo'
             desc: 'Bedrock-específico conteúdo valor para este menu.'
+          search:
+            input:
+              name: 'Pesquisa'
+            buttons:
+              search:
+                name: 'Pesquisa'
         layout:
           name: 'Layout'
           desc: 'Layout texto lista usado para colocar botões e produtos.'
