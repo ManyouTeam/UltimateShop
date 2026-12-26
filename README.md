@@ -2,7 +2,7 @@
 
 > **UltimateShop** is a powerful shop plugin for Spigot!
 
-[Visual configuration editor](web-editor/README.en.md) · [中文说明](web-editor/README.md) — edit shop rules, preview Chest, Dialog and FormUI menus, and export YAML in your browser.
+[Open UltimateShop Web Editor](https://manyouteam.github.io/UltimateShop/) · [English guide](web-editor/README.en.md) · [中文说明](web-editor/README.md) — edit shop rules, preview Chest, Dialog and FormUI menus, and export YAML in your browser.
 
 ---
 

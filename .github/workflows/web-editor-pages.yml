@@ -12,50 +12,56 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web-editor
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v5
-        with:
-          path: |
-            web-editor/.cache/minecraft
-            web-editor/.cache/vanilla.json
-          key: minecraft-${{ runner.os }}-${{ hashFiles('web-editor/scripts/vanilla.mjs', 'web-editor/pnpm-lock.yaml', 'plugin/src/main/resources/menus/shop_menu_templates/example-shop-menu.yml') }}
-      - run: pnpm test
-      - run: pnpm build
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: web-editor/dist
-
-  deploy:
+  publish:
     if: github.ref == 'refs/heads/master'
-    needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 20
     steps:
-      - name: Deploy editor
-        id: deployment
-        uses: actions/deploy-pages@v4
+      # The organization permits only its own actions. Use the runner's CLI tools.
+      - name: Check out the public repository
+        run: |
+          git init -q
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Install Node.js and pnpm
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" node@24 pnpm@11.25.0
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Build and test the standalone editor
+        working-directory: web-editor
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - name: Publish the static page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=1 origin gh-pages
+          site="$RUNNER_TEMP/site"
+          git worktree add --detach "$site" FETCH_HEAD
+          cp web-editor/dist/index.html "$site/index.html"
+          cd "$site"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "The published editor is up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish UltimateShop Web Editor from $GITHUB_SHA"
+          gh auth setup-git
+          git push origin HEAD:gh-pages
+          # Pushes made by GITHUB_TOKEN don't start a branch build automatically.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
