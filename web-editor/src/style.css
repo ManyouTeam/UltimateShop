@@ -256,15 +256,19 @@ kbd {
     inset 0 2px #ffffff0d,
     inset 0 -2px #0c0d222e;
   border: 1px solid #565875;
-  padding: 0 16px;
-  height: var(--field);
+  padding: 5px 16px;
+  min-height: var(--field);
+  max-width: 100%;
+  min-width: 0;
   color: var(--text);
   border-radius: 4px;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .btn.back-btn {
-  height: 32px;
+  min-height: 32px;
   padding-inline: 10px 13px;
   gap: 5px;
   font-size: 13px;
@@ -504,7 +508,7 @@ kbd {
     font-size: 18px;
   }
   .btn {
-    height: 36px;
+    min-height: 36px;
     padding-inline: 12px;
     gap: 6px;
   }

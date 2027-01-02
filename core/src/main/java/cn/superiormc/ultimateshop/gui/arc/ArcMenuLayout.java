@@ -2,7 +2,7 @@ package cn.superiormc.ultimateshop.gui.arc;
 
 import cn.superiormc.ultimateshop.managers.ErrorManager;
 
-import cn.superiormc.ultimateshop.utils.TextUtil;
+import cn.superiormc.ultimateshop.utils.WrapUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -284,13 +284,13 @@ final class ArcMenuLayout {
 
 
     static int textWidth(String value) {
-        return TextUtil.getTextWidth(value);
+        return WrapUtil.getTextWidth(value);
     }
 
     static List<String> wrap(List<String> input, int maximum) {
         List<String> result = new ArrayList<>();
         for (String entry : input) {
-            result.addAll(TextUtil.wrapByWidth(entry, maximum));
+            result.addAll(WrapUtil.wrapByWidth(entry, maximum));
         }
         return result;
     }

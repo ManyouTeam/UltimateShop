@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { t } from '../lib/i18n.ts'
+import { locale, t } from '../lib/i18n.ts'
 import type { Requirements } from '../lib/requirements.ts'
 
 const props = defineProps<{ needs?: Requirements; choice?: boolean }>()
@@ -28,8 +28,11 @@ const tags = computed(() => {
       class="requirement"
       :class="kind"
       :data-label="choice ? label : undefined"
+      :title="choice ? undefined : label"
     >
-      {{ choice ? '' : label }}
+      <template v-if="!choice">
+        {{ kind === 'paid' && locale !== 'zh-CN' ? 'Premium' : label }}
+      </template>
     </span>
   </span>
 </template>
@@ -44,12 +47,16 @@ const tags = computed(() => {
   flex-wrap: wrap;
   gap: 4px;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
+  white-space: normal;
   vertical-align: middle;
   line-height: 1;
 }
 .requirement-tags .requirement {
   display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
   padding: 2px 6px;
   font: 600 12px/1.25 var(--sans);
   letter-spacing: 0;

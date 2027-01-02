@@ -3,6 +3,9 @@
   flex-direction: column;
   height: clamp(510px, calc(100svh - 186px), 950px);
 }
+.source-head {
+  container-type: inline-size;
+}
 .source-head h2 {
   min-width: 0;
   font: 15px var(--mono);
@@ -13,7 +16,7 @@
   text-overflow: ellipsis;
 }
 .source-head .btn {
-  height: 34px;
+  min-height: 34px;
   padding-inline: 12px;
 }
 .source-head .divider {
@@ -77,7 +80,10 @@ dialog::backdrop {
 }
 .dialog-content > .panel-heading {
   min-height: 56px;
-  height: 61px;
+  height: auto;
+  padding-block: 12px;
+  gap: 8px;
+  overflow-wrap: anywhere;
 }
 .dialog-body {
   padding: 20px var(--pad);
@@ -89,6 +95,7 @@ dialog::backdrop {
 }
 .dialog-footer {
   flex: none;
+  flex-wrap: wrap;
   padding: 15px var(--pad) 18px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -97,10 +104,18 @@ dialog::backdrop {
   gap: 10px;
 }
 .dialog-footer .btn {
-  height: 37px;
+  min-height: 37px;
 }
 .dialog-footer .push {
   margin-right: auto;
+}
+.dialog-footer:has(> .btn:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.dialog-footer:has(> .btn:nth-child(4)) .back-btn {
+  margin-right: 0;
 }
 .guide {
   display: grid;
@@ -204,6 +219,10 @@ dialog::backdrop {
 }
 .segmented button {
   flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .segmented button:enabled:hover,
 .categories button:hover {
@@ -445,8 +464,8 @@ dialog::backdrop {
   .dialog-body {
     padding-block: 16px;
   }
-  .dialog-footer {
-    flex-wrap: wrap;
+  .dialog-footer .btn {
+    padding-inline: 8px;
   }
   .library {
     grid-template-columns: repeat(4, minmax(0, 1fr));

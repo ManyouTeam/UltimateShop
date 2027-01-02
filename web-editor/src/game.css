@@ -8,6 +8,8 @@
 }
 .board-head .board-actions {
   flex: none;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .board-head .title-block {
   flex: 1;
@@ -685,6 +687,9 @@ dialog.panel.large:has(.game-preview) {
   .board .board-head .game-tabs {
     order: 3;
     flex: 1 0 100%;
+  }
+  .board-head .title-block {
+    flex-basis: 110px;
   }
   .game-surface:not(.with-player) .chest-menu {
     width: 84%;

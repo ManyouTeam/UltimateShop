@@ -531,7 +531,7 @@ function change(group: Group, row: PriceRule, event: Event) {
   gap: 8px;
 }
 .price-actions .btn {
-  height: 32px;
+  min-height: 32px;
   padding-inline: 10px;
   font-size: 13px;
   gap: 6px;
@@ -662,11 +662,6 @@ function change(group: Group, row: PriceRule, event: Event) {
   }
   .price-actions .btn {
     flex: 1 1 auto;
-    min-width: 0;
-    height: auto;
-    min-height: 32px;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }
 </style>

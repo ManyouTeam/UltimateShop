@@ -21,6 +21,7 @@
   align-items: center;
 }
 .form-head {
+  container-type: inline-size;
   gap: 12px;
 }
 .form-title {
@@ -41,7 +42,7 @@
   margin-right: 8px;
 }
 .form-actions .btn {
-  height: 34px;
+  min-height: 34px;
   padding-inline: 11px;
   font-size: 13px;
 }
@@ -76,6 +77,8 @@
   background: #47376d;
 }
 .form-path {
+  flex-wrap: wrap;
+  flex-shrink: 0;
   min-width: 0;
   background: #1c1d32;
   min-height: 47px;
@@ -89,7 +92,8 @@
 }
 .crumbs {
   gap: 5px;
-  flex: 1;
+  flex: 1 1 175px;
+  min-width: 0;
   padding-block: 3px;
   flex-wrap: wrap;
   max-height: 79px;
@@ -120,6 +124,7 @@
 }
 .group-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   flex: none;
@@ -134,7 +139,8 @@
   border: 1px solid transparent;
   color: var(--soft);
   font-size: 14px;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   border-radius: 4px;
 }
 .group-tabs button:hover {
@@ -230,6 +236,7 @@
 .shortcuts button {
   gap: 6px;
   max-width: 100%;
+  overflow-wrap: anywhere;
   flex-wrap: wrap;
   font-size: 13px;
   padding: 5px 8px;
@@ -545,7 +552,7 @@ button.field-name {
 @media (max-width: 630px) {
   .form-editor {
     height: calc(100svh - 220px);
-    min-height: 510px;
+    min-height: 560px;
   }
   .form-editor .form-head {
     height: auto;
@@ -571,10 +578,12 @@ button.field-name {
     gap: 3px;
   }
   .form-actions .search-field {
-    flex: 1;
+    flex: 1 1 140px;
+    max-width: none;
     margin-right: 0;
   }
   .form-actions .btn {
+    flex: 1 1 auto;
     padding-inline: 6px;
     margin-left: 3px;
   }
@@ -595,6 +604,20 @@ button.field-name {
   .form-search-results {
     top: 90px;
   }
+  .group-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 3px;
+    padding: 6px 9px;
+  }
+  .group-tabs button {
+    justify-content: center;
+    padding: 5px 2px;
+    font-size: 13px;
+    hyphens: auto;
+    text-wrap: balance;
+  }
   .config-row:not(.compound) {
     grid-template-columns: 14px minmax(0, 1fr) auto;
     gap: 6px;
@@ -603,19 +626,16 @@ button.field-name {
     grid-column: 2 / -1;
     grid-row: 2;
   }
+  .config-row:not(.compound):has([data-widget='switch']) {
+    grid-template-columns: 14px minmax(0, 1fr) auto auto;
+  }
   .config-row .input-box[data-widget='switch'] {
-    grid-column: 2 / 3;
+    grid-column: 3;
     grid-row: 1;
     width: auto;
-    justify-self: end;
-  }
-  .config-row:has([data-widget='switch']) .field-name {
-    grid-column: 2;
-    grid-row: 1;
-    padding-right: 82px;
   }
   .config-row:not(.compound) .field-actions {
-    grid-column: 3;
+    grid-column: -2;
     grid-row: 1;
   }
   .config-row .field-name-text strong {
@@ -630,5 +650,10 @@ button.field-name {
   }
   .form-fields > .format-panel {
     padding: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .group-tabs .option-icon {
+    display: none;
   }
 }

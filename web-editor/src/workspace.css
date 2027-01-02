@@ -88,13 +88,14 @@
 }
 .actions {
   display: flex;
+  min-width: max-content;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
 }
 .actions .btn {
   font-weight: 500;
-  height: 37px;
+  min-height: 37px;
   padding-inline: 14px;
   line-height: 1;
 }
@@ -278,7 +279,7 @@
   outline-offset: -3px;
 }
 .collapse .btn {
-  height: 34px;
+  min-height: 34px;
   min-width: 110px;
   font-size: 15px;
 }
@@ -346,7 +347,7 @@
   margin: 0 10px 0 6px;
 }
 .board-actions .preview-btn {
-  height: 34px;
+  min-height: 34px;
   color: #d0bcff;
   background: #41355e;
   border-color: #7259a4;
@@ -933,9 +934,6 @@ button.item-frame:hover {
   font-size: 22px;
 }
 @media (max-width: 550px) {
-  .title-block {
-    max-width: calc(100% - 164px);
-  }
   .parents {
     font-size: 11px;
   }
@@ -1123,7 +1121,7 @@ button.item-frame:hover {
     overflow: hidden;
   }
   .mobile-files .btn {
-    height: 32px;
+    min-height: 32px;
     padding-inline: 10px;
   }
   .app-main {
@@ -1177,7 +1175,7 @@ button.item-frame:hover {
   }
   .actions .btn {
     font-size: 13px;
-    height: 32px;
+    min-height: 32px;
     padding-inline: 9px;
     gap: 3px;
   }
@@ -1213,7 +1211,7 @@ button.item-frame:hover {
   }
   .board-actions .preview-btn {
     padding-inline: 8px;
-    height: 31px;
+    min-height: 31px;
     gap: 5px;
     font-size: 13px;
   }
